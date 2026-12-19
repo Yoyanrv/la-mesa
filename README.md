@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36596729/README.md)
 # 🚀 Carrera a la Luna
 
 **Carrera a la Luna** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cuanto más rara es tu respuesta, más alto sube tu cohete, y gana el último que sigue volando.
