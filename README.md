@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36596706/README.md)
+[README.md](https://github.com/user-attachments/files/36596729/README.md)
 # 🚀 Carrera a la Luna
 
 **Carrera a la Luna** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cuanto más rara es tu respuesta, más alto sube tu cohete, y gana el último que sigue volando.
@@ -6,6 +6,17 @@
 **Jugar:** <https://yoyanrv.github.io/carrera-luna/>
 
 Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil.
+
+> [!IMPORTANT]
+> **Este juego es una copia casera de [One in a Moon](https://oneinamoon.com/), un juego que ya existe. No es un juego original mío.**
+>
+> - Lo hice **solo para jugar con mis amigos**. Copia la idea y la mecánica de su modo «Carrera espacial», y lo adapté para poder jugar entre nosotros con más preguntas.
+> - **No tiene ningún ánimo de lucro.** No tiene anuncios, pagos ni donaciones, ni recoge datos.
+> - **No es oficial** ni tiene ninguna relación con los creadores de One in a Moon.
+> - El nombre, el diseño, las preguntas y el código son propios. No he usado su marca, su logo ni su contenido.
+> - Si te gusta la idea, **juega al original**: <https://oneinamoon.com/>
+>
+> Si los creadores de One in a Moon prefieren que este repositorio no esté publicado, lo retiraré sin problema.
 
 ---
 
@@ -113,6 +124,5 @@ Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
 
 ## Créditos
 
-Inspirado en la idea de los juegos de «respuestas raras», como [One in a Moon](https://oneinamoon.com/). Este es un proyecto personal sin ánimo de lucro, para jugar con amigos, y no está afiliado a él.
-
-Hecho por [Johan Rodríguez](https://github.com/Yoyanrv).
+- **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
+- **Esta copia:** hecha por [Johan Rodríguez](https://github.com/Yoyanrv), sin ánimo de lucro y solo para jugar con amigos.
