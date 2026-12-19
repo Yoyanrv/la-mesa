@@ -63,6 +63,11 @@ Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 2
 - Las listas **no salen de datos reales de jugadores**: las preparé a mano como una estimación. Al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, se puede añadir a la lista, igual que hacen en el original con las respuestas que no reconoce.
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
+## Extras para la partida
+- **Sonidos y animaciones**: despegue, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas de Luna, explosión con la pantalla temblando, confeti al ganador. Se puede silenciar con el botón 🔊 de abajo a la derecha.
+- **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): durante el revelado y al final, salen volando en la pantalla de todos con tu nombre.
+- **Premios al final**: Astronauta lunar, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la mecha y Respuesta de la noche.
+
 ---
 
 ## Ajustes de la sala
