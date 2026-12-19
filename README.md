@@ -32,14 +32,14 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Cada uno da **una respuesta por ronda** dentro del tiempo.
 - Cada respuesta tiene que ser válida (si no, el juego la rechaza y pruebas otra) y sube **según lo rara que es** (ver [¿Qué respuestas valen y cuánto suben?](#qué-respuestas-valen-y-cuánto-suben)).
 - Al acabar cada pregunta, **el que menos ha sumado pierde un motor**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pierde motor.
-- Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta un máximo de 3.
+- Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta un motor más de los que tenías al empezar (mínimo 3).
 - Sin motores, quedas fuera.
 
 ### ☄️ Patata
 - Se juega **por turnos**. Quien tiene el meteorito dice una respuesta que no haya salido todavía y se lo pasa al siguiente.
 - **Si te estalla en las manos, pierdes un motor.**
 - Cuando quedan **3 cohetes o menos**, la mecha es **sorpresa**: a partir de los 6 segundos puede estallar en cualquier momento.
-- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas un motor extra, y otro con cada respuesta de nivel Luna.
+- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas un motor extra, y otro con cada respuesta de nivel Luna, hasta un motor más de los que tenías al empezar (mínimo 3).
 - La pregunta cambia tras dos explosiones o después de 16 respuestas seguidas.
 
 ### Respuestas que no valen
@@ -79,7 +79,7 @@ El anfitrión puede cambiar estos ajustes antes de despegar:
 | Cohetes en la sala | de 2 a 10 |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Mecha por turno (Patata) | 10, 15 o 20 s |
-| Motores al empezar | 1, 2 o 3 |
+| Motores al empezar | de 1 a 10 |
 | Rondas por pregunta (Carrera) | 1, 2 o 3 |
 | Motor extra cada (Patata) | 5, 8 o 12 respuestas |
 | Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas |
