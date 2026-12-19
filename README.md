@@ -30,7 +30,7 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 
 ### 🏁 Carrera
 - Cada uno da **una respuesta por ronda** dentro del tiempo.
-- Cada respuesta sube **según lo rara que es** (ver [¿Cómo se sabe si una respuesta es rara?](#cómo-se-sabe-si-una-respuesta-es-rara)).
+- Cada respuesta tiene que ser válida (si no, el juego la rechaza y pruebas otra) y sube **según lo rara que es** (ver [¿Qué respuestas valen y cuánto suben?](#qué-respuestas-valen-y-cuánto-suben)).
 - Al acabar cada pregunta, **el que menos ha sumado pierde un motor**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pierde motor.
 - Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta un máximo de 3.
 - Sin motores, quedas fuera.
@@ -43,12 +43,10 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - La pregunta cambia tras dos explosiones o después de 16 respuestas seguidas.
 
 ### Respuestas que no valen
-No hay un árbitro automático. Decide el grupo:
-- En **Carrera**, al revelar las respuestas, cada jugador puede votar **«No vale»** en las de los demás. Con mayoría, esa respuesta cuenta 0.
-- En **Patata**, se puede votar **«No vale»** en la última respuesta. Si se anula, el meteorito vuelve a quien la dijo.
+El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
 
-### ¿Cómo se sabe si una respuesta es rara?
-Cada una de las 171 preguntas tiene una **lista de unas 25-30 respuestas válidas**, repartidas en 5 niveles según lo comunes que son en España:
+### ¿Qué respuestas valen y cuánto suben?
+Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 22.000 en total, unas 130 por pregunta) repartidas en 5 niveles según lo comunes que son en España:
 
 | Nivel | Metros | Ejemplo para «Un animal que viva en el mar» |
 |---|---|---|
@@ -57,11 +55,13 @@ Cada una de las 171 preguntas tiene una **lista de unas 25-30 respuestas válida
 | Espacio profundo | 60 | cangrejo, caballito de mar, foca |
 | Borde exterior | 85 | mantarraya, pez espada, morena |
 | Luna | 100 | narval, cachalote, nautilo |
-| Fuera de la lista | 85 | cualquier otra respuesta; el grupo puede anularla con «No vale» |
 
-- Las listas **no salen de datos reales de jugadores**. Las preparé a mano como una estimación de lo que diría la mayoría y de lo que es raro pero correcto.
+- **Si tu respuesta no está en la lista, el juego la rechaza**, como en el original: te sale «No aceptada» y puedes probar otra mientras quede tiempo. En Patata, la mecha sigue corriendo mientras pruebas.
 - Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
-- Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se puntúa por coincidencias en la sala: si solo la dices tú, 100 m; cuantos más coincidan, menos.
+- En las preguntas de frase («Una frase típica de madre», «Una excusa para llegar tarde»…) basta con que tu respuesta comparta una palabra clave con una de la lista.
+- Algunas preguntas se comprueban con reglas además de con la lista: un número mayor que 100, una palabra de 3 letras, una palabra acabada en -ción o que rime con «cohete».
+- Las listas **no salen de datos reales de jugadores**: las preparé a mano como una estimación. Al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, se puede añadir a la lista, igual que hacen en el original con las respuestas que no reconoce.
+- Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
 ---
 
@@ -79,7 +79,7 @@ El anfitrión puede cambiar estos ajustes antes de despegar:
 | Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas |
 | Vuestras preguntas | Preguntas propias, una por línea |
 
-El juego trae **171 preguntas** de serie, con un toque español y canario, y más de 4.600 respuestas clasificadas.
+El juego trae **171 preguntas** de serie, con un toque español y canario, y casi 22.000 respuestas clasificadas.
 
 ---
 
