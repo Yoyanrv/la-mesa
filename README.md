@@ -23,7 +23,7 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 
 1. Abre la página, escribe tu nombre y pulsa **Crear sala**. Te sale un código de 4 letras.
 2. Pulsa **Invitar** y pega el mensaje en el grupo. Lleva el enlace con el código ya puesto.
-3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 8 cohetes.
+3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 10 cohetes (el anfitrión elige cuántos).
 4. El anfitrión elige el modo y los ajustes y pulsa **Despegar**.
 
 ## Modos
@@ -71,6 +71,7 @@ El anfitrión puede cambiar estos ajustes antes de despegar:
 
 | Ajuste | Opciones |
 |---|---|
+| Cohetes en la sala | de 2 a 10 |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Mecha por turno (Patata) | 10, 15 o 20 s |
 | Motores al empezar | 1, 2 o 3 |
