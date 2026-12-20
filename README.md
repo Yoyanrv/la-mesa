@@ -157,7 +157,7 @@ El juego trae **288 preguntas** de serie, con un toque español y canario, y una
 ## Cómo funciona por dentro
 
 - Todo el juego es **un único archivo `index.html`**, con HTML, CSS y JavaScript sin dependencias de compilación.
-- Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren.
+- Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren. La librería PeerJS (licencia MIT) va incluida dentro de `index.html`, así que la página no carga ningún script de otra web.
 - El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
 - Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. Además se buscan en la lista de la pregunta con tolerancia a erratas (distancia de Levenshtein).
 
@@ -208,6 +208,7 @@ Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
 ## Créditos
 
 - **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
+- **Conexión:** [PeerJS](https://peerjs.com/) 1.5.4 (licencia MIT), incluido dentro de `index.html`.
 - **Código QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT), incluido dentro de `index.html`.
 - **Música:** «Viento de la Isla», creada con [Suno](https://suno.com) para este juego.
 - **Esta copia:** hecha por [Johan Rodríguez](https://github.com/Yoyanrv), sin ánimo de lucro y solo para jugar con amigos.
