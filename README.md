@@ -21,8 +21,17 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 
 ## Cómo se juega
 
+### 📺 Modo salón (la tele y los móviles como mando)
+Si estáis juntos en casa:
+1. Abre la página en la tele (o en un ordenador conectado a la tele) y pulsa **«📺 Modo salón: poner la sala en la tele»**. La tele no juega: enseña la partida en grande y un QR gigante.
+2. Cada uno escanea el QR con su móvil, escribe su nombre y entra.
+3. **El primero que entra lleva la sala desde su móvil**: elige ruta, modo y ajustes y pulsa ¡Arrancamos!
+4. En los móviles solo se ve la pregunta y la casilla para contestar; las guaguas, el revelado y los premios se ven en la tele. El QR queda en una esquina de la tele por si llega alguien más.
+
+### Jugando cada uno desde su casa
+
 1. Abre la página, escribe tu nombre y pulsa **Crear sala**. Te sale un código de 4 letras.
-2. Pulsa **Invitar** y pega el mensaje en el grupo. Lleva el enlace con el código ya puesto.
+2. Pulsa **Invitar** y pega el mensaje en el grupo (lleva el enlace con el código ya puesto), o enséñales el **código QR** que sale en la sala para que lo escaneen con la cámara del móvil.
 3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 10 guaguas (el anfitrión elige cuántos).
 4. El anfitrión elige el modo y los ajustes y pulsa **¡Arrancamos!**.
 
@@ -83,7 +92,7 @@ El anfitrión las puede quitar en «Más ajustes».
 El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
 
 ### ¿Qué respuestas valen y cuánto suben?
-Cada una de las 191 preguntas tiene una **lista de respuestas válidas** (unas 23.400 en total, más de 100 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
+Cada una de las 288 preguntas tiene una **lista de respuestas válidas** (unas 33.800 en total, más de 100 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
 
 | Nivel | Metros | Ejemplo para «Un animal que viva en el mar» |
 |---|---|---|
@@ -97,7 +106,15 @@ Cada una de las 191 preguntas tiene una **lista de respuestas válidas** (unas 2
 - Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
 - En las preguntas de frase («Una frase típica de madre», «Una excusa para llegar tarde»…) basta con que tu respuesta comparta una palabra clave con una de la lista.
 - Algunas preguntas se comprueban con reglas además de con la lista: un número mayor que 100, una palabra de 3 letras, una palabra acabada en -ción o que rime con «cohete».
-- Las listas **no salen de datos reales de jugadores**: las preparé a mano como una estimación. Al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, **el anfitrión puede darla por válida** con un botón: desde ese momento el juego la acepta en sus salas (60 m) y se comparte con todos los que entran. Así las listas mejoran con cada partida.
+- **Los niveles aprenden de vuestras partidas**, como en el original. Las listas parten de una estimación hecha a mano, pero el navegador del anfitrión va apuntando cuántas veces sale cada respuesta en cada pregunta. Cuando una pregunta lleva al menos 12 respuestas, manda lo que decís de verdad:
+  - si una respuesta es el 20 % o más de lo que se dice, pasa a ser del nivel más común (10 m);
+  - si es el 10 % o más, como mucho del segundo nivel (30 m);
+  - si es el 5 % o más, como mucho del tercero (60 m);
+  - si una respuesta que se suponía común nadie la ha dicho en 40 respuestas, sube un nivel.
+
+  En el revelado se ve el porcentaje de veces que ha salido cada respuesta («12 % de las veces», «nadie la había dicho»). Los datos se guardan en el navegador del anfitrión; si cambiáis de anfitrión, empieza de cero.
+- Antes de esto probé a ordenar los niveles por la frecuencia de cada palabra en español (con la librería *wordfreq*), pero no sirve: penaliza respuestas típicas que son palabras poco frecuentes en general (como «Bad Bunny» o «gofio») y premia palabras comunes que no son respuestas típicas (como «sal» en el café). Por eso los niveles se ajustan con vuestras respuestas y no con eso.
+- Además, al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, **el anfitrión puede darla por válida** con un botón: desde ese momento el juego la acepta en sus salas (60 m) y se comparte con todos los que entran. Así las listas mejoran con cada partida.
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
 ## Extras para la partida
@@ -130,10 +147,10 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 | Rueda extra cada (Papa caliente) | 5, 8 o 12 respuestas |
 | Si dos dicen lo mismo (Carrera) | Se reparten los metros, no suman o da igual |
 | Sorpresas en la carretera (Carrera y Contrarreloj) | Sí o No |
-| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias |
+| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias, Deportes |
 | Vuestras preguntas | Preguntas propias, una por línea |
 
-El juego trae **191 preguntas** de serie, con un toque español y canario, y unas 23.400 respuestas clasificadas. La categoría **Canarias** tiene 20 preguntas propias de aquí: palabras canarias, sitios de Gran Canaria y de Las Palmas, dulces, gofio, romerías, Carnaval, juegos tradicionales, guanches, marcas canarias, deportistas y cantantes.
+El juego trae **288 preguntas** de serie, con un toque español y canario, y unas 33.800 respuestas clasificadas, en 9 categorías: Comida (36), Lugares (35), Cultura (36), Cosas (39), Animales (32), Palabras (32), Fiesta y colegas (33), Canarias (30) y Deportes (15). La categoría **Canarias** tiene preguntas propias de aquí: palabras canarias y de los abuelos, sitios de Gran Canaria, de Las Palmas y de Tenerife, dulces, gofio, guachinches, pescado, romerías, Carnaval, Día de Canarias, juegos tradicionales, guanches, marcas, deportistas, cantantes, la UD Las Palmas, Lanzarote, volcanes y hasta lo que se ve en una guagua.
 
 ---
 
@@ -191,5 +208,6 @@ Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
 ## Créditos
 
 - **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
+- **Código QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT), incluido dentro de `index.html`.
 - **Música:** «Viento de la Isla», creada con [Suno](https://suno.com) para este juego.
 - **Esta copia:** hecha por [Johan Rodríguez](https://github.com/Yoyanrv), sin ánimo de lucro y solo para jugar con amigos.
