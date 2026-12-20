@@ -222,6 +222,16 @@ body{background:#16233f}
 .err button{margin-left:8px;min-height:36px}
 .title{animation:ttl 1s cubic-bezier(.3,1.5,.5,1) both}@keyframes ttl{from{transform:translateY(-20px) scale(.9);opacity:0}}
 
+
+#snd{position:fixed;bottom:14px;right:14px;z-index:20;display:flex;align-items:center;gap:8px}
+#snd #mute{position:static}
+#volp{display:flex;align-items:center;gap:10px;background:rgba(24,28,38,.95);border:1px solid var(--line2);border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:volin .18s ease-out}
+#volp[hidden]{display:none}@keyframes volin{from{opacity:0;transform:translateX(10px)}}
+#vmute{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:16px;background:var(--sf2)}
+#vol{width:140px;accent-color:var(--gold);height:28px;padding:0;background:none;border:0;min-height:0}
+#volv{font-size:13px;color:var(--mu);min-width:4.6em;text-align:right;font-weight:600}
+#volp.mut #vol{opacity:.45}
+@media(max-width:420px){#vol{width:100px}}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -757,12 +767,13 @@ setInterval(()=>{
 },120);
 
 /* ---------- sonido (sintetizado, sin archivos) ---------- */
-let AC=null,muted=ls.get("carrera.mute",false);
+let AC=null,muted=ls.get("carrera.mute",false),vol=Math.max(0,Math.min(1,+ls.get("carrera.vol",.8)||0)),MG=null;
+function out(a){if(!MG){MG=a.createGain();MG.connect(a.destination)}MG.gain.value=muted?0:vol*vol;return MG}
 const CNT={rj:0,sg:0};
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch{}}if(AC&&AC.state==="suspended")AC.resume();return AC}
 addEventListener("pointerdown",ac,{once:true});addEventListener("keydown",ac,{once:true});
-function tone(f,d,o={}){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),g=a.createGain(),os=a.createOscillator();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g).connect(a.destination);os.start(t);os.stop(t+d+.05)}
-function noise(d,o={}){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),b=a.createBuffer(1,Math.max(1,a.sampleRate*d|0),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type=o.type||"lowpass";f.frequency.setValueAtTime(o.f||1200,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);const g=a.createGain();g.gain.value=o.g||.35;n.connect(f).connect(g).connect(a.destination);n.start(t)}
+function tone(f,d,o={}){if(muted||!vol)return;const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),g=a.createGain(),os=a.createOscillator();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(o.g||.18,t+.015);g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g).connect(out(a));os.start(t);os.stop(t+d+.05)}
+function noise(d,o={}){if(muted||!vol)return;const a=ac();if(!a)return;const t=a.currentTime+(o.at||0),b=a.createBuffer(1,Math.max(1,a.sampleRate*d|0),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type=o.type||"lowpass";f.frequency.setValueAtTime(o.f||1200,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+d);const g=a.createGain();g.gain.value=o.g||.35;n.connect(f).connect(g).connect(out(a));n.start(t)}
 const pluck=(f,at,g=.13)=>{tone(f,.55,{type:"triangle",g,at});tone(f*2,.22,{g:g*.35,at});tone(f*3,.1,{g:g*.15,at})};
 const horn=(at,d,lo)=>{const k=lo?.75:1;tone(370*k,d,{type:"sawtooth",g:.045,at});tone(466*k,d,{type:"sawtooth",g:.045,at});tone(185*k,d,{type:"square",g:.025,at})};
 const engine=(at=0,d=1.2)=>{tone(55,d,{to:120,type:"sawtooth",g:.06,at});noise(d,{f:250,f2:900,g:.1,at})};
@@ -783,7 +794,7 @@ const sfx={
   rx:()=>tone(1200+Math.random()*400,.06,{g:.04}),
 };
 /* ---------- reacciones ---------- */
-const RX=["😂","💀","🔥","🤡","👏","😱","¡Chacho!","¡Fos!","¡Ños!","¡Mi niño!"];
+const RX=["😂","💀","🔥","🤡","👏","😱"];
 let lastRx=0;
 function sendRx(e){const t=Date.now();if(t-lastRx<350)return;lastRx=t;act({t:"react",e})}
 function showRx(e,id){const em=RX[e];if(!em)return;try{const d=document.createElement("div");d.className="rxf";d.style.left=(8+Math.random()*84)+"%";
@@ -1051,7 +1062,18 @@ function bind(){
   on("#clrej","click",()=>{rejected.length=0;ls.set("carrera.rech",[]);render()});
   document.querySelectorAll("[data-okr]").forEach(b=>b.onclick=()=>{const r=rejected[+b.dataset.okr];if(!r)return;addExtra(r.q,r.a);rejected.splice(+b.dataset.okr,1);ls.set("carrera.rech",rejected);render()});
 }
-const mb=document.createElement("button");mb.id="mute";mb.setAttribute("aria-label","Sonido");const upM=()=>{mb.textContent=muted?"🔇":"🔊"};upM();mb.onclick=()=>{muted=!muted;ls.set("carrera.mute",muted);upM();if(!muted)sfx.ok()};document.body.append(mb);
+const snd=document.createElement("div");snd.id="snd";
+snd.innerHTML=`<div id="volp" hidden><button id="vmute" aria-label="Silenciar"></button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volumen"><b id="volv"></b></div><button id="mute" aria-label="Volumen" aria-expanded="false"></button>`;
+document.body.append(snd);
+const mb=$("#mute"),vp=$("#volp"),vr=$("#vol"),vv=$("#volv"),vm=$("#vmute");
+const icon=()=>muted||!vol?"🔇":vol<.34?"🔈":vol<.67?"🔉":"🔊";
+const upM=()=>{mb.textContent=icon();vm.textContent=muted||!vol?"🔇":"🔊";vm.setAttribute("aria-label",muted?"Activar sonido":"Silenciar");vr.value=Math.round(vol*100);vv.textContent=muted?"Silencio":Math.round(vol*100)+" %";vp.classList.toggle("mut",muted||!vol);if(MG)MG.gain.value=muted?0:vol*vol};
+upM();
+mb.onclick=e=>{e.stopPropagation();vp.hidden=!vp.hidden;mb.setAttribute("aria-expanded",String(!vp.hidden))};
+vm.onclick=()=>{muted=!muted;if(!muted&&!vol)vol=.5;ls.set("carrera.mute",muted);ls.set("carrera.vol",vol);upM();if(!muted)sfx.ok()};
+let lastPrev=0;vr.oninput=()=>{vol=+vr.value/100;muted=false;ls.set("carrera.vol",vol);ls.set("carrera.mute",false);upM();const t=Date.now();if(vol&&t-lastPrev>150){lastPrev=t;sfx.tick()}};
+addEventListener("pointerdown",e=>{if(!vp.hidden&&!snd.contains(e.target)){vp.hidden=true;mb.setAttribute("aria-expanded","false")}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!vp.hidden){vp.hidden=true;mb.setAttribute("aria-expanded","false");mb.focus()}});
 if(code&&name&&SS.get("tunte.room")===code)join(code);else render();
 }
 
