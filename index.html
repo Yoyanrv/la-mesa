@@ -16,7 +16,8 @@ button{cursor:pointer;min-height:46px;padding:8px 18px;border-radius:14px;backgr
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
 input,textarea{width:100%;background:var(--sf);border:1px solid var(--line2);border-radius:16px;padding:13px 16px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rxf{animation:rxfade 2.6s linear forwards!important}}
+@keyframes rxfade{0%,85%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -133,12 +134,13 @@ details{margin-top:14px}summary{cursor:pointer;color:var(--mu);min-height:36px}
 .vc{grid-column:1/-1;font-size:13px;color:var(--bad)}
 .vrow{margin:10px 0 0;color:var(--mu);font-size:15px}
 .sug{min-height:34px;padding:2px 12px;margin:0 2px;border-radius:99px;background:var(--gold);color:#1b1a10;border:0;font-weight:700}
+.fbh small{opacity:.8;margin-left:4px}
 .fbh{min-height:0;margin:8px 0 0}.fbh:empty{display:none}
 .rej ul{margin:8px 0;padding-left:18px;max-height:260px;overflow:auto}.rej li small{color:var(--mu)}
 #mute{position:fixed;bottom:14px;right:14px;z-index:20;min-height:44px;width:44px;padding:0;border-radius:50%;background:rgba(33,36,43,.9);font-size:20px}
 .rxbar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.rxbar button{min-height:44px;width:48px;padding:0;font-size:22px;border-radius:14px;background:var(--sf2);border-color:var(--line);transition:transform .1s}.rxbar button:active{transform:scale(1.25)}
-.rxf{position:fixed;bottom:-60px;z-index:30;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:rxup 2.6s ease-out forwards}.rxf span{font-size:44px;line-height:1}.rxf small{font-size:12px;background:rgba(0,0,0,.55);border-radius:99px;padding:1px 8px;color:#fff}
-@keyframes rxup{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1;transform:translateY(-20vh) scale(1.1)}100%{transform:translateY(-85vh) translateX(20px) scale(1);opacity:0}}
+.rxf{position:fixed;bottom:14vh;z-index:30;display:flex;flex-direction:column;align-items:center;pointer-events:none;animation:rxup 2.6s ease-out forwards}.rxf span{font-size:44px;line-height:1}.rxf small{font-size:12px;background:rgba(0,0,0,.55);border-radius:99px;padding:1px 8px;color:#fff}
+@keyframes rxup{0%{transform:translateY(14vh) scale(.6);opacity:0}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{transform:translateY(-62vh) translateX(20px) scale(1);opacity:0}}
 .cf{position:fixed;top:-12px;z-index:25;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:cf 3.4s cubic-bezier(.25,.6,.5,1) forwards}@keyframes cf{to{top:105vh;transform:translateX(60px) rotate(720deg)}}
 .shake{animation:shk .5s}@keyframes shk{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
 .awards{display:grid;gap:10px;max-width:560px;margin:18px auto 0;text-align:left}.aw{display:flex;gap:14px;align-items:center;background:rgba(33,36,43,.94);border:1px solid var(--line);border-radius:18px;padding:12px 16px;animation:awin .5s both}.aw .ae{font-size:34px}.aw b{color:var(--gold)}.aw p{margin:2px 0 0;color:#d6d4ce;font-size:15px}
@@ -286,8 +288,9 @@ function suggest(q,ans){const m=LIST[q];if(!m)return null;const ns=norm(ans).rep
   for(const k of m.keys()){const ks=k.replace(/ /g,"");const d=lev(ns,ks,lim);if(d<bd||(d===bd&&best&&ks.length<best.replace(/ /g,"").length)){bd=d;best=k}}
   if(best&&COND[q]&&!COND[q](DISP[q].get(best)))return null;
   return best?DISP[q].get(best):null}
-function rejectMsg(v,s,extra){const fb=$("#fb");fb.className="warn";fb.textContent="";
-  if(s){fb.append("«"+v+"» no aparece. ¿Querías decir ");const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=s;b.onclick=()=>{CNT.sg=1;const i=$("#ans");i.value=s;i.form.requestSubmit()};fb.append(b,"?")}
+let SUG=null;
+function rejectMsg(v,s,extra){const fb=$("#fb");fb.className="warn";fb.textContent="";SUG=s?{f:v,t:s}:null;
+  if(s){fb.append("«"+v+"» no aparece. ¿Querías decir ");const b=document.createElement("button");b.type="button";b.className="sug";b.textContent=s;b.onclick=()=>{CNT.sg=1;const i=$("#ans");i.value=s;i.form.requestSubmit()};fb.append(b,"? ");const k=document.createElement("small");k.textContent="(pulsa Enter para usarla)";fb.append(k)}
   else fb.textContent="«"+v+"» no aceptada. "+extra;$("#ans").select()}
 const rejected=ls.get("carrera.rech",[]);
 function logReject(q,a){rejected.push({q,a:String(a).slice(0,40)});while(rejected.length>300)rejected.shift();ls.set("carrera.rech",rejected)}
@@ -421,8 +424,8 @@ const sfx={
 const RX=["😂","💀","🔥","🤡","👏","😱"];
 let lastRx=0;
 function sendRx(e){const t=Date.now();if(t-lastRx<350)return;lastRx=t;act({t:"react",e})}
-function showRx(e,id){const em=RX[e];if(!em)return;const d=document.createElement("div");d.className="rxf";d.style.left=(8+Math.random()*84)+"%";
-  const sp=document.createElement("span");sp.textContent=em;const nm=document.createElement("small");nm.textContent=id===myPeer?"Tú":pname(id);d.append(sp,nm);document.body.append(d);sfx.rx();setTimeout(()=>d.remove(),2600)}
+function showRx(e,id){const em=RX[e];if(!em)return;try{const d=document.createElement("div");d.className="rxf";d.style.left=(8+Math.random()*84)+"%";
+  const sp=document.createElement("span");sp.textContent=em;const nm=document.createElement("small");nm.textContent=id===myPeer?"Tú":pname(id);d.append(sp,nm);document.body.append(d);sfx.rx();setTimeout(()=>d.remove(),2600)}catch(err){console.error("rx",err)}}
 const rxBar=()=>`<div class="rxbar" role="group" aria-label="Reacciones">${RX.map((e,i)=>`<button data-rx="${i}" aria-label="Reaccionar ${e}">${e}</button>`).join("")}</div>`;
 /* ---------- confeti ---------- */
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;for(let i=0;i<90;i++){const c=document.createElement("i");c.className="cf";c.style.left=Math.random()*100+"%";c.style.background=COL[i%COL.length];c.style.animationDelay=Math.random()*.8+"s";c.style.transform=`rotate(${Math.random()*360}deg)`;document.body.append(c);setTimeout(()=>c.remove(),4200)}}
@@ -601,12 +604,12 @@ function bind(){
     on("#go","click",launch);
     const d=$("details");if(d)d.ontoggle=()=>{H.open=d.open};if(d&&H.open)d.open=true;
   }
-  on("#af","submit",e=>{e.preventDefault();const i=$("#ans"),v=i.value.trim();if(!v)return;const k=S.qn+"-"+S.q.r,fb=$("#fb");
+  on("#af","submit",e=>{e.preventDefault();const i=$("#ans");let v=i.value.trim();if(!v)return;if(SUG&&v===SUG.f){v=SUG.t;i.value=v;CNT.sg=1}SUG=null;const k=S.qn+"-"+S.q.r,fb=$("#fb");
     const L=lookup(S.qt,v);
     if(L&&!L.t){const sg=suggest(S.qt,v);CNT.rj++;if(!sg)logReject(S.qt,v);rejectMsg(v,sg,"Prueba otra.");sfx.no();return}
     const key=L?L.k:norm(v);myKeys[S.qn]??=[];if(myKeys[S.qn].includes(key)){fb.textContent="Esa ya la dijiste en esta pregunta. Prueba otra.";fb.className="warn";i.select();return}
     myKeys[S.qn].push(key);myAns[k]=v;act({t:"ans",k,a:v,rj:CNT.rj,sg:CNT.sg});CNT.rj=0;CNT.sg=0;sfx.ok();render()});
-  on("#pf","submit",e=>{e.preventDefault();const i=$("#ans"),v=i.value.trim(),fb=$("#fb");if(!v)return;
+  on("#pf","submit",e=>{e.preventDefault();const i=$("#ans"),fb=$("#fb");let v=i.value.trim();if(!v)return;if(SUG&&v===SUG.f){v=SUG.t;i.value=v;CNT.sg=1}SUG=null;
     const L=lookup(S.qt,v),key=L&&L.t?L.k:norm(v);
     if(L&&!L.t){const sg=suggest(S.qt,v);CNT.rj++;if(!sg)logReject(S.qt,v);rejectMsg(v,sg,"¡Rápido, otra!");sfx.no();return}
     if(S.pt.said.some(x=>x[2]===key)){fb.textContent="«"+v+"» ya ha salido. ¡Otra!";fb.className="warn";i.select();return}
