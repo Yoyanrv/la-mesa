@@ -249,6 +249,8 @@ body[data-land="agaete"] #sky::after,body[data-land="timanfaya"] #sky::after,bod
 .home .title{text-shadow:3px 3px 0 #0768a9,6px 6px 0 #fdd700,0 6px 18px rgba(0,0,0,.35)}
 .panel .lbl,.panel .note,.qbox .note{text-shadow:none}
 .home .join{background:rgba(16,20,30,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px 14px;margin-top:6px}
+#mname{display:block;font-size:10.5px;font-weight:500;color:var(--mu);white-space:nowrap}
+#bgm{display:none}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -929,8 +931,13 @@ function mSched(st,t){const bar=Math.floor(st/6)%8,e=st%6,loop=Math.floor(st/48)
   else{mpl(ch.n[[0,3,0,2,0,1][e]],t,.014);if(e===5)chac(t,.025)}
   if(loop%2===1&&e%2===0){const m=(sec?MMEL2:MMEL)[bar][e/2];if(m)mpl(m,t,.05)}}
 function musTick(){const a=AC;if(!a)return;if(mNext<a.currentTime)mNext=a.currentTime+.05;while(mNext<a.currentTime+.7){mSched(mStep,mNext);mStep++;mNext+=MBEAT/2}}
-function musStart(){if(mTimer||!mOn)return;const a=ac();if(!a)return;musOut(a);mNext=a.currentTime+.1;mTimer=setInterval(musTick,120);musTick()}
-function musStop(){clearInterval(mTimer);mTimer=null;if(MUS)MUS.gain.value=0}
+const BGM=document.createElement("audio");BGM.src="musica.mp3";BGM.loop=true;BGM.preload="none";BGM.id="bgm";document.body.append(BGM);let bgmOk=null;
+const bgmVol=()=>{BGM.volume=muted||!mOn?0:Math.min(1,mVol*mVol)};
+BGM.addEventListener("error",()=>{bgmOk=false;if(typeof upM==="function")upM();if(mOn&&!muted)synthStart()});
+BGM.addEventListener("playing",()=>{bgmOk=true;if(typeof upM==="function")upM()});
+function musStart(){if(!mOn)return;if(bgmOk!==false){bgmVol();if(BGM.paused)BGM.play().catch(e=>{if(e&&e.name==="NotSupportedError"){bgmOk=false;synthStart()}});return}synthStart()}
+function synthStart(){if(mTimer||!mOn)return;const a=ac();if(!a)return;musOut(a);mNext=a.currentTime+.1;mTimer=setInterval(musTick,120);musTick()}
+function musStop(){try{BGM.pause()}catch{}clearInterval(mTimer);mTimer=null;if(MUS)MUS.gain.value=0}
 addEventListener("pointerdown",()=>{if(mOn)musStart()},{once:true});addEventListener("keydown",()=>{if(mOn)musStart()},{once:true});
 function out(a){if(!MG){MG=a.createGain();MG.connect(a.destination)}MG.gain.value=muted?0:vol*vol;return MG}
 const CNT={rj:0,sg:0};
@@ -1231,14 +1238,14 @@ function bind(){
 const snd=document.createElement("div");snd.id="snd";
 snd.innerHTML=`<div id="volp" hidden role="dialog" aria-label="Sonido">
  <div class="vrow"><span class="vl">Efectos</span><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volumen de los efectos"><b id="volv"></b></div>
- <div class="vrow"><button id="mtog" aria-label="Música"></button><span class="vl">Música</span><input id="mvol" type="range" min="0" max="100" step="5" aria-label="Volumen de la música"><b id="mvolv"></b></div>
+ <div class="vrow"><button id="mtog" aria-label="Música"></button><span class="vl">Música<small id="mname"></small></span><input id="mvol" type="range" min="0" max="100" step="5" aria-label="Volumen de la música"><b id="mvolv"></b></div>
  <button id="vmute"></button></div><button id="mute" aria-label="Sonido" aria-expanded="false"></button>`;
 document.body.append(snd);
 const mb=$("#mute"),vp=$("#volp"),vr=$("#vol"),vv=$("#volv"),vm=$("#vmute"),mt=$("#mtog"),mr=$("#mvol"),mv=$("#mvolv");
 const icon=()=>muted||(!vol&&!(mOn&&mVol))?"🔇":vol<.34?"🔈":vol<.67?"🔉":"🔊";
 const upM=()=>{mb.textContent=icon();vm.textContent=muted?"🔊 Activar sonido":"🔇 Silenciar todo";vr.value=Math.round(vol*100);vv.textContent=Math.round(vol*100)+" %";
   mr.value=Math.round(mVol*100);mv.textContent=mOn?Math.round(mVol*100)+" %":"Apagada";mt.textContent=mOn?"⏸":"🎵";mt.setAttribute("aria-label",mOn?"Parar la música":"Poner música");
-  vp.classList.toggle("mut",muted);mr.classList.toggle("off",!mOn);if(MG)MG.gain.value=muted?0:vol*vol;if(MUS)MUS.gain.value=muted||!mOn?0:mVol*mVol*.7};
+  vp.classList.toggle("mut",muted);mr.classList.toggle("off",!mOn);if(MG)MG.gain.value=muted?0:vol*vol;if(MUS)MUS.gain.value=muted||!mOn?0:mVol*mVol*.7;bgmVol();$("#mname").textContent=bgmOk===false?"Bucle de timple":"Viento de la Isla"};
 upM();
 mb.onclick=e=>{e.stopPropagation();vp.hidden=!vp.hidden;mb.setAttribute("aria-expanded",String(!vp.hidden))};
 vm.onclick=()=>{muted=!muted;ls.set("carrera.mute",muted);upM();if(!muted){if(mOn)musStart();sfx.ok()}};

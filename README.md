@@ -102,7 +102,7 @@ Cada una de las 191 preguntas tiene una **lista de respuestas válidas** (unas 2
 ## Extras para la partida
 - **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
 - **Paisaje de la ruta** de fondo y **regla de la subida** en el lado derecho, con las paradas de la ruta y tu altura en cada momento.
-- **Música de fondo** opcional: un bucle tipo folk canario, con timple, bajo y chácaras, generado por el propio juego. Viene apagada; se enciende en el panel de sonido y tiene su propio volumen.
+- **Música de fondo** opcional: suena el tema «Viento de la Isla» (`musica.mp3`), en bucle. Si falta el archivo, el juego toca un bucle tipo folk canario generado por él mismo. Viene apagada; se enciende en el panel de sonido y tiene su propio volumen.
 - **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Con el botón 🔊 de abajo a la derecha se abre el **panel de sonido**: una barra para el volumen de los efectos, otra para la música (con su botón para encenderla o apagarla) y un botón para silenciarlo todo. El juego recuerda lo que elijas.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): salen volando en la pantalla de todos con tu nombre.
 - **La sala sigue aunque el anfitrión se vaya**: si el anfitrión cierra o recarga la página, otro jugador coge la sala sin que se pierda la partida y sale el aviso «Ahora lleva la sala…». Si el anfitrión vuelve, entra como un jugador más con su guagua. Las respuestas que se escriben durante el cambio no se pierden.
@@ -155,6 +155,7 @@ El juego trae **191 preguntas** de serie, con un toque español y canario, y una
 ```
 tunte/
 ├── index.html   ← el juego completo
+├── musica.mp3   ← la música de fondo (opcional)
 └── README.md
 ```
 
@@ -189,4 +190,5 @@ Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
 ## Créditos
 
 - **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
+- **Música:** «Viento de la Isla», creada con [Suno](https://suno.com) para este juego.
 - **Esta copia:** hecha por [Johan Rodríguez](https://github.com/Yoyanrv), sin ánimo de lucro y solo para jugar con amigos.
