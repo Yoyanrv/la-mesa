@@ -34,6 +34,7 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Al acabar cada pregunta, **el que menos ha sumado pincha una rueda**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pincha.
 - Si das una respuesta de nivel **Roque Nublo** y nadie más en la sala la ha dicho, **ganas una rueda**, hasta el máximo de ruedas que elija el anfitrión.
 - Sin ruedas, quedas fuera.
+- **Lo que ya ha salido no vale**: si una pregunta tiene varias rondas, las respuestas que ya salieron en rondas anteriores (de cualquiera) no se pueden repetir. Debajo de la pregunta se ven tachadas, y si escribes una el juego te avisa al momento para que pruebes otra.
 - **Si dos decís lo mismo** en la misma ronda, por defecto os repartís los metros (dos personas con una de 60 m se llevan 30 cada una). El anfitrión puede cambiarlo para que las repetidas no sumen o para que dé igual.
 
 ### ⏱️ Contrarreloj

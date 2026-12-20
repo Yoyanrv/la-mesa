@@ -251,6 +251,7 @@ body[data-land="agaete"] #sky::after,body[data-land="timanfaya"] #sky::after,bod
 .home .join{background:rgba(16,20,30,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px 14px;margin-top:6px}
 #mname{display:block;font-size:10.5px;font-weight:500;color:var(--mu);white-space:nowrap}
 #bgm{display:none}
+.usedq .lbl{margin:12px 0 6px}.chip.used{--c:#5b616c;text-decoration:line-through;text-decoration-color:rgba(240,138,128,.8);opacity:.75}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -772,7 +773,7 @@ const dupM=()=>S.set.dup||"rep";
 function modP(p,tc){if(!p)return 0;if(S.mod==="pino"&&tc===5)p*=2;if(S.mod==="llena"&&tc===1)p=0;if(S.mod==="brisa")p+=10;return p}
 const ptsFor=(k,n)=>k===1?100:Math.max(10,Math.round(10+90*(n-k)/Math.max(1,n-1)));
 const tierOf=p=>p<=0?0:p>=100?5:p>=80?4:p>=55?3:p>=30?2:1;
-function startQ(){S.qn=(S.qn||0)+1;S.qt=nextQ();S.ord.forEach(id=>S.pl[id].qs=0);H.mine={};if(maybeEvt("q"))return;startRound(1)}
+function startQ(){S.qn=(S.qn||0)+1;S.qt=nextQ();S.used=[];S.ord.forEach(id=>S.pl[id].qs=0);H.mine={};if(maybeEvt("q"))return;startRound(1)}
 function startRound(r){H.answers={};const t=now();S.ph="q";S.q={r,R:S.set.ron,st:t+3000,en:t+3000+(S.set.time-(S.mod==="cola"?5:0))*1000};S.got=[];emitState()}
 function score(){
   const r=S.rev,ids=alive(),n=ids.length,cnt={},hasList=!!LIST[S.qt];
@@ -787,11 +788,11 @@ function score(){
 }
 function endRound(){
   if(S.ph!=="q")return;const last=S.q.r===S.q.R,ids=alive();
-  const list=ids.map(id=>{const a=H.answers[id]||"",L=a?lookup(S.qt,a):null,k=a?(L&&L.t?L.k:norm(a)):"",rep=!!k&&(H.mine[id]||[]).includes(k);return[id,a,k,0,false,0,false,rep,false,0,L?L.t:0]});
+  const used=new Set((S.used||[]).map(u=>u[0]));const list=ids.map(id=>{const a=H.answers[id]||"",L=a?lookup(S.qt,a):null,k=a?(L&&L.t?L.k:norm(a)):"",rep=!!k&&(used.has(k)||(H.mine[id]||[]).includes(k));return[id,a,k,0,false,0,false,rep,false,0,L?L.t:0]});
   S.ph="rev";S.rev={last,list,votes:{},nx:now()+(S.set.ron>1&&!last?9000:12000),dur:(S.set.ron>1&&!last?9000:12000)};score();emitState();
 }
 function finish(){
-  const r=S.rev;score();const ev=[];
+  const r=S.rev;score();const ev=[];S.used??=[];r.list.forEach(x=>{if(x[6]&&x[2]&&!S.used.some(u=>u[0]===x[2]))S.used.push([x[2],x[1]])});
   r.list.forEach(x=>{const p=S.pl[x[0]];stat(x[0],x[6]?x[1]:"",x[10]||tierOf(x[3]),x[3]);p.qs+=x[3];p.tot+=x[3];if(x[1])(H.mine[x[0]]??=[]).push(x[2]);if(x[8]&&p.m<capM()){p.m++;ev.push([x[0],"luna"])}});
   if(r.last){
     const a=alive().sort((x,y)=>S.pl[x].qs-S.pl[y].qs),k=a.length<=3?1:2;
@@ -1102,7 +1103,7 @@ function qV(){
     <p class="meta">Pregunta ${S.qn} · Ronda ${q.r} de ${q.R} <span class="dots">${dots}</span></p>
     <h2 class="q">${esc(S.qt)}</h2>${modB()}
     ${open?`<div class="bar" data-st="${q.st}" data-en="${q.en}"><b></b></div><p class="secs"><span data-st="${q.st}" data-en="${q.en}"></span> s</p>`:""}
-    ${inp}${low?`<p class="warn">${q.R>1?"<b>Última ronda y vas abajo.</b> Si no subes, pinchas una rueda.":"<b>Vas el último.</b>"}</p>`:""}
+    ${inp}${q.r>1&&S.used?.length?`<div class="usedq"><p class="lbl">Ya han salido, no valen</p><div class="said">${S.used.map(u=>`<span class="chip used">${esc(u[1])}</span>`).join("")}</div></div>`:""}${low?`<p class="warn">${q.R>1?"<b>Última ronda y vas abajo.</b> Si no subes, pinchas una rueda.":"<b>Vas el último.</b>"}</p>`:""}
     <p class="got">${S.ord.filter(id=>!S.pl[id].out).map(id=>`<span class="${S.got.includes(id)?"ok":""}">${esc(id===myPeer?"Tú":S.pl[id].n)}</span>`).join("")}</p>
   </div>${track(S.q.R*100,p=>p.qs)}</div>`;
 }
@@ -1135,7 +1136,7 @@ function revV(){
     <p class="meta">${r.last?"Fin de la pregunta":"Revelado"} · ronda ${S.q.r} de ${S.q.R}</p><h2 class="q">${esc(S.qt)}</h2>
     ${LIST[S.qt]?"":`<p class="note">Esta pregunta es vuestra y no tiene lista: si alguna no cumple, votad «No vale». Con ${need} ${need===1?"voto":"votos"} se anula.</p>`}
     <div class="rl">${r.list.map(([id,a,k,pts,solo,v,ok,rep,bonus,tc,lt,dd],ix)=>{const t=tc,mine=(r.votes[id]||[]).includes(myPeer);
-      return `<div class="ri ${id===myPeer?"me":""}" style="--i:${ix}"><span class="who">${esc(id===myPeer?"Tú":pname(id))}</span><span class="a">${a?esc(a):"<i>Sin respuesta</i>"}</span><span class="tier" style="--c:${t?TIER[t].c:"#5b616c"}">${t?TIER[t].n:rep?"Repetida":a?"No vale":"—"}${solo&&ok?" · solo tuya":""}${ok&&dd>1&&LIST[S.qt]?` · ${dd} iguales`:""}</span><b class="pts">+${pts}</b>
+      return `<div class="ri ${id===myPeer?"me":""}" style="--i:${ix}"><span class="who">${esc(id===myPeer?"Tú":pname(id))}</span><span class="a">${a?esc(a):"<i>Sin respuesta</i>"}</span><span class="tier" style="--c:${t?TIER[t].c:"#5b616c"}">${t?TIER[t].n:rep?"Ya había salido":a?"No vale":"—"}${solo&&ok?" · solo tuya":""}${ok&&dd>1&&LIST[S.qt]?` · ${dd} iguales`:""}</span><b class="pts">+${pts}</b>
       ${a&&!rep&&canVote&&id!==myPeer&&!LIST[S.qt]?`<button class="vote ${mine?"on":""}" data-vote="${esc(id)}">No vale${v?" · "+v:""}</button>`:v?`<span class="vc">${v} ${v===1?"voto":"votos"} en contra</span>`:""}</div>`}).join("")}</div>
     ${rxBar()}<p class="note">${r.last?"Resultado de la pregunta en":"Siguiente ronda en"} <span data-st="${r.nx-r.dur}" data-en="${r.nx}"></span> s${isHost?` · <button class="link" id="nx">Seguir ya</button>`:""}</p>
   </div>${track(S.q.R*100,p=>p.qs)}</div>`;
@@ -1219,7 +1220,8 @@ function bind(){
   on("#af","submit",e=>{e.preventDefault();const i=$("#ans");let v=i.value.trim();if(!v)return;if(SUG&&v===SUG.f){v=SUG.t;i.value=v;CNT.sg=1}SUG=null;const k=S.qn+"-"+S.q.r,fb=$("#fb");
     const L=lookup(S.qt,v);
     if(L&&!L.t){const sg=suggest(S.qt,v);CNT.rj++;if(!sg)logReject(S.qt,v);rejectMsg(v,sg,"Prueba otra.");sfx.no();return}
-    const key=L?L.k:norm(v);myKeys[S.qn]??=[];if(myKeys[S.qn].includes(key)){fb.textContent="Esa ya la dijiste en esta pregunta. Prueba otra.";fb.className="warn";i.select();return}
+    const key=L?L.k:norm(v);myKeys[S.qn]??=[];if(myKeys[S.qn].includes(key)){fb.textContent="Esa ya la dijiste en esta pregunta. Prueba otra.";fb.className="warn";i.select();sfx.no();return}
+    const us=(S.used||[]).find(u=>u[0]===key);if(us){fb.textContent="«"+us[1]+"» ya salió en una ronda anterior. ¡Busca otra!";fb.className="warn";i.select();sfx.no();return}
     myKeys[S.qn].push(key);myAns[k]=v;act({t:"ans",k,a:v,rj:CNT.rj,sg:CNT.sg});CNT.rj=0;CNT.sg=0;sfx.ok();render()});
   on("#pf","submit",e=>{e.preventDefault();const i=$("#ans"),fb=$("#fb");let v=i.value.trim();if(!v)return;if(SUG&&v===SUG.f){v=SUG.t;i.value=v;CNT.sg=1}SUG=null;
     const L=lookup(S.qt,v),key=L&&L.t?L.k:norm(v);
