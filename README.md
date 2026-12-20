@@ -1,8 +1,8 @@
-# 🚀 Carrera a la Luna
+# 🚀 Tunte
 
-**Carrera a la Luna** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cuanto más rara es tu respuesta, más alto sube tu cohete, y gana el último que sigue volando.
+**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cuanto más rara es tu respuesta, más alto sube tu cohete, y gana el último que sigue volando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria: los cohetes despegan desde el Roque Nublo.
 
-**Jugar:** <https://yoyanrv.github.io/carrera-luna/>
+**Jugar:** <https://yoyanrv.github.io/tunte/>
 
 Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil.
 
@@ -32,14 +32,19 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Cada uno da **una respuesta por ronda** dentro del tiempo.
 - Cada respuesta tiene que ser válida (si no, el juego la rechaza y pruebas otra) y sube **según lo rara que es** (ver [¿Qué respuestas valen y cuánto suben?](#qué-respuestas-valen-y-cuánto-suben)).
 - Al acabar cada pregunta, **el que menos ha sumado pierde un motor**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pierde motor.
-- Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta un motor más de los que tenías al empezar (mínimo 3).
+- Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta el máximo de motores que elija el anfitrión.
 - Sin motores, quedas fuera.
+
+### ⏱️ Contrarreloj
+- Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (20, 30, 45 o 60 s).
+- Cada respuesta te sube lo que vale según su rareza, y ves los cohetes de todos subir en directo.
+- Al acabar, **el que está más abajo pierde un motor**. Si hay empate abajo, lo pierden todos los empatados.
 
 ### ☄️ Patata
 - Se juega **por turnos**. Quien tiene el meteorito dice una respuesta que no haya salido todavía y se lo pasa al siguiente.
 - **Si te estalla en las manos, pierdes un motor.**
 - Cuando quedan **3 cohetes o menos**, la mecha es **sorpresa**: a partir de los 6 segundos puede estallar en cualquier momento.
-- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas un motor extra, y otro con cada respuesta de nivel Luna, hasta un motor más de los que tenías al empezar (mínimo 3).
+- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas un motor extra, y otro con cada respuesta de nivel Luna, hasta el máximo de motores que elija el anfitrión.
 - La pregunta cambia tras dos explosiones o después de 16 respuestas seguidas.
 
 ### Respuestas que no valen
@@ -60,10 +65,12 @@ Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 2
 - Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
 - En las preguntas de frase («Una frase típica de madre», «Una excusa para llegar tarde»…) basta con que tu respuesta comparta una palabra clave con una de la lista.
 - Algunas preguntas se comprueban con reglas además de con la lista: un número mayor que 100, una palabra de 3 letras, una palabra acabada en -ción o que rime con «cohete».
-- Las listas **no salen de datos reales de jugadores**: las preparé a mano como una estimación. Al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, se puede añadir a la lista, igual que hacen en el original con las respuestas que no reconoce.
+- Las listas **no salen de datos reales de jugadores**: las preparé a mano como una estimación. Al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, **el anfitrión puede darla por válida** con un botón: desde ese momento el juego la acepta en sus salas (60 m) y se comparte con todos los que entran. Así las listas mejoran con cada partida.
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
 ## Extras para la partida
+- **Vestidor**: cada uno elige el color de su cohete y un complemento (cachorro canario, gafas de sol, corona, gorro navideño, cresta, bandera canaria o pajarita).
+- **Regla de altitud** en el lado derecho de la pantalla, con tu altura en cada momento.
 - **Sonidos y animaciones**: despegue, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas de Luna, explosión con la pantalla temblando, confeti al ganador. Se puede silenciar con el botón 🔊 de abajo a la derecha.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): durante el revelado y al final, salen volando en la pantalla de todos con tu nombre.
 - **Premios al final**: Astronauta lunar, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la mecha y Respuesta de la noche.
@@ -79,7 +86,10 @@ El anfitrión puede cambiar estos ajustes antes de despegar:
 | Cohetes en la sala | de 2 a 10 |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Mecha por turno (Patata) | 10, 15 o 20 s |
+| Modo | Carrera, Contrarreloj o Patata |
 | Motores al empezar | de 1 a 10 |
+| Motores como mucho | de 2 a 10 (hasta dónde pueden llegar los motores extra) |
+| Tiempo por pregunta (Contrarreloj) | 20, 30, 45 o 60 s |
 | Rondas por pregunta (Carrera) | 1, 2 o 3 |
 | Motor extra cada (Patata) | 5, 8 o 12 respuestas |
 | Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas |
@@ -106,7 +116,7 @@ El juego trae **171 preguntas** de serie, con un toque español y canario, y cas
 ## Estructura del repositorio
 
 ```
-carrera-luna/
+tunte/
 ├── index.html   ← el juego completo
 └── README.md
 ```
