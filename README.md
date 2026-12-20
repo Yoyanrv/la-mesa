@@ -46,6 +46,9 @@ Si estáis juntos en casa:
 - **Lo que ya ha salido no vale**: si una pregunta tiene varias rondas, las respuestas que ya salieron en rondas anteriores (de cualquiera) no se pueden repetir. Debajo de la pregunta se ven tachadas, y si escribes una el juego te avisa al momento para que pruebes otra.
 - **Si dos decís lo mismo** en la misma ronda, por defecto os repartís los metros (dos personas con una de 60 m se llevan 30 cada una). El anfitrión puede cambiarlo para que las repetidas no sumen o para que dé igual.
 
+#### 🕵️ ¿Quién lo dijo? (opción de Carrera)
+Si el anfitrión la activa, en el revelado las respuestas salen **sin nombre** y cada uno elige en un desplegable de quién cree que es cada una. Cada acierto da **15 m**, que cuentan para no pinchar. Después sale quién dijo qué y quién lo acertó. Hacen falta 3 guaguas o más.
+
 ### ⏱️ Contrarreloj
 - Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (20, 30, 45 o 60 s).
 - Cada respuesta te sube lo que vale según su rareza, y ves las guaguas de todos subir en directo.
@@ -57,6 +60,9 @@ Si estáis juntos en casa:
 - Cuando quedan **3 guaguas o menos**, la papa es **sorpresa**: a partir de los 6 segundos se puede quemar en cualquier momento.
 - Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas una rueda extra, y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas que elija el anfitrión.
 - La pregunta cambia tras dos papas quemadas o después de 16 respuestas seguidas.
+
+### 🌿🌵 Equipos: Norte contra Sur
+Con la opción **Equipos** activada, cada uno elige equipo en la sala (Norte o Sur, con el botón «Cambiarme al…»). Se juega igual que siempre, pero arriba sale un marcador con los metros de cada equipo, y al final **gana el equipo que más ha subido**, aunque su gente se haya quedado sin ruedas. Funciona en los tres modos.
 
 ### 🗺️ Rutas
 El anfitrión elige la ruta en la sala. Cada una tiene su paisaje de fondo y sus paradas, que son también los nombres de los niveles de rareza (de la parada más común a la más rara):
@@ -125,6 +131,7 @@ Cada una de las 288 preguntas tiene una **lista de respuestas válidas** (unas 3
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): salen volando en la pantalla de todos con tu nombre.
 - **La sala sigue aunque el anfitrión se vaya**: si el anfitrión cierra o recarga la página, otro jugador coge la sala sin que se pierda la partida y sale el aviso «Ahora lleva la sala…». Si el anfitrión vuelve, entra como un jugador más con su guagua. Las respuestas que se escriben durante el cambio no se pierden.
 - **Volver a entrar**: si a alguien se le recarga la página o se le cae el wifi, vuelve a su guagua con sus ruedas y sus metros. Al recargar entra solo; si se corta la conexión, sale un botón «Volver a conectar». Mientras tanto, los demás le ven «sin conexión».
+- **Resumen para el grupo**: al acabar, el botón «📸 Resumen para el grupo» crea una imagen con la ruta, la fecha, el podio con las guaguas, el resultado de los equipos y los premios. En el móvil se puede compartir directamente (WhatsApp, Instagram…) y en el ordenador se descarga.
 - **Premios al final**: Rey del Roque, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la papa, Ametralladora y Respuesta de la noche.
 
 ---
@@ -137,6 +144,8 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 |---|---|
 | Guaguas en la sala | de 2 a 10 |
 | Ruta | Las 6 rutas de la tabla de arriba |
+| ¿Quién lo dijo? (Carrera) | Sí o No |
+| Equipos | Cada uno a lo suyo o Norte contra Sur |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Tiempo con la papa (Papa caliente) | 10, 15 o 20 s |
 | Modo | Carrera, Contrarreloj o Papa caliente |
