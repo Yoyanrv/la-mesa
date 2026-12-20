@@ -1,6 +1,6 @@
 # 🚌 Tunte
 
-**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube **de Arucas a Tunte**, pasando por Teror, Valleseco, la Cruz de Tejeda y el Roque Nublo. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
+**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube por una ruta de Canarias: la clásica va **de Arucas a Tunte**, pasando por Teror, Valleseco, la Cruz de Tejeda y el Roque Nublo, y hay otras cinco por las islas. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
 
 **Jugar:** <https://yoyanrv.github.io/tunte/>
 
@@ -48,8 +48,22 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas una rueda extra, y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas que elija el anfitrión.
 - La pregunta cambia tras dos papas quemadas o después de 16 respuestas seguidas.
 
+### 🗺️ Rutas
+El anfitrión elige la ruta en la sala. Cada una tiene su paisaje de fondo y sus paradas, que son también los nombres de los niveles de rareza (de la parada más común a la más rara):
+
+| Ruta | Isla | Niveles | Paisaje |
+|---|---|---|---|
+| Arucas → Tunte | Gran Canaria | Arucas, Teror, Valleseco, Cruz de Tejeda, Roque Nublo | Atardecer con el Roque Nublo, el Teide al fondo, playa y palmeras |
+| Las Palmas → Agaete | Gran Canaria | Las Palmas, Bañaderos, Guía, Gáldar, Puerto de las Nieves | Mañana en el norte: acantilados, Dedo de Dios, casitas del puerto |
+| La Laguna → Teide | Tenerife | La Laguna, La Esperanza, Izaña, Las Cañadas, Roques de García | El Teide nevado sobre el mar de nubes y pinos canarios |
+| Arrecife → Timanfaya | Lanzarote | Arrecife, San Bartolomé, La Geria, Yaiza, Montañas del Fuego | Volcanes, malpaís, viñas de La Geria, casas blancas y camellos |
+| Corralejo → Cofete | Fuerteventura | Corralejo, La Oliva, Betancuria, Pájara, Morro Jable | Montañas de Jandía, playa, dunas, windsurf y cabras |
+| Santa Cruz → Roque de los Muchachos | La Palma | Santa Cruz, Mirca, Pico de la Nieve, Los Andenes, Observatorio | Noche estrellada con la Vía Láctea, estrellas fugaces y los telescopios |
+
+Las sorpresas y el premio del final cambian de nombre según la ruta (por ejemplo, «Camellos cruzando la carretera» en Lanzarote o «Rey de las Estrellas» en La Palma).
+
 ### 🚧 Sorpresas en la carretera
-En Carrera y Contrarreloj, a partir de la segunda pregunta, a veces pasa algo en la subida antes de empezar:
+En Carrera y Contrarreloj, a partir de la segunda pregunta, a veces pasa algo en la subida antes de empezar. Los nombres de la tabla son los de la ruta Arucas → Tunte:
 
 | Sorpresa | Qué pasa |
 |---|---|
@@ -87,9 +101,11 @@ Cada una de las 191 preguntas tiene una **lista de respuestas válidas** (unas 2
 
 ## Extras para la partida
 - **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
-- **Paisaje de Gran Canaria** de fondo (playa con sombrilla, palmeras, mar de nubes, Roque Nublo y el Teide al fondo al atardecer) y **regla de la subida** en el lado derecho, con las paradas de Arucas a Tunte y tu altura en cada momento.
-- **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Con el botón 🔊 de abajo a la derecha se abre el **control de volumen**: una barra para subirlo o bajarlo y un botón para silenciarlo. El juego recuerda el volumen que elijas.
+- **Paisaje de la ruta** de fondo y **regla de la subida** en el lado derecho, con las paradas de la ruta y tu altura en cada momento.
+- **Música de fondo** opcional: un bucle tipo folk canario, con timple, bajo y chácaras, generado por el propio juego. Viene apagada; se enciende en el panel de sonido y tiene su propio volumen.
+- **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Con el botón 🔊 de abajo a la derecha se abre el **panel de sonido**: una barra para el volumen de los efectos, otra para la música (con su botón para encenderla o apagarla) y un botón para silenciarlo todo. El juego recuerda lo que elijas.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): salen volando en la pantalla de todos con tu nombre.
+- **La sala sigue aunque el anfitrión se vaya**: si el anfitrión cierra o recarga la página, otro jugador coge la sala sin que se pierda la partida y sale el aviso «Ahora lleva la sala…». Si el anfitrión vuelve, entra como un jugador más con su guagua. Las respuestas que se escriben durante el cambio no se pierden.
 - **Volver a entrar**: si a alguien se le recarga la página o se le cae el wifi, vuelve a su guagua con sus ruedas y sus metros. Al recargar entra solo; si se corta la conexión, sale un botón «Volver a conectar». Mientras tanto, los demás le ven «sin conexión».
 - **Premios al final**: Rey del Roque, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la papa, Ametralladora y Respuesta de la noche.
 
@@ -102,6 +118,7 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 | Ajuste | Opciones |
 |---|---|
 | Guaguas en la sala | de 2 a 10 |
+| Ruta | Las 6 rutas de la tabla de arriba |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Tiempo con la papa (Papa caliente) | 10, 15 o 20 s |
 | Modo | Carrera, Contrarreloj o Papa caliente |
@@ -123,11 +140,11 @@ El juego trae **191 preguntas** de serie, con un toque español y canario, y una
 
 - Todo el juego es **un único archivo `index.html`**, con HTML, CSS y JavaScript sin dependencias de compilación.
 - Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren.
-- El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás.
+- El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
 - Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. Además se buscan en la lista de la pregunta con tolerancia a erratas (distancia de Levenshtein).
 
 ### Limitaciones
-- **El anfitrión no puede cerrar ni recargar la página** durante la partida. Si lo hace, la sala se acaba.
+- Si el anfitrión se va, el cambio tarda unos segundos (hasta unos 15 si se le corta la conexión de golpe). Si se le cae internet sin cerrar la página, el servidor de PeerJS puede tardar algo más en soltar el código de la sala.
 - En redes muy restrictivas (de empresa o de universidad) la conexión directa puede fallar. Con el wifi de casa o con datos móviles no suele haber problema.
 - Quien entra con la partida empezada la ve como espectador.
 

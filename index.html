@@ -199,8 +199,7 @@ body{background:#16233f}
 .land .waves{animation:wave 7s linear infinite}@keyframes wave{to{transform:translateX(-160px)}}
 .land .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(3deg)}}
 .land .gulls{animation:gull 46s linear infinite}@keyframes gull{from{transform:translate(-120px,0)}50%{transform:translate(800px,-40px)}to{transform:translate(1750px,10px)}}
-.land .boat{animation:boat 80s ease-in-out infinite alternate}.land .boat>g{animation:bobb 3s ease-in-out infinite alternate}@keyframes boat{to{transform:translateX(300px)}}@keyframes bobb{to{transform:translate(90px,693px) scale(.8) rotate(-2deg)}}
-.land .boat>g{transform:translate(90px,690px) scale(.8)}
+.land .boat{animation:boat 80s ease-in-out infinite alternate}@keyframes boat{to{transform:translateX(300px)}}.land .bob{transform-box:fill-box;transform-origin:center;animation:bobb 3s ease-in-out infinite alternate}@keyframes bobb{to{transform:translateY(3px) rotate(-3deg)}}
 .land .sun{animation:sun 6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes sun{to{transform:scale(1.04);opacity:.8}}
 .rk .whr{transform-box:fill-box;transform-origin:center}.rk.fly .whr{animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .rk.pinch{transform-origin:50% 90%;animation:pinch 1.3s ease-out both}@keyframes pinch{0%{transform:none}12%{transform:translateY(-6px) rotate(-10deg)}28%{transform:rotate(7deg)}45%{transform:rotate(-4deg)}100%{transform:translateY(3px) rotate(-6deg)}}
@@ -225,13 +224,31 @@ body{background:#16233f}
 
 #snd{position:fixed;bottom:14px;right:14px;z-index:20;display:flex;align-items:center;gap:8px}
 #snd #mute{position:static}
-#volp{display:flex;align-items:center;gap:10px;background:rgba(24,28,38,.95);border:1px solid var(--line2);border-radius:99px;padding:6px 14px 6px 6px;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:volin .18s ease-out}
+#volp{position:absolute;right:0;bottom:54px;display:flex;flex-direction:column;gap:10px;width:290px;background:rgba(24,28,38,.97);border:1px solid var(--line2);border-radius:18px;padding:14px;box-shadow:0 8px 26px rgba(0,0,0,.4);animation:volin .18s ease-out}
+.vrow{display:flex;align-items:center;gap:8px}.vl{font-size:14px;font-weight:600;min-width:4.2em}#mtog{min-height:34px;width:34px;padding:0;border-radius:50%;font-size:15px;background:var(--sf2);flex:none}
+#vmute{min-height:38px!important;width:100%!important;border-radius:12px!important;font-size:14px!important}#mvol{width:110px;accent-color:#9fd0ee;height:28px;padding:0;background:none;border:0;min-height:0;flex:1}#mvol.off{opacity:.4}#mvolv{font-size:13px;color:var(--mu);min-width:4.6em;text-align:right;font-weight:600}
 #volp[hidden]{display:none}@keyframes volin{from{opacity:0;transform:translateX(10px)}}
-#vmute{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:16px;background:var(--sf2)}
-#vol{width:140px;accent-color:var(--gold);height:28px;padding:0;background:none;border:0;min-height:0}
+#vmute{background:var(--sf2)}
+#vol{flex:1;width:110px;accent-color:var(--gold);height:28px;padding:0;background:none;border:0;min-height:0}
 #volv{font-size:13px;color:var(--mu);min-width:4.6em;text-align:right;font-weight:600}
 #volp.mut #vol{opacity:.45}
-@media(max-width:420px){#vol{width:100px}}
+@media(max-width:420px){#volp{width:260px}}
+
+.land .stars.tw circle:nth-child(3n){animation:twk 3s ease-in-out infinite alternate}.land .stars.tw2 circle{animation:twk 2.2s ease-in-out infinite alternate}@keyframes twk{to{opacity:.15}}
+.land .shoot{opacity:0;animation:shoot 11s linear infinite}@keyframes shoot{0%,86%{opacity:0;transform:translate(200px,60px)}88%{opacity:1}96%{opacity:0;transform:translate(700px,230px)}100%{opacity:0}}
+.land .surf{animation:surf 38s ease-in-out infinite alternate}@keyframes surf{to{transform:translateX(260px)}}
+.land .caravan{animation:caravan 120s linear infinite alternate}@keyframes caravan{to{transform:translateX(380px)}}
+.land .sway.sl{animation-duration:8s}
+.rutas{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:620px){.rutas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rutas button b{font-size:14.5px}
+.ruler em{white-space:normal;text-align:right;max-width:96px;line-height:1.05}
+.warn.mig{animation:pl 1s infinite alternate}.hm{color:var(--gold)}
+
+body[data-land="agaete"] #sky::after,body[data-land="timanfaya"] #sky::after,body[data-land="cofete"] #sky::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,18,38,.62),rgba(10,18,38,.38) 40%,rgba(10,18,38,.1) 70%,transparent 85%);pointer-events:none}
+.kick,.sub,.lead,.note,.lbl,.home .lbl,#altr span,#altr em,.code-big,.title{text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.home .title{text-shadow:3px 3px 0 #0768a9,6px 6px 0 #fdd700,0 6px 18px rgba(0,0,0,.35)}
+.panel .lbl,.panel .note,.qbox .note{text-shadow:none}
+.home .join{background:rgba(16,20,30,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:20px;padding:12px 16px 14px;margin-top:6px}
 </style>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -480,9 +497,28 @@ ${[6,15,24,33,42].map(x=>`<rect x="${x}" y="12" width="7.5" height="8" rx="1.2" 
 ${[15,48].map(x=>`<g transform="translate(${x} 32)"><g class="whr"><circle r="5" fill="#22252b"/><circle r="2.2" fill="#9aa0aa"/><path d="M0 -4.2V4.2M-4.2 0H4.2" stroke="#6b717c" stroke-width="1"/></g></g>`).join("")}${accSvg(a)}</svg>`}
 const motors=(n,max)=>{if(Math.max(n,max)>5)return `<span class="mot mx" aria-label="${n} ruedas"><i class="${n?"on":""}"></i><em>×${n}</em></span>`;let h='<span class="mot" aria-label="'+n+' ruedas">';for(let i=0;i<Math.max(n,max);i++)h+=`<i class="${i<n?"on":""}"></i>`;return h+"</span>"};
 const meteor=`<svg class="met" viewBox="0 -4 60 48" aria-hidden="true"><path class="steam" d="M22 12 C18 6 26 4 22 -2 M32 12 C28 6 36 4 32 -2 M42 12 C38 6 46 4 42 -2" stroke="#fff" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/><ellipse cx="32" cy="28" rx="20" ry="13" fill="#8a5a3b"/><ellipse cx="28" cy="24" rx="12" ry="6" fill="#a8734d" opacity=".7"/><g fill="#fff"><circle cx="24" cy="27" r="1"/><circle cx="34" cy="22" r="1"/><circle cx="40" cy="31" r="1"/><circle cx="30" cy="33" r="1"/><circle cx="20" cy="32" r=".8"/></g></svg>`;
-{const sky=$("#sky");sky.innerHTML=`<svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233f"/><stop offset=".45" stop-color="#3b3f73"/><stop offset=".68" stop-color="#d9715e"/><stop offset=".72" stop-color="#f6b26b"/></linearGradient><linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f9f"/><stop offset="1" stop-color="#173b5c"/></linearGradient></defs>
+/* ---------- rutas y paisajes ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const stars=(n,h,cls="")=>`<g class="stars ${cls}" fill="#fff">${Array.from({length:n},()=>`<circle cx="${rnd(0,1600)|0}" cy="${rnd(0,h)|0}" r="${rnd(.4,1.7).toFixed(1)}" opacity="${rnd(.3,.95).toFixed(2)}"/>`).join("")}</g>`;
+const grad=(id,st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
+const waveL=(y,op=.6,w=3)=>`<path class="waves" d="M0 ${y}${Array.from({length:22},(_,i)=>` ${i?"T":"Q40 "+(y-6)} ${(i+1)*80} ${y}`).join("")}" stroke="#fff" stroke-width="${w}" fill="none" opacity="${op}"/>`;
+const gullsG=(y=300)=>`<g class="gulls" fill="none" stroke="#2a2f3a" stroke-width="2.4" stroke-linecap="round"><path d="M0 ${y} q8 -8 16 0 q8 -8 16 0"/><path d="M40 ${y+30} q6 -6 12 0 q6 -6 12 0"/><path d="M-30 ${y+45} q5 -5 10 0 q5 -5 10 0"/></g>`;
+const boatG=(x,y,k,sail="#f4f2ec",hull="#c2553f")=>`<g class="boat"><g transform="translate(${x} ${y}) scale(${k})"><g class="bob"><path d="M-30 0 L30 0 L22 10 L-22 10Z" fill="${hull}"/><line x1="0" y1="0" x2="0" y2="-46" stroke="#5b3b22" stroke-width="2"/><path d="M0 -46 L34 -6 L-4 -4Z" fill="${sail}"/><path d="M-26 6 L26 6" stroke="#f2cf74" stroke-width="2"/></g></g></g>`;
+const palmG=(x,y,k,i=0)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="sway" style="animation-delay:-${i*1.3}s"><path d="M0 0 C-4 -60 6 -110 14 -150" stroke="#5b3b22" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="none" stroke="#2f7a3c" stroke-width="9" stroke-linecap="round"><path d="M14 -150 C-10 -170 -40 -168 -62 -140"/><path d="M14 -150 C40 -172 70 -168 92 -140"/><path d="M14 -150 C0 -185 -20 -195 -40 -190"/><path d="M14 -150 C26 -188 48 -196 66 -190"/><path d="M14 -150 C14 -180 10 -200 4 -210"/></g></g></g>`;
+const pineG=(x,y,k,c="#1f4a32",i=0)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="sway sl" style="animation-delay:-${i*1.7}s"><rect x="-5" y="-46" width="10" height="46" fill="#4a3322"/><path d="M0 -190 L-26 -140 L-12 -142 L-38 -100 L-16 -102 L-46 -62 L-20 -64 L-54 -30 L54 -30 L20 -64 L46 -62 L16 -102 L38 -100 L12 -142 L26 -140Z" fill="${c}"/></g></g>`;
+const houseG=(x,y,k,door="#2f7a3c",roof="")=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="0" y="-30" width="44" height="30" fill="#f4f2ec"/><rect x="28" y="-44" width="16" height="14" fill="#f4f2ec"/>${roof?`<path d="M-3 -30 L22 -44 L47 -30Z" fill="${roof}"/>`:""}<rect x="8" y="-20" width="9" height="20" fill="${door}"/><rect x="24" y="-22" width="9" height="9" fill="${door}"/></g>`;
+const camelG=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#3b2a1f"><ellipse cx="0" cy="-34" rx="22" ry="12"/><ellipse cx="-3" cy="-45" rx="10" ry="9"/><path d="M17 -38 Q28 -44 29 -58 L36 -61 L43 -57 L35 -54 Q35 -40 22 -29Z"/><rect x="-17" y="-26" width="4" height="26"/><rect x="-9" y="-26" width="4" height="26"/><rect x="7" y="-26" width="4" height="26"/><rect x="14" y="-26" width="4" height="26"/></g>`;
+const goatG=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#4a3a2a"><ellipse cx="0" cy="-16" rx="12" ry="7"/><path d="M9 -20 L18 -29 L23 -25 L16 -15Z"/><path d="M18 -28 Q15 -37 9 -37" stroke="#4a3a2a" stroke-width="2" fill="none"/><rect x="-9" y="-11" width="2.5" height="11"/><rect x="-4" y="-11" width="2.5" height="11"/><rect x="4" y="-11" width="2.5" height="11"/><rect x="8" y="-11" width="2.5" height="11"/></g>`;
+const sailG=(x,y,c,i)=>`<g class="surf" style="animation-delay:-${i*9}s"><g transform="translate(${x} ${y})"><path d="M0 0 L2 -52 Q26 -30 22 0Z" fill="${c}"/><rect x="-8" y="0" width="34" height="3" rx="1.5" fill="#fff"/></g></g>`;
+const domeG=(x,y,k,c="#e3e8ee")=>`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-22" y="-22" width="44" height="22" fill="#b9c2ce"/><path d="M-24 -22 A24 24 0 0 1 24 -22Z" fill="${c}"/><path d="M-3 -45 L3 -45 L3 -22 L-3 -22Z" fill="#3a4458"/></g>`;
+const pitG=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-30 0 A30 16 0 0 1 30 0Z" fill="#141111"/><path d="M-36 0 A36 22 0 0 1 36 0" fill="none" stroke="#7a7068" stroke-width="7" stroke-dasharray="9 3"/><circle cx="-4" cy="-6" r="8" fill="#6a9a3c"/><circle cx="6" cy="-7" r="7" fill="#5c8a33"/></g>`;
+const coneG=(x,base,w,h,c,cr="#2a2020")=>`<path d="M${x-w} ${base} C${x-w*.5} ${base-h*.55} ${x-w*.28} ${base-h} ${x-w*.18} ${base-h} L${x+w*.18} ${base-h} C${x+w*.28} ${base-h} ${x+w*.5} ${base-h*.55} ${x+w} ${base}Z" fill="${c}"/><ellipse cx="${x}" cy="${base-h+3}" rx="${w*.17}" ry="5" fill="${cr}" opacity=".7"/>`;
+const cloudsG=(arr,op=.35,cls="clouds")=>`<g class="${cls}" fill="#fff" opacity="${op}">${arr.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join("")}</g>`;
+const svgL=(defs,body)=>`<svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>${defs}</defs>${body}</svg>`;
+const LANDS={
+tunte:()=>`<svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16233f"/><stop offset=".45" stop-color="#3b3f73"/><stop offset=".68" stop-color="#d9715e"/><stop offset=".72" stop-color="#f6b26b"/></linearGradient><linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f9f"/><stop offset="1" stop-color="#173b5c"/></linearGradient></defs>
 <rect width="1600" height="900" fill="url(#skyg)"/><g fill="#fff" opacity=".8">${Array.from({length:40},()=>`<circle cx="${(Math.random()*1600)|0}" cy="${(Math.random()*240)|0}" r="${(Math.random()*1.3+.4).toFixed(1)}"/>`).join("")}</g>
-<circle class="sun" cx="1180" cy="625" r="70" fill="#ffd38a" opacity=".9"/><path d="M0 645 L1600 645 L1600 900 L0 900Z" fill="url(#seag)"/><g class="boat"><g transform="translate(90 690) scale(.8)"><path d="M-30 0 L30 0 L22 10 L-22 10Z" fill="#c2553f"/><line x1="0" y1="0" x2="0" y2="-46" stroke="#5b3b22" stroke-width="2"/><path d="M0 -46 L34 -6 L-4 -4Z" fill="#f4f2ec"/><path d="M-26 6 L26 6" stroke="#f2cf74" stroke-width="2"/></g></g>
+<circle class="sun" cx="1180" cy="625" r="70" fill="#ffd38a" opacity=".9"/><path d="M0 645 L1600 645 L1600 900 L0 900Z" fill="url(#seag)"/><g class="boat"><g transform="translate(90 690) scale(.8)"><g class="bob"><path d="M-30 0 L30 0 L22 10 L-22 10Z" fill="#c2553f"/><line x1="0" y1="0" x2="0" y2="-46" stroke="#5b3b22" stroke-width="2"/><path d="M0 -46 L34 -6 L-4 -4Z" fill="#f4f2ec"/><path d="M-26 6 L26 6" stroke="#f2cf74" stroke-width="2"/></g></g></g>
 <path d="M1110 660 H1250 M1130 672 H1230 M1150 684 H1210" stroke="#ffd38a" stroke-width="4" opacity=".45"/>
 <path d="M60 645 L190 565 L240 545 L270 553 L320 525 L360 537 L400 565 L520 645Z" fill="#4a4870" opacity=".6"/><text x="250" y="538" font-size="14" fill="#f0d2c0" opacity=".85" font-family="Barlow,sans-serif">Teide</text>
 <g class="clouds" fill="#fff" opacity=".35"><ellipse cx="300" cy="605" rx="190" ry="14"/><ellipse cx="760" cy="588" rx="240" ry="16"/><ellipse cx="1350" cy="598" rx="200" ry="13"/></g>
@@ -493,7 +529,89 @@ const meteor=`<svg class="met" viewBox="0 -4 60 48" aria-hidden="true"><path cla
 <path d="M0 874 Q40 868 80 874 T160 874 T240 874 T320 874 T400 874 T480 874 T560 874 T640 874 T720 874 T800 874 T880 874 T960 874 T1040 874 T1120 874 T1200 874 T1280 874 T1360 874 T1440 874 T1520 874 T1600 874 T1680 874 T1760 874" class="waves" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
 ${[[70,862,1],[150,870,.8],[1480,864,1],[1555,872,.75]].map(([x,y,k],i)=>`<g transform="translate(${x} ${y}) scale(${k})"><g class="sway" style="animation-delay:-${i*1.3}s"><path d="M0 0 C-4 -60 6 -110 14 -150" stroke="#5b3b22" stroke-width="9" fill="none" stroke-linecap="round"/><g fill="none" stroke="#2f7a3c" stroke-width="9" stroke-linecap="round"><path d="M14 -150 C-10 -170 -40 -168 -62 -140"/><path d="M14 -150 C40 -172 70 -168 92 -140"/><path d="M14 -150 C0 -185 -20 -195 -40 -190"/><path d="M14 -150 C26 -188 48 -196 66 -190"/><path d="M14 -150 C14 -180 10 -200 4 -210"/></g></g></g>`).join("")}
 <g class="gulls" fill="none" stroke="#2a2f3a" stroke-width="2.4" stroke-linecap="round"><path d="M0 300 q8 -8 16 0 q8 -8 16 0"/><path d="M40 330 q6 -6 12 0 q6 -6 12 0"/><path d="M-30 345 q5 -5 10 0 q5 -5 10 0"/></g>
-<g transform="translate(330 876)"><path d="M0 0 L40 -24 L80 0Z" fill="#e85d5d"/><line x1="40" y1="-24" x2="40" y2="10" stroke="#6b4a32" stroke-width="3"/></g></svg>`}
+<g transform="translate(330 876)"><path d="M0 0 L40 -24 L80 0Z" fill="#e85d5d"/><line x1="40" y1="-24" x2="40" y2="10" stroke="#6b4a32" stroke-width="3"/></g></svg>`,
+agaete:()=>svgL(grad("sk2",[[0,"#3f8fd2"],[.55,"#8cc8ee"],[.63,"#d9eef8"]])+grad("se2",[[0,"#1f78b4"],[1,"#0f4b7a"]]),
+ `<rect width="1600" height="900" fill="url(#sk2)"/><circle class="sun" cx="300" cy="160" r="58" fill="#fff3b0" opacity=".95"/>
+ ${cloudsG([[520,150,120,22],[900,110,160,26],[1300,180,110,18],[200,240,90,14]],.75)}
+ <path d="M0 560 L1600 560 L1600 900 L0 900Z" fill="url(#se2)"/>
+ <path d="M120 562 L220 538 L262 512 L292 530 L360 548 L460 562Z" fill="#6f86a8" opacity=".55"/><text x="236" y="504" font-size="13" fill="#eef5fb" opacity=".85" font-family="Barlow,sans-serif">Teide</text>
+ ${waveL(600,.35,2)}${waveL(650,.45)}${waveL(720,.4)}
+ ${boatG(520,640,.9,"#f4f2ec","#2f6fb0")}
+ <path d="M980 900 L985 620 C1010 580 1040 480 1090 430 C1150 380 1200 300 1280 280 C1360 260 1450 240 1600 228 L1600 900Z" fill="#6b4f3a"/>
+ <path d="M1000 620 C1030 560 1060 480 1110 440 M1150 620 C1170 520 1210 400 1260 330 M1300 640 C1320 520 1350 380 1390 300 M1450 660 C1460 520 1490 380 1520 280" stroke="#4e3828" stroke-width="5" fill="none" opacity=".7"/>
+ <path d="M1085 432 C1150 380 1200 300 1280 280 C1360 260 1450 240 1600 228 L1600 252 C1460 262 1370 282 1290 302 C1210 322 1160 400 1092 448Z" fill="#4f7a45"/>
+ <path d="M908 650 L916 600 L924 560 L932 540 L940 562 L946 650Z" fill="#5a4232"/><text x="872" y="528" font-size="15" fill="#fff" font-family="Barlow,sans-serif">Dedo de Dios</text>
+ ${waveL(660,.6,2)}
+ <path d="M0 900 L0 790 C200 770 420 782 620 806 C760 822 880 850 990 900Z" fill="#8c8a86"/>
+ <g fill="#a7a49f">${Array.from({length:60},()=>`<ellipse cx="${rnd(0,900)|0}" cy="${rnd(820,895)|0}" rx="${rnd(3,8).toFixed(1)}" ry="${rnd(2,4).toFixed(1)}"/>`).join("")}</g>
+ <rect x="420" y="792" width="300" height="12" fill="#b7b2aa"/><rect x="430" y="804" width="8" height="30" fill="#8f8a82"/><rect x="560" y="804" width="8" height="30" fill="#8f8a82"/><rect x="690" y="804" width="8" height="30" fill="#8f8a82"/>
+ ${houseG(70,795,1.1,"#2f6fb0")}${houseG(130,790,.9,"#2f6fb0")}${houseG(190,798,1.2,"#2f6fb0","#c2553f")}${houseG(260,792,.8,"#2f6fb0")}${houseG(310,800,1,"#2f6fb0")}
+ ${palmG(30,840,1,0)}${palmG(380,838,.8,2)}${gullsG(260)}`),
+teide:()=>svgL(grad("sk3",[[0,"#141c3d"],[.45,"#3a3f78"],[.66,"#c26a6a"],[.78,"#f2a65a"]]),
+ `<rect width="1600" height="900" fill="url(#sk3)"/>${stars(45,260)}<circle class="sun" cx="260" cy="640" r="64" fill="#ffcf7a" opacity=".9"/>
+ <path d="M520 740 C640 650 760 570 860 450 C900 400 930 300 958 262 L992 258 C1012 300 1040 390 1080 440 C1180 550 1300 650 1460 740Z" fill="#5b4a5e"/>
+ <path d="M560 740 C640 670 700 610 770 570 C800 550 830 552 850 574 L920 740Z" fill="#4e3f55"/>
+ <path d="M928 302 C940 284 952 268 958 262 L992 258 C1004 280 1016 302 1026 332 C1008 322 998 336 986 326 C974 340 962 324 950 336 C944 322 936 322 928 332Z" fill="#f4f2ec"/>
+ <text x="1004" y="250" font-size="15" fill="#f8e4d4" font-family="Barlow,sans-serif">Teide</text>
+ ${cloudsG([[100,712,160,30],[330,722,190,34],[600,716,200,30],[880,726,220,34],[1160,716,200,30],[1420,722,190,32],[1600,712,140,26]],.92)}
+ <path d="M0 790 C300 760 600 752 900 760 C1200 768 1400 778 1600 790 L1600 900 L0 900Z" fill="#4a3a2f"/>
+ <path d="M1120 800 L1128 746 C1120 726 1132 704 1146 694 C1162 704 1168 726 1158 746 L1168 800Z" fill="#6a4b3a"/>
+ <g fill="#efe9d8">${Array.from({length:18},()=>`<ellipse cx="${rnd(300,1300)|0}" cy="${rnd(808,860)|0}" rx="${rnd(10,22)|0}" ry="${rnd(6,10)|0}"/>`).join("")}</g>
+ ${pineG(60,900,1.2,"#1f4a32",0)}${pineG(170,890,.9,"#24543a",1)}${pineG(1440,900,1.15,"#1f4a32",2)}${pineG(1550,895,.95,"#24543a",3)}`),
+timanfaya:()=>svgL(grad("sk4",[[0,"#4f9bd9"],[.55,"#bfe0f0"],[.72,"#f6dcae"]]),
+ `<rect width="1600" height="900" fill="url(#sk4)"/><circle class="sun" cx="1300" cy="180" r="70" fill="#fff6c8"/>
+ ${cloudsG([[400,150,140,18],[800,110,100,14]],.6)}
+ ${coneG(300,640,270,170,"#a4553a")}${coneG(720,650,310,240,"#7a3b2c")}${coneG(1120,640,290,190,"#b8653f")}${coneG(1460,650,250,150,"#5a3a33")}${coneG(520,670,210,110,"#3a2f2f")}
+ <path d="M0 700 C300 670 600 684 900 672 C1200 662 1400 680 1600 690 L1600 900 L0 900Z" fill="#2e2828"/>
+ <g stroke="#4a403c" stroke-width="3" fill="none" opacity=".8">${Array.from({length:26},()=>{const x=rnd(0,1600)|0,y=rnd(705,760)|0;return `<path d="M${x} ${y} l12 -6 l10 5 l14 -7 l8 4"/>`}).join("")}</g>
+ <g class="caravan">${camelG(330,700,1)}${camelG(400,702,.95)}${camelG(468,700,1)}</g>
+ <path d="M0 780 C400 760 800 770 1200 764 C1400 762 1500 770 1600 776 L1600 900 L0 900Z" fill="#1d1a1a"/>
+ ${pitG(120,830,1)}${pitG(230,860,1.1)}${pitG(350,825,.9)}${pitG(460,866,1.1)}${pitG(590,832,1)}${pitG(720,870,1.15)}${pitG(860,836,.95)}
+ ${houseG(1180,800,1.4)}${houseG(1270,806,1)}${houseG(1340,798,1.2)}${palmG(1460,820,.75,1)}`),
+cofete:()=>svgL(grad("sk5",[[0,"#2f8fd6"],[.55,"#93d0f0"],[.66,"#e2f4fb"]])+grad("se5",[[0,"#2bb5c9"],[1,"#127c9e"]]),
+ `<rect width="1600" height="900" fill="url(#sk5)"/><circle class="sun" cx="350" cy="150" r="56" fill="#fff8cf"/>
+ ${cloudsG([[700,140,140,20],[1150,100,180,24],[1450,170,110,16]],.7)}
+ <path d="M0 650 L80 600 C160 520 240 430 330 360 C380 320 420 300 470 330 C520 360 560 300 620 262 C680 230 720 280 760 320 C820 380 900 420 1000 470 C1150 540 1350 600 1600 630 L1600 710 L0 710Z" fill="#8a5a3a"/>
+ <g stroke="#6e4630" stroke-width="6" fill="none" opacity=".75"><path d="M330 365 C320 460 300 560 290 690"/><path d="M470 335 C470 450 450 580 450 690"/><path d="M620 265 C630 400 610 560 620 690"/><path d="M760 325 C780 440 780 580 790 690"/><path d="M980 462 C990 560 990 620 1000 690"/><path d="M200 470 C200 560 190 640 190 690"/></g>
+ <path d="M0 650 C200 640 400 660 600 650 C800 640 1000 660 1600 660 L1600 712 L0 712Z" fill="#a8744a" opacity=".6"/>
+ ${houseG(560,640,.5)}
+ <path d="M0 708 L1600 708 L1600 900 L0 900Z" fill="url(#se5)"/>${waveL(722,.6,2)}${waveL(744,.5,2)}
+ ${sailG(260,738,"#f2cf74",0)}${sailG(620,744,"#e85d5d",1)}${sailG(980,736,"#9fd0ee",2)}
+ <path d="M0 768 C400 748 800 742 1100 752 C1300 760 1450 776 1600 794 L1600 900 L0 900Z" fill="#e8c77a"/>
+ <path d="M0 768 C400 748 800 742 1100 752 C1300 760 1450 776 1600 794" stroke="#fff" stroke-width="4" fill="none" opacity=".5" class="waves"/>
+ <path d="M880 900 C980 820 1110 790 1240 818 C1320 836 1400 798 1500 790 C1560 786 1600 800 1600 900Z" fill="#f0cf86"/>
+ <path d="M1240 818 C1320 836 1400 798 1500 790 C1450 820 1380 860 1320 900 L1260 900 C1280 860 1270 830 1240 818Z" fill="#d9b061"/>
+ ${goatG(1180,812,1.3)}${goatG(1230,822,1.1)}${palmG(90,860,.9,0)}${gullsG(230)}`),
+muchachos:()=>svgL(grad("sk6",[[0,"#05081a"],[.5,"#101a3d"],[.82,"#2a3466"]])+`<filter id="mw" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>`,
+ `<rect width="1600" height="900" fill="url(#sk6)"/>
+ <g filter="url(#mw)" opacity=".5"><ellipse cx="800" cy="280" rx="900" ry="60" fill="#c9c6ff" opacity=".35" transform="rotate(-18 800 280)"/><ellipse cx="760" cy="300" rx="520" ry="34" fill="#fff" opacity=".35" transform="rotate(-18 800 280)"/></g>
+ ${stars(150,620,"tw")}${stars(40,500,"tw tw2")}<line class="shoot" x1="0" y1="0" x2="90" y2="30" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+ ${cloudsG([[150,720,200,22],[520,730,240,24],[900,724,260,24],[1300,730,240,22]],.22)}
+ <path d="M0 720 C200 650 400 570 600 530 C760 498 860 478 960 448 C1040 428 1100 456 1180 476 C1300 506 1460 566 1600 606 L1600 900 L0 900Z" fill="#141a2e"/>
+ <path d="M955 452 L970 414 L986 424 L1000 398 L1014 422 L1030 408 L1044 446Z" fill="#1d2440"/>
+ ${domeG(560,538,.7)}${domeG(700,510,1.1)}${domeG(822,488,.8)}${domeG(1190,478,1.6,"#f1f4f8")}${domeG(1310,508,.9)}
+ <path d="M0 830 C300 810 700 820 1000 815 C1300 810 1450 820 1600 830 L1600 900 L0 900Z" fill="#0b0f1c"/>
+ ${pineG(60,900,1.15,"#0e1424",0)}${pineG(160,895,.9,"#111829",1)}${pineG(1450,900,1.1,"#0e1424",2)}${pineG(1545,895,.9,"#111829",3)}`)
+};
+const ROUTES=[
+ {id:"tunte",isla:"Gran Canaria",stops:["Arucas","Teror","Valleseco","Cruz de Tejeda","Roque Nublo","Tunte"],rey:["⛰️","Rey del Roque"],ev:{}},
+ {id:"agaete",isla:"Gran Canaria",stops:["Las Palmas","Bañaderos","Guía","Gáldar","Puerto de las Nieves","Agaete"],rey:["⚓","Rey del Puerto"],
+  ev:{chorizo:["🧀","Parada en Guía a por queso de flor"],curva:["🌀","Curvas del Andén Verde"],taller:["🔧","Taller en Gáldar"],pino:["🌿","Fiesta de la Rama"],cola:["🚦","Atasco en la GC-2"]}},
+ {id:"teide",isla:"Tenerife",stops:["La Laguna","La Esperanza","Izaña","Las Cañadas","Roques de García","Teide"],rey:["🌋","Rey de los Roques"],
+  ev:{chorizo:["🍖","Parada en La Esperanza a por carne fiesta"],curva:["🌀","Curvas de la TF-24"],taller:["🔧","Taller en La Laguna"],pino:["🎉","Romería de San Benito"],cola:["🚦","Atasco en la TF-5"]}},
+ {id:"timanfaya",isla:"Lanzarote",stops:["Arrecife","San Bartolomé","La Geria","Yaiza","Montañas del Fuego","Timanfaya"],rey:["🔥","Rey del Fuego"],
+  ev:{chorizo:["🍷","Parada en La Geria a por malvasía"],curva:["🌀","Curvas de Femés"],taller:["🔧","Taller en San Bartolomé"],pino:["🎉","Fiesta de San Ginés"],cola:["🐪","Camellos cruzando la carretera"]}},
+ {id:"cofete",isla:"Fuerteventura",stops:["Corralejo","La Oliva","Betancuria","Pájara","Morro Jable","Cofete"],rey:["🏄","Rey de Jandía"],
+  ev:{chorizo:["🧀","Parada en Betancuria a por queso majorero"],curva:["🌀","Pista de tierra de Cofete"],taller:["🔧","Taller en Pájara"],pino:["🎉","Fiesta de la Peña"],cola:["🐐","Cabras en la carretera"]}},
+ {id:"muchachos",isla:"La Palma",stops:["Santa Cruz","Mirca","Pico de la Nieve","Los Andenes","Observatorio","Roque de los Muchachos"],rey:["🔭","Rey de las Estrellas"],
+  ev:{chorizo:["🍬","Parada a por rapadura"],curva:["🌀","Curvas de la LP-4"],taller:["🔧","Taller en Santa Cruz"],pino:["🎉","Bajada de la Virgen"],cola:["🌫️","Niebla en la LP-4"]}}
+];
+let RT=ROUTES[0],shownLand="";
+const T1=()=>TIER[1].n,T5=()=>TIER[5].n,DEST=()=>STOPS[5];
+function applyRoute(id){const r=ROUTES.find(x=>x.id===id)||ROUTES[0];RT=r;r.stops.slice(0,5).forEach((n,i)=>TIER[i+1].n=n);STOPS.splice(0,6,...r.stops);
+  if(shownLand!==r.id){shownLand=r.id;const sky=$("#sky");if(sky)sky.innerHTML=LANDS[r.id]();document.body.dataset.land=r.id}}
+
+applyRoute(ls.get("tunte.ruta","tunte"));
 
 /* ---------- estado ---------- */
 let peer=null,conn=null,conns=new Map(),names={},myPeer=null,isHost=false,S=null,offset=0,hostGone=false,joinErr="",R=null;
@@ -504,7 +622,9 @@ const cleanSk=k=>({c:Math.max(0,Math.min(9,(+k?.c)|0)),a:ACC.some(x=>x[0]===k?.a
 const colorOf=id=>COL[(S?.pl?.[id]?.sk?.c??S?.pl?.[id]?.c??0)%COL.length];
 const rkP=(id,o={})=>rk(colorOf(id),{...o,acc:S?.pl?.[id]?.sk?.a||""});
 const H={answers:{},qs:[],qi:0,mine:{},exAt:0,custom:"",open:false};
-const now=()=>Date.now();
+let hostOff=0,lastH=null,mig=null,lastMsg=0;
+setInterval(()=>{if(isHost&&S){const m={t:"hb"};conns.forEach(c=>{try{c.open&&c.send(m)}catch{}})}else if(R&&S&&view==="room"&&!mig&&lastMsg&&Date.now()-lastMsg>9000){const c=conn;conn=null;try{c?.close()}catch{}startMig()}},2000);
+const now=()=>Date.now()-hostOff;
 const hostNow=()=>Date.now()-offset;
 const P=id=>S?.pl?.[id];
 const alive=()=>S.ord.filter(id=>!S.pl[id].out);
@@ -514,45 +634,70 @@ const OPTS=window.PEER_OPTS||{};
 
 /* ---------- conexión (PeerJS, navegador a navegador) ---------- */
 const CH="ABCDEFGHJKLMNPQRSTUVWXYZ";
-function cleanup(){for(const k in SK)delete SK[k];try{conn?.close()}catch{}try{peer?.destroy()}catch{}peer=null;conn=null;conns=new Map();names={};S=null;R=null;isHost=false;hostGone=false}
+function cleanup(){pendQ=[];hostOff=0;lastH=null;if(mig)clearTimeout(mig.tm);mig=null;for(const k in SK)delete SK[k];try{conn?.close()}catch{}try{peer?.destroy()}catch{}peer=null;conn=null;conns=new Map();names={};S=null;R=null;isHost=false;hostGone=false}
 function create(tries=0){
   if(typeof Peer==="undefined"){joinErr="No se ha podido cargar la conexión. Revisa tu internet.";return render()}
   cleanup();let c="";for(let i=0;i<4;i++)c+=CH[Math.random()*CH.length|0];
   view="joining";render();
   peer=new Peer(PID(c),OPTS);
-  peer.on("open",id=>{myPeer=id;code=c;isHost=true;R=true;names[id]=name;SK[id]=cleanSk(mySkin);setHash(c);S=lobbyState();view="room";syncLobby();emitState()});
-  peer.on("connection",cn=>{
+  peer.on("open",()=>{const id=PID(c)+"-g"+myUid();myPeer=id;code=c;isHost=true;R=true;names[id]=name;SK[id]=cleanSk(mySkin);setHash(c);SS.set("tunte.room",c);S=lobbyState();view="room";syncLobby();emitState()});
+  hostListen(peer);
+  peer.on("error",e=>{if(e.type==="unavailable-id"&&tries<5)return create(tries+1);
+    if(!isHost){joinErr="No se pudo crear la sala ("+e.type+").";view="home";cleanup();render()}});
+  peer.on("disconnected",()=>{try{peer.reconnect()}catch{}});
+}
+function hostListen(p){
+  p.on("connection",cn=>{
     cn.on("data",d=>{if(!d||typeof d!=="object")return;
       if(d.t==="hello"){names[cn.peer]=String(d.n||"Guagüero").slice(0,16);SK[cn.peer]=cleanSk(d.sk);conns.set(cn.peer,cn);if(S.ph==="lobby")syncLobby();else if(S.pl[cn.peer])S.pl[cn.peer].off=false;emitState()}
       else hostAct(cn.peer,d)});
     cn.on("close",()=>{if(conns.get(cn.peer)!==cn)return;conns.delete(cn.peer);if(S?.ph==="lobby"){delete names[cn.peer];syncLobby()}else if(S?.pl[cn.peer])S.pl[cn.peer].off=true;emitState()});
     cn.on("error",()=>{});
   });
-  peer.on("error",e=>{if(e.type==="unavailable-id"&&tries<5)return create(tries+1);
-    if(!isHost){joinErr="No se pudo crear la sala ("+e.type+").";view="home";cleanup();render()}});
-  peer.on("disconnected",()=>{try{peer.reconnect()}catch{}});
 }
 const SS={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}};
 function myUid(){let u=SS.get("tunte.uid");if(!u){u=Math.random().toString(36).slice(2,10);SS.set("tunte.uid",u)}return u}
 function join(c,tries=0){
   if(typeof Peer==="undefined"){joinErr="No se ha podido cargar la conexión. Revisa tu internet.";return render()}
-  cleanup();view="joining";render();code=c;
+  cleanup();view="joining";render();code=c;const back=SS.get("tunte.room")===c;let jr=0;
   peer=tries<4?new Peer(PID(c)+"-g"+myUid(),OPTS):new Peer(OPTS);
-  peer.on("open",id=>{myPeer=id;conn=peer.connect(PID(c),{reliable:true});
-    conn.on("open",()=>{R=true;conn.send({t:"hello",n:name,sk:mySkin});setHash(c);SS.set("tunte.room",c)});
-    conn.on("data",d=>{if(d?.t==="rx"){showRx(+d.e,d.p);return}if(d?.t==="st"&&d.s){S=d.s;applyExtra(S.extra);offset=Date.now()-S.now;hostGone=false;view="room";render()}});
-    conn.on("close",()=>{if(R){hostGone=true;render()}});
-  });
-  peer.on("error",e=>{if(e.type==="unavailable-id"&&tries<4){const t=tries;setTimeout(()=>{if(view==="joining")join(c,t+1)},1500);return}if(e.type==="peer-unavailable"){joinErr="No existe ninguna sala "+c+" ahora mismo. Revisa el código.";}else if(!S){joinErr="No se pudo entrar ("+e.type+")."}else return;view="home";cleanup();render()});
-  setTimeout(()=>{if(view==="joining"&&!S){joinErr="La sala "+c+" no responde.";view="home";cleanup();render()}},12000);
+  peer.on("open",id=>{myPeer=id;wireConn(peer.connect(PID(c),{reliable:true}))});
+  peer.on("error",e=>{if(mig||isHost)return;if(e.type==="unavailable-id"&&tries<4){const t=tries;setTimeout(()=>{if(view==="joining")join(c,t+1)},1500);return}if(e.type==="peer-unavailable"&&back&&jr<10&&!S){jr++;setTimeout(()=>{if(view==="joining"&&peer&&!peer.destroyed)wireConn(peer.connect(PID(c),{reliable:true}))},2500);return}if(e.type==="peer-unavailable"){joinErr="No existe ninguna sala "+c+" ahora mismo. Revisa el código.";}else if(!S){joinErr="No se pudo entrar ("+e.type+")."}else return;view="home";cleanup();render()});
+  setTimeout(()=>{if(view==="joining"&&!S){joinErr="La sala "+c+" no responde.";view="home";cleanup();render()}},back?30000:12000);
 }
+function wireConn(cn){conn=cn;
+  cn.on("open",()=>{if(conn!==cn)return;R=true;lastMsg=Date.now();cn.send({t:"hello",n:name,sk:mySkin});setHash(code);SS.set("tunte.room",code);if(mig){clearTimeout(mig.tm);mig=null;render()}setTimeout(flushQ,300)});
+  cn.on("data",d=>{if(conn!==cn)return;lastMsg=Date.now();if(d?.t==="hb")return;if(d?.t==="rx"){showRx(+d.e,d.p);return}if(d?.t==="st"&&d.s){S=d.s;if(d.h)lastH=d.h;applyExtra(S.extra);offset=Date.now()-S.now;hostGone=false;view="room";render()}});
+  cn.on("close",()=>{if(conn!==cn||isHost||!R)return;if(S&&view==="room")startMig();else{hostGone=true;render()}});
+  cn.on("error",()=>{});
+}
+/* si el anfitrión se va, otro jugador coge la sala */
+function startMig(){if(mig||isHost)return;const old=S.host,cands=S.ord.filter(id=>id!==old&&!S.pl[id]?.off);
+  mig={t0:Date.now(),old,cands,me:cands.indexOf(myPeer),next:0,tm:0};render();mig.tm=setTimeout(migTry,700)}
+function migTry(){if(!mig||isHost)return;const el=Date.now()-mig.t0;
+  if(el>45000){mig=null;hostGone=true;return render()}
+  if(mig.me>=0&&el>=mig.me*6000&&Date.now()>=mig.next&&!mig.cl)return claim();
+  try{peer.connect&&wireConn(peer.connect(PID(code),{reliable:true}))}catch{}
+  mig.tm=setTimeout(migTry,2200)}
+function claim(){mig.cl=true;let rp;try{rp=new Peer(PID(code),OPTS)}catch{mig.cl=false;mig.next=Date.now()+4000;mig.tm=setTimeout(migTry,1500);return}
+  const ct=setTimeout(()=>{if(!rp.open){try{rp.destroy()}catch{}if(mig){mig.cl=false;mig.next=Date.now()+3000;clearTimeout(mig.tm);mig.tm=setTimeout(migTry,800)}}},7000);
+  rp.on("open",()=>{clearTimeout(ct);if(!mig){try{rp.destroy()}catch{}return}
+    const old=mig.old,gp=peer;clearTimeout(mig.tm);mig=null;peer=rp;const oc=conn;conn=null;try{oc?.close()}catch{}try{gp.destroy()}catch{}
+    hostOff=offset;isHost=true;R=true;hostGone=false;if(lastH)Object.assign(H,lastH);
+    names={};conns=new Map();S.ord.forEach(id=>{if(S.pl[id]){names[id]=S.pl[id].n;SK[id]=cleanSk(S.pl[id].sk)}});
+    S.host=myPeer;if(S.ph==="lobby"){delete names[old];syncLobby()}else if(S.pl[old])S.pl[old].off=true;
+    S.hm={n:name,t:now()+7000};hostListen(rp);rp.on("disconnected",()=>{try{rp.reconnect()}catch{}});emitState();flushQ()});
+  rp.on("error",e=>{clearTimeout(ct);try{rp.destroy()}catch{}if(!mig)return;mig.cl=false;mig.next=Date.now()+5000;clearTimeout(mig.tm);mig.tm=setTimeout(migTry,1200)})}
 function setHash(c){try{history.replaceState(null,"","#"+c.toLowerCase())}catch{}}
 function leave(){SS.set("tunte.room",null);cleanup();view="home";try{history.replaceState(null,"",location.pathname)}catch{}render()}
-function act(d){if(isHost)hostAct(myPeer,d);else try{conn?.send(d)}catch{}}
-function emitState(){if(!isHost||!S)return;S.now=Date.now();const m={t:"st",s:S};conns.forEach(c=>{try{c.open&&c.send(m)}catch{}});render()}
+let pendQ=[];
+function act(d){if(isHost)return hostAct(myPeer,d);if(conn&&conn.open&&!mig){try{conn.send(d);return}catch{}}if(d.t!=="react")pendQ.push(d)}
+function flushQ(){const q=pendQ;pendQ=[];q.forEach(d=>act(d))}
+const hostPriv=()=>({answers:H.answers,qs:H.qs,qi:H.qi,mine:H.mine,cra:H.cra||{},exAt:H.exAt,custom:H.custom});
+function emitState(){if(!isHost||!S)return;S.now=now();const m={t:"st",s:S,h:hostPriv()};conns.forEach(c=>{try{c.open&&c.send(m)}catch{}});render()}
 
 /* ---------- anfitrión ---------- */
-function lobbyState(prev){return{extra:EXTRA,now:0,host:myPeer,ph:"lobby",mode:prev?.mode||"carrera",set:prev?.set||{time:20,mot:2,ron:3,fuse:15,cada:8,max:10,maxm:3,tcr:30,dup:"rep",sor:"si",cats:CATS.slice()},pl:{},ord:[]}}
+function lobbyState(prev){return{extra:EXTRA,now:0,host:myPeer,ph:"lobby",mode:prev?.mode||"carrera",set:prev?.set||{time:20,mot:2,ron:3,fuse:15,cada:8,max:10,maxm:3,tcr:30,dup:"rep",sor:"si",ruta:ls.get("tunte.ruta","tunte"),cats:CATS.slice()},pl:{},ord:[]}}
 function syncLobby(){const L=[myPeer,...[...conns.keys()].filter(k=>names[k])].slice(0,S.set.max||10);S.pl={};S.ord=L;L.forEach((id,i)=>S.pl[id]={n:names[id]||"Guagüero",c:i,sk:SK[id]||{c:i,a:""}})}
 function pool(){const own=H.custom.split("\n").map(s=>s.trim()).filter(Boolean).slice(0,200);return [...new Set(own.concat(...S.set.cats.map(k=>BANK[k])))]}
 function launch(){
@@ -665,12 +810,12 @@ const SORP=[
  {id:"chorizo",e:"🌭",t:"Parada en Teror a por chorizo",d:"Quien va más abajo empieza esta pregunta con 30 m de ventaja."},
  {id:"curva",e:"🌀",t:"Curvas de Tejeda",d:"Quien va más arriba se marea y empieza esta pregunta con 20 m menos."},
  {id:"taller",e:"🔧",t:"Taller en Valleseco",d:"Quien tiene menos ruedas recupera una."},
- {id:"pino",e:"🎉",t:"Fiesta del Pino",d:"En esta pregunta, las respuestas Roque Nublo valen el doble."},
- {id:"llena",e:"🧍",t:"Guagua llena",d:"En esta pregunta, las respuestas Arucas no suman."},
+ {id:"pino",e:"🎉",t:"Fiesta del Pino",d:()=>`En esta pregunta, las respuestas ${T5()} valen el doble.`},
+ {id:"llena",e:"🧍",t:"Guagua llena",d:()=>`En esta pregunta, las respuestas ${T1()} no suman.`},
  {id:"brisa",e:"🌬️",t:"Alisios a favor",d:"En esta pregunta, cada respuesta válida sube 10 m más."},
  {id:"cola",e:"🚦",t:"Atasco en la GC-1",d:"Esta pregunta va con 5 segundos menos."},
  {id:"calima",e:"🌫️",t:"Calima",d:"En esta pregunta no se ve a qué altura van los demás hasta el final."}];
-const evtOf=id=>SORP.find(e=>e.id===id);
+const evtOf=id=>{const b=SORP.find(e=>e.id===id);if(!b)return null;const o=RT.ev[id];return{id,e:o?o[0]:b.e,t:o?o[1]:b.t,d:typeof b.d==="function"?b.d():b.d}};
 function maybeEvt(kind){S.mod=null;S.evt=null;if(S.set.sor==="no"||S.qn<2||Math.random()>.45)return false;
   const a=alive(),tots=a.map(id=>S.pl[id].tot),ms=a.map(id=>S.pl[id].m),dif=x=>Math.min(...x)!==Math.max(...x);
   const ok=SORP.filter(e=>(e.id!=="chorizo"&&e.id!=="curva")||dif(tots)).filter(e=>e.id!=="taller"||(dif(ms)&&Math.min(...ms)<capM())).filter(e=>e.id!=="cola"||(kind==="cr"?(S.set.tcr||30):S.set.time)>10);
@@ -768,6 +913,25 @@ setInterval(()=>{
 
 /* ---------- sonido (sintetizado, sin archivos) ---------- */
 let AC=null,muted=ls.get("carrera.mute",false),vol=Math.max(0,Math.min(1,+ls.get("carrera.vol",.8)||0)),MG=null;
+let mOn=!!ls.get("carrera.muson",false),mVol=Math.max(0,Math.min(1,+ls.get("carrera.mvol",.5)||0)),MUS=null,mTimer=null,mNext=0,mStep=0,MNB=null;
+function musOut(a){if(!MUS){MUS=a.createGain();MUS.connect(a.destination)}MUS.gain.value=muted||!mOn?0:mVol*mVol*.7;return MUS}
+function mnote(f,t,d,g,type="triangle"){const a=AC;if(!a)return;const o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(0.0001,t);gn.gain.exponentialRampToValueAtTime(g,t+.008);gn.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(gn).connect(musOut(a));o.start(t);o.stop(t+d+.05)}
+const mpl=(f,t,g)=>{mnote(f,t,.6,g);mnote(f*2,t,.22,g*.35,"sine")};
+function chac(t,g=.05){const a=AC;if(!MNB){MNB=a.createBuffer(1,a.sampleRate*.05|0,a.sampleRate);const c=MNB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/c.length,3)}
+  const n=a.createBufferSource();n.buffer=MNB;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=3200;f.Q.value=1.2;const gn=a.createGain();gn.gain.value=g;n.connect(f).connect(gn).connect(musOut(a));n.start(t)}
+const MBEAT=.4,MCH={G:{b:98,n:[196,247,294,392]},D:{b:73.4,n:[147,185,220,294]},C:{b:65.4,n:[131,165,196,262]},Em:{b:82.4,n:[165,196,247,330]},Am:{b:110,n:[220,262,330,440]}};
+const MPROG=[["G","G","D","D","C","G","D","G"],["Em","C","G","D","Em","C","D","G"]];
+const MMEL=[[494,587,784],[880,784,587],[740,880,1175],[1047,988,880],[784,659,1047],[988,587,784],[880,740,587],[784,0,0]];
+const MMEL2=[[659,784,988],[1047,988,784],[784,988,1175],[1175,1047,880],[988,784,659],[784,659,523],[587,740,880],[784,0,0]];
+function mSched(st,t){const bar=Math.floor(st/6)%8,e=st%6,loop=Math.floor(st/48),sec=Math.floor(loop/2)%2,ch=MCH[MPROG[sec][bar]];
+  if(e===0){mnote(ch.b,t,1.1,.11,"sine");mnote(ch.b*2,t,.5,.03,"triangle");ch.n.forEach((f,i)=>mpl(f,t+i*.016,.03))}
+  else if(e===2||e===4){ch.n.slice(1).forEach((f,i)=>mpl(f,t+i*.012,.018));chac(t,.045)}
+  else{mpl(ch.n[[0,3,0,2,0,1][e]],t,.014);if(e===5)chac(t,.025)}
+  if(loop%2===1&&e%2===0){const m=(sec?MMEL2:MMEL)[bar][e/2];if(m)mpl(m,t,.05)}}
+function musTick(){const a=AC;if(!a)return;if(mNext<a.currentTime)mNext=a.currentTime+.05;while(mNext<a.currentTime+.7){mSched(mStep,mNext);mStep++;mNext+=MBEAT/2}}
+function musStart(){if(mTimer||!mOn)return;const a=ac();if(!a)return;musOut(a);mNext=a.currentTime+.1;mTimer=setInterval(musTick,120);musTick()}
+function musStop(){clearInterval(mTimer);mTimer=null;if(MUS)MUS.gain.value=0}
+addEventListener("pointerdown",()=>{if(mOn)musStart()},{once:true});addEventListener("keydown",()=>{if(mOn)musStart()},{once:true});
 function out(a){if(!MG){MG=a.createGain();MG.connect(a.destination)}MG.gain.value=muted?0:vol*vol;return MG}
 const CNT={rj:0,sg:0};
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch{}}if(AC&&AC.state==="suspended")AC.resume();return AC}
@@ -829,6 +993,7 @@ function altRuler(){let el=$("#altr");if(!el){el=document.createElement("div");e
   el.hidden=!show;if(!show)return;const f=Math.min(1,v/mx);
   el.innerHTML=[0,.2,.4,.6,.8,1].map((x,i)=>`<span style="bottom:${x*100}%"><em>${STOPS[i]}</em>${Math.round(mx*x)} m</span>`).join("")+`<b style="bottom:${f*100}%">${v} m</b>`}
 function render(){
+  applyRoute((view==="room"&&S?.set?.ruta)||ls.get("tunte.ruta","tunte"));if(view==="room"&&S?.set?.ruta&&ls.get("tunte.ruta","")!==S.set.ruta)ls.set("tunte.ruta",S.set.ruta);
   const a=document.activeElement,keep=a&&a.id==="ans"?{v:a.value,k:a.dataset.k}:null,ofb=$("#fb");
   if(view==="room"&&S){app.innerHTML=roomV();fx()}else app.innerHTML=({home:homeV,joining:joiningV,nohost:nohostV})[view]?.()||homeV();
   bind();
@@ -838,23 +1003,23 @@ function render(){
 }
 let shownInput="";
 
-const VILLA=`<svg class="villa" viewBox="0 0 220 70" aria-hidden="true"><path d="M0 70 C40 52 80 46 110 46 C150 46 180 54 220 70Z" fill="#3e6b4f"/><g fill="#f4f2ec"><rect x="40" y="36" width="22" height="16"/><rect x="66" y="30" width="26" height="22"/><rect x="128" y="34" width="24" height="18"/><rect x="156" y="38" width="20" height="14"/><rect x="100" y="14" width="14" height="38"/></g><g fill="#c2553f"><path d="M38 36 L51 27 L64 36Z"/><path d="M64 30 L79 20 L94 30Z"/><path d="M126 34 L140 25 L154 34Z"/><path d="M154 38 L166 30 L178 38Z"/><path d="M98 14 L107 3 L116 14Z"/></g><rect x="104" y="20" width="6" height="8" rx="3" fill="#6b4a32"/><g fill="#6b4a32"><rect x="74" y="40" width="6" height="12"/><rect x="137" y="42" width="6" height="10"/></g><text x="110" y="66" text-anchor="middle" font-size="9" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">TUNTE</text></svg>`;
+const VILLA=`<svg class="villa" viewBox="0 0 220 70" aria-hidden="true"><path d="M0 70 C40 52 80 46 110 46 C150 46 180 54 220 70Z" fill="#3e6b4f"/><g fill="#f4f2ec"><rect x="40" y="36" width="22" height="16"/><rect x="66" y="30" width="26" height="22"/><rect x="128" y="34" width="24" height="18"/><rect x="156" y="38" width="20" height="14"/><rect x="100" y="14" width="14" height="38"/></g><g fill="#c2553f"><path d="M38 36 L51 27 L64 36Z"/><path d="M64 30 L79 20 L94 30Z"/><path d="M126 34 L140 25 L154 34Z"/><path d="M154 38 L166 30 L178 38Z"/><path d="M98 14 L107 3 L116 14Z"/></g><rect x="104" y="20" width="6" height="8" rx="3" fill="#6b4a32"/><g fill="#6b4a32"><rect x="74" y="40" width="6" height="12"/><rect x="137" y="42" width="6" height="10"/></g><text x="110" y="66" text-anchor="middle" font-size="9" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">@DEST@</text></svg>`;
 const SCENE=`<svg class="isl" viewBox="0 0 440 170" aria-hidden="true"><path d="M0 170 C40 158 120 122 180 96 C220 80 250 50 280 44 C320 38 370 52 404 62 C424 70 436 120 440 170Z" fill="#3e6b4f"/><path d="M0 164 C20 160 30 166 50 162 C80 168 110 160 140 166 L140 170 L0 170Z" fill="#e8cf9a" opacity=".9"/>
- <path d="M250 60 L262 30 L268 22 L274 34 L280 50Z" fill="#5d4a63"/><text x="278" y="22" font-size="9" fill="#f3d9c4" font-family="Barlow,sans-serif">Roque Nublo</text>
+ <path d="M250 60 L262 30 L268 22 L274 34 L280 50Z" fill="#5d4a63"/><text x="278" y="22" font-size="9" fill="#f3d9c4" font-family="Barlow,sans-serif">@PEAK@</text>
  <path d="M48 156 C90 150 120 140 150 120 C180 100 170 90 210 84 C250 78 260 96 300 84 C340 72 360 70 384 64" stroke="#e8cf9a" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="1 9"/>
  <g transform="translate(6 100)"><rect x="6" y="26" width="34" height="26" fill="#8b8794"/><path d="M10 26 L14 4 L18 26Z M28 26 L32 0 L36 26Z" fill="#8b8794"/><path d="M19 26 L23 12 L27 26Z" fill="#77737f"/><circle cx="23" cy="36" r="4" fill="#3a3842"/><rect x="20" y="42" width="6" height="10" fill="#3a3842"/></g>
- <text x="8" y="166" font-size="10" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">Arucas</text>
+ <text x="8" y="166" font-size="10" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">@START@</text>
  <g transform="translate(390 42)"><rect x="0" y="12" width="14" height="10" fill="#f4f2ec"/><path d="M-2 12 L7 5 L16 12Z" fill="#c2553f"/><rect x="18" y="8" width="16" height="14" fill="#f4f2ec"/><path d="M16 8 L26 1 L36 8Z" fill="#c2553f"/><rect x="24" y="14" width="4" height="8" fill="#6b4a32"/></g>
- <text x="392" y="78" font-size="10" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">Tunte</text></svg>`;
+ <text x="436" y="78" text-anchor="end" font-size="10" fill="#fff" font-family="Barlow,sans-serif" font-weight="700">@DEST@</text></svg>`;
 const ROUTE="M48 156 C90 150 120 140 150 120 C180 100 170 90 210 84 C250 78 260 96 300 84 C340 72 360 70 384 64";
 function sceneBus(){const b=rk(COL[mySkin.c],{acc:mySkin.a,fly:true}).replace('<svg class="','<svg x="-21" y="-27" width="42" height="30" class="');
   const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return SCENE.replace(/<\/svg>$/,`<g${still?' transform="translate(48 156)"':""}>${b}${still?"":`<animateMotion dur="11s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.82;1" calcMode="linear" path="${ROUTE}"/>`}</g></svg>`)}
+  return SCENE.replace("@PEAK@",esc(T5())).replace("@START@",esc(T1())).replace("@DEST@",esc(DEST())).replace(/<\/svg>$/,`<g${still?' transform="translate(48 156)"':""}>${b}${still?"":`<animateMotion dur="11s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.82;1" calcMode="linear" path="${ROUTE}"/>`}</g></svg>`)}
 function homeV(){return `<section class="home">
-  <p class="kick">De 2 a 10 guaguas · Gran Canaria</p>
+  <p class="kick">De 2 a 10 guaguas · ${RT.isla}</p>
   <h1 class="title">Tunte</h1>
-  <p class="sub">De Arucas a Tunte</p>
-  <p class="lead">Cada uno en su guagua, de la costa a la cumbre. Di lo que nadie más diría: cuanto más rara la respuesta, más alto subes. El último que siga rodando llega a Tunte.</p>
+  <p class="sub">De ${esc(T1())} a ${esc(DEST())}</p>
+  <p class="lead">Cada uno en su guagua, de la costa a la cumbre. Di lo que nadie más diría: cuanto más rara la respuesta, más alto subes. El último que siga rodando llega a ${esc(DEST())}.</p>
   <div class="scene">${sceneBus()}</div>
   <form class="join" id="hf">
     <label class="lbl" for="nm">Tu nombre en la sala</label>
@@ -873,7 +1038,7 @@ function nohostV(){return `<section class="home"><h2 class="h2">Sala ${esc(code)
 function roomV(){
   const me=P(myPeer),spect=!me&&!!myPeer;
   const head=`<div class="rhead"><div><p class="kick">Sala privada</p><p class="code-big">${esc(code)}</p></div><div class="row">${S.ph==="lobby"&&P(myPeer)?`<button id="dressb">${dress?"Cerrar vestidor":"Vestidor"}</button>`:""}<button id="inv">Invitar</button><button id="out">Salir</button></div></div>
-  ${hostGone?`<p class="err">Se ha perdido la conexión con el anfitrión. <button id="rc">Volver a conectar</button></p>`:""}${spect?`<p class="note">${S.ph==="lobby"?"La guagua va llena":"La guagua ya ha salido"}: la ves como espectador.</p>`:""}`;
+  ${mig?`<p class="warn mig">🚌 El anfitrión se ha ido. ${mig.me===0?"Te toca llevar la sala…":mig.cands[0]?"Pasando la sala a "+esc(pname(mig.cands[0]))+"…":"Buscando quién lleva la sala…"}</p>`:""}${S.hm&&hostNow()<S.hm.t?`<p class="note hm">🚌 Ahora lleva la sala <b>${esc(S.hm.n)}</b>.</p>`:""}${hostGone?`<p class="err">Se ha perdido la conexión con el anfitrión. <button id="rc">Volver a conectar</button></p>`:""}${spect?`<p class="note">${S.ph==="lobby"?"La guagua va llena":"La guagua ya ha salido"}: la ves como espectador.</p>`:""}`;
   return head+(dress&&S.ph==="lobby"?dressV():"")+({lobby:lobbyV,evt:evtV,q:qV,rev:revV,res:resV,pt:ptV,boom:ptV,cr:crV,crr:crrV,over:overV})[S.ph]();
 }
 
@@ -882,12 +1047,13 @@ function lobbyV(){
   const s=S.set,dis=isHost?"":"disabled";
   const seg=(k,vals,lab)=>`<div class="seg" role="group" aria-label="${lab}">${vals.map(v=>`<button ${dis} data-set="${k}" data-v="${v}" class="${s[k]==v?"sel":""}">${v}${k==="time"||k==="fuse"||k==="tcr"?" s":""}</button>`).join("")}</div>`;
   const segL=(k,vals,lab)=>`<div class="seg" role="group" aria-label="${lab}">${vals.map(([v,t])=>`<button ${dis} data-set="${k}" data-v="${v}" class="${(s[k]??vals[0][0])===v?"sel":""}">${t}</button>`).join("")}</div>`;
-  const desc=S.mode==="crono"?`Todos salís de Arucas a la vez. <b>Escribe todas las respuestas válidas que puedas</b> en ${s.tcr} s: cada una te sube lo que vale según su rareza. Al acabar el tiempo, <b>el que esté más abajo pincha una rueda</b>; sin ruedas, fuera. Cada guagua lleva <b>${s.mot} ${s.mot==1?"rueda":"ruedas"}</b>.`:S.mode==="carrera"
-    ?`Cada guagua lleva <b>${s.mot} ${s.mot==1?"rueda":"ruedas"}</b>. Cada pregunta dura ${s.ron} ${s.ron==1?"ronda":"rondas"} y los metros se suman. Al acabarla, <b>los que menos han sumado pinchan una rueda</b> (dos si quedáis más de tres); sin ruedas, fuera. Si tu respuesta no vale, el juego la rechaza y puedes probar otra mientras quede tiempo. Cada respuesta sube según lo rara que es: de 10 m (Arucas) si la diría todo el mundo a 100 m (Roque Nublo) si es rarísima. Una respuesta Roque Nublo que solo digas tú te da una rueda.${(s.dup||"rep")==="rep"?" Si dos decís lo mismo, os repartís los metros.":(s.dup==="cero"?" Si dos decís lo mismo, no suma ninguno.":"")}`
-    :`La papa caliente, por turnos. Quien tiene la papa dice una respuesta que no haya salido y se la pasa al siguiente. <b>Si se le quema en las manos, pincha una rueda</b>. Cada turno dura ${s.fuse} s, pero <b>con tres guaguas o menos es sorpresa</b>: desde los 6 s se puede quemar en cualquier momento. Cada ${s.cada} respuestas ganas una rueda, y otra con cada respuesta Roque Nublo, hasta ${Math.max(s.maxm||3,s.mot)}. Si una respuesta no vale, el grupo la anula y la papa vuelve a quien la dijo.`;
+  const desc=S.mode==="crono"?`Todos salís de ${T1()} a la vez. <b>Escribe todas las respuestas válidas que puedas</b> en ${s.tcr} s: cada una te sube lo que vale según su rareza. Al acabar el tiempo, <b>el que esté más abajo pincha una rueda</b>; sin ruedas, fuera. Cada guagua lleva <b>${s.mot} ${s.mot==1?"rueda":"ruedas"}</b>.`:S.mode==="carrera"
+    ?`Cada guagua lleva <b>${s.mot} ${s.mot==1?"rueda":"ruedas"}</b>. Cada pregunta dura ${s.ron} ${s.ron==1?"ronda":"rondas"} y los metros se suman. Al acabarla, <b>los que menos han sumado pinchan una rueda</b> (dos si quedáis más de tres); sin ruedas, fuera. Si tu respuesta no vale, el juego la rechaza y puedes probar otra mientras quede tiempo. Cada respuesta sube según lo rara que es: de 10 m (${T1()}) si la diría todo el mundo a 100 m (${T5()}) si es rarísima. Una respuesta ${T5()} que solo digas tú te da una rueda.${(s.dup||"rep")==="rep"?" Si dos decís lo mismo, os repartís los metros.":(s.dup==="cero"?" Si dos decís lo mismo, no suma ninguno.":"")}`
+    :`La papa caliente, por turnos. Quien tiene la papa dice una respuesta que no haya salido y se la pasa al siguiente. <b>Si se le quema en las manos, pincha una rueda</b>. Cada turno dura ${s.fuse} s, pero <b>con tres guaguas o menos es sorpresa</b>: desde los 6 s se puede quemar en cualquier momento. Cada ${s.cada} respuestas ganas una rueda, y otra con cada respuesta ${T5()}, hasta ${Math.max(s.maxm||3,s.mot)}. Si una respuesta no vale, el grupo la anula y la papa vuelve a quien la dijo.`;
   return `<p class="lbl">En la parada <span class="cnt">${S.ord.length} de ${S.set.max||10}</span></p><div class="slots">${slots.join("")}</div>
   <div class="panel">
     <p class="lbl">Guaguas en la sala</p>${seg("max",[2,3,4,5,6,7,8,9,10],"Guaguas")}
+    <p class="lbl">Ruta</p><div class="modes rutas">${ROUTES.map(r=>`<button ${dis} data-ruta="${r.id}" class="${(s.ruta||"tunte")===r.id?"sel":""}"><b>${esc(r.stops[0])} → ${esc(r.stops[5])}</b><span>${r.isla}</span></button>`).join("")}</div>
     <p class="lbl">Modo</p>
     <div class="modes"><button ${dis} data-mode="carrera" class="${S.mode==="carrera"?"sel":""}"><b>Carrera</b><span>Una respuesta por ronda</span></button><button ${dis} data-mode="crono" class="${S.mode==="crono"?"sel":""}"><b>Contrarreloj</b><span>Todas las que puedas</span></button><button ${dis} data-mode="patata" class="${S.mode==="patata"?"sel":""}"><b>Papa caliente</b><span>Por turnos, que no se te queme</span></button></div>
     <p class="desc">${desc}</p>
@@ -955,7 +1121,7 @@ function dressV(){const sk=mySkin;
   return `<div class="panel dress"><p class="lbl">Vestidor <span class="cnt">así te verán los demás</span></p><div class="drow"><div class="dprev">${rk(COL[sk.c],{acc:sk.a,fly:true})}</div><div>
    <p class="lbl">Color</p><div class="sw">${COL.map((c,i)=>`<button data-col="${i}" class="${sk.c===i?"sel":""}" style="--c:${c}" aria-label="Color ${i+1}"></button>`).join("")}</div>
    <p class="lbl">Complemento</p><div class="accs">${ACC.map(([k,n])=>`<button data-acc="${k}" class="${sk.a===k?"sel":""}" title="${n}">${rk(COL[sk.c],{acc:k})}<span>${n}</span></button>`).join("")}</div></div></div></div>`}
-const evHtml=ev=>ev.map(([id,t])=>{const w=esc(id===myPeer?"Tú":pname(id));return t==="tie"?`<p class="ev">Empate abajo: nadie pincha.</p>`:t==="luna"?`<p class="ev gold"><b>${w}</b>: ${LIST[S.qt]?"respuesta Roque Nublo que nadie más ha dicho":"única respuesta que nadie más ha dicho"}, gana una rueda.</p>`:t==="out"?`<p class="ev bad"><b>${w}</b> se queda sin ruedas. Fuera.</p>`:`<p class="ev bad"><b>${w}</b> pincha una rueda.</p>`}).join("");
+const evHtml=ev=>ev.map(([id,t])=>{const w=esc(id===myPeer?"Tú":pname(id));return t==="tie"?`<p class="ev">Empate abajo: nadie pincha.</p>`:t==="luna"?`<p class="ev gold"><b>${w}</b>: ${LIST[S.qt]?"respuesta "+T5()+" que nadie más ha dicho":"única respuesta que nadie más ha dicho"}, gana una rueda.</p>`:t==="out"?`<p class="ev bad"><b>${w}</b> se queda sin ruedas. Fuera.</p>`:`<p class="ev bad"><b>${w}</b> pincha una rueda.</p>`}).join("");
 function revV(){
   const r=S.rev,me=P(myPeer),canVote=me&&!me.out,need=Math.floor((alive().length-1)/2)+1;
   return `<div class="game"><div class="qbox">
@@ -981,7 +1147,7 @@ function ptV(){
     ${mine?`<form id="pf" class="ansrow"><input id="ans" data-k="p${S.qn}-${pt.said.length}-${pt.st}" maxlength="40" autocomplete="off" placeholder="¡Rápido, que quema! Una que no haya salido"><button class="pri">Pasar</button></form><p id="fb" class="fbh" aria-live="polite"></p>`
     :`<p class="turn">Tiene la papa <b>${esc(pname(pt.h))}</b></p>`}
     ${pt.msg?`<p class="warn">${esc(pt.msg)}</p>`:""}
-    ${pt.gain?`<p class="ev gold"><b>${esc(pt.gain[0]===myPeer?"Tú":pname(pt.gain[0]))}</b>: rueda extra ${pt.gain[1]==="luna"?"por una respuesta Roque Nublo":"por "+S.set.cada+" respuestas"}.</p>`:""}
+    ${pt.gain?`<p class="ev gold"><b>${esc(pt.gain[0]===myPeer?"Tú":pname(pt.gain[0]))}</b>: rueda extra ${pt.gain[1]==="luna"?"por una respuesta "+T5():"por "+S.set.cada+" respuestas"}.</p>`:""}
     ${last&&me&&!me.out&&last[0]!==myPeer&&!LIST[S.qt]?`<p class="row vrow"><span>¿«${esc(last[1])}» no vale?</span><button class="vote ${pt.vt.includes(myPeer)?"on":""}" id="veto" ${pt.vt.includes(myPeer)?"disabled":""}>No vale${pt.vt.length?" · "+pt.vt.length:""}</button></p>`:""}`;
   }
   return `<div class="game pg"><div class="qbox"><p class="meta">Pregunta ${S.qn} · ${pt.streak||0} respuestas seguidas · ${pt.ex}/2 papas quemadas</p><h2 class="q">${esc(S.qt)}</h2>${body}
@@ -994,7 +1160,7 @@ function awardsV(){
   const ids=S.ord.filter(id=>S.pl[id].st),A=[];if(!ids.length)return"";
   const top=(f,min=1)=>{let b=null,v=min-1;ids.forEach(id=>{const x=f(S.pl[id].st);if(x>v){v=x;b=id}});return b?[b,v]:null};
   const who=id=>esc(id===myPeer?"Tú":pname(id));
-  let r=top(s=>s.l);if(r)A.push(["⛰️","Rey del Roque",`${who(r[0])}: ${r[1]} ${r[1]===1?"respuesta":"respuestas"} Roque Nublo`]);
+  let r=top(s=>s.l);if(r)A.push([RT.rey[0],RT.rey[1],`${who(r[0])}: ${r[1]} ${r[1]===1?"respuesta":"respuestas"} ${T5()}`]);
   r=top(s=>s.a);if(r)A.push(["🫠","El más normal del grupo",`${who(r[0])}: ${r[1]} ${r[1]===1?"respuesta":"respuestas"} que diría cualquiera`]);
   r=top(s=>s.r+s.sg);if(r)A.push(["📖","Diccionario roto",`${who(r[0])}: ${r[1]} ${r[1]===1?"respuesta rechazada o corregida":"respuestas rechazadas o corregidas"}`]);
   r=top(s=>s.b);if(r)A.push(["😶","Mente en blanco",`${who(r[0])}: ${r[1]} ${r[1]===1?"vez":"veces"} sin responder`]);
@@ -1006,8 +1172,8 @@ function awardsV(){
   return `<div class="awards">${A.map(([e,t,d],i)=>`<div class="aw" style="animation-delay:${i*.25}s"><span class="ae">${e}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>`}
 function overV(){
   const rank=S.ord.slice().sort((a,b)=>(S.pl[a].place||99)-(S.pl[b].place||99));const w=S.win;
-  return `<section class="over"><div class="pad moon">${VILLA}${w?rkP(w,{fly:true}):""}</div>
-  <p class="kick">Fin de la carrera</p><h2 class="title sm">${w?(w===myPeer?"¡Has llegado a Tunte!":esc(pname(w))+" llega a Tunte"):"Nadie llega a Tunte"}</h2>
+  return `<section class="over"><div class="pad moon">${VILLA.replace("@DEST@",esc(DEST().toUpperCase()))}${w?rkP(w,{fly:true}):""}</div>
+  <p class="kick">Fin de la carrera</p><h2 class="title sm">${w?(w===myPeer?"¡Has llegado a "+DEST()+"!":esc(pname(w))+" llega a "+DEST()):"Nadie llega a "+DEST()}</h2>
   <div class="panel">${rank.map(id=>{const p=S.pl[id];return `<div class="ri ${id===myPeer?"me":""}"><span class="who">${p.place||"–"}º</span><span class="a">${esc(id===myPeer?"Tú":p.n)}</span><span class="tier" style="--c:${colorOf(id)}">${p.tot} m en total</span></div>`}).join("")}</div>
   ${awardsV()}${rxBar()}
   ${isHost?`<button class="pri big" id="again">Otra carrera</button>`:`<p class="note center">El anfitrión puede empezar otra carrera.</p>`}
@@ -1023,7 +1189,7 @@ function bind(){
   on("#jn","click",e=>{e.preventDefault();jn()});
   on("#hf","submit",e=>{e.preventDefault();$("#cd")?.value?jn():$("#mk").click()});
   
-  on("#back","click",leave);on("#out","click",leave);on("#rc","click",()=>join(code));
+  on("#back","click",leave);on("#out","click",leave);document.querySelectorAll("[data-ruta]").forEach(b=>b.onclick=()=>{if(!isHost)return;S.set.ruta=b.dataset.ruta;ls.set("tunte.ruta",S.set.ruta);emitState()});on("#rc","click",()=>join(code));
   const keepH=()=>{const n=$("#nm"),c=$("#cd");if(n)name=n.value;if(c)code=c.value.toUpperCase()};
   on("#dressb","click",()=>{keepH();dress=!dress;render()});
   const setSk=()=>{keepH();ls.set("carrera.skin",mySkin);if(R&&S&&P(myPeer))act({t:"skin",sk:mySkin});render()};
@@ -1063,15 +1229,22 @@ function bind(){
   document.querySelectorAll("[data-okr]").forEach(b=>b.onclick=()=>{const r=rejected[+b.dataset.okr];if(!r)return;addExtra(r.q,r.a);rejected.splice(+b.dataset.okr,1);ls.set("carrera.rech",rejected);render()});
 }
 const snd=document.createElement("div");snd.id="snd";
-snd.innerHTML=`<div id="volp" hidden><button id="vmute" aria-label="Silenciar"></button><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volumen"><b id="volv"></b></div><button id="mute" aria-label="Volumen" aria-expanded="false"></button>`;
+snd.innerHTML=`<div id="volp" hidden role="dialog" aria-label="Sonido">
+ <div class="vrow"><span class="vl">Efectos</span><input id="vol" type="range" min="0" max="100" step="5" aria-label="Volumen de los efectos"><b id="volv"></b></div>
+ <div class="vrow"><button id="mtog" aria-label="Música"></button><span class="vl">Música</span><input id="mvol" type="range" min="0" max="100" step="5" aria-label="Volumen de la música"><b id="mvolv"></b></div>
+ <button id="vmute"></button></div><button id="mute" aria-label="Sonido" aria-expanded="false"></button>`;
 document.body.append(snd);
-const mb=$("#mute"),vp=$("#volp"),vr=$("#vol"),vv=$("#volv"),vm=$("#vmute");
-const icon=()=>muted||!vol?"🔇":vol<.34?"🔈":vol<.67?"🔉":"🔊";
-const upM=()=>{mb.textContent=icon();vm.textContent=muted||!vol?"🔇":"🔊";vm.setAttribute("aria-label",muted?"Activar sonido":"Silenciar");vr.value=Math.round(vol*100);vv.textContent=muted?"Silencio":Math.round(vol*100)+" %";vp.classList.toggle("mut",muted||!vol);if(MG)MG.gain.value=muted?0:vol*vol};
+const mb=$("#mute"),vp=$("#volp"),vr=$("#vol"),vv=$("#volv"),vm=$("#vmute"),mt=$("#mtog"),mr=$("#mvol"),mv=$("#mvolv");
+const icon=()=>muted||(!vol&&!(mOn&&mVol))?"🔇":vol<.34?"🔈":vol<.67?"🔉":"🔊";
+const upM=()=>{mb.textContent=icon();vm.textContent=muted?"🔊 Activar sonido":"🔇 Silenciar todo";vr.value=Math.round(vol*100);vv.textContent=Math.round(vol*100)+" %";
+  mr.value=Math.round(mVol*100);mv.textContent=mOn?Math.round(mVol*100)+" %":"Apagada";mt.textContent=mOn?"⏸":"🎵";mt.setAttribute("aria-label",mOn?"Parar la música":"Poner música");
+  vp.classList.toggle("mut",muted);mr.classList.toggle("off",!mOn);if(MG)MG.gain.value=muted?0:vol*vol;if(MUS)MUS.gain.value=muted||!mOn?0:mVol*mVol*.7};
 upM();
 mb.onclick=e=>{e.stopPropagation();vp.hidden=!vp.hidden;mb.setAttribute("aria-expanded",String(!vp.hidden))};
-vm.onclick=()=>{muted=!muted;if(!muted&&!vol)vol=.5;ls.set("carrera.mute",muted);ls.set("carrera.vol",vol);upM();if(!muted)sfx.ok()};
-let lastPrev=0;vr.oninput=()=>{vol=+vr.value/100;muted=false;ls.set("carrera.vol",vol);ls.set("carrera.mute",false);upM();const t=Date.now();if(vol&&t-lastPrev>150){lastPrev=t;sfx.tick()}};
+vm.onclick=()=>{muted=!muted;ls.set("carrera.mute",muted);upM();if(!muted){if(mOn)musStart();sfx.ok()}};
+let lastPrev=0;vr.oninput=()=>{vol=+vr.value/100;if(muted){muted=false;ls.set("carrera.mute",false)}ls.set("carrera.vol",vol);upM();const t=Date.now();if(vol&&t-lastPrev>150){lastPrev=t;sfx.tick()}};
+mt.onclick=()=>{mOn=!mOn;ls.set("carrera.muson",mOn);if(mOn){if(muted){muted=false;ls.set("carrera.mute",false)}if(!mVol)mVol=.5;musStart()}else musStop();upM()};
+mr.oninput=()=>{mVol=+mr.value/100;ls.set("carrera.mvol",mVol);if(!mOn&&mVol){mOn=true;ls.set("carrera.muson",true);musStart()}if(muted){muted=false;ls.set("carrera.mute",false)}upM()};
 addEventListener("pointerdown",e=>{if(!vp.hidden&&!snd.contains(e.target)){vp.hidden=true;mb.setAttribute("aria-expanded","false")}});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!vp.hidden){vp.hidden=true;mb.setAttribute("aria-expanded","false");mb.focus()}});
 if(code&&name&&SS.get("tunte.room")===code)join(code);else render();
