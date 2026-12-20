@@ -34,6 +34,7 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Al acabar cada pregunta, **el que menos ha sumado pincha una rueda**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pincha.
 - Si das una respuesta de nivel **Roque Nublo** y nadie más en la sala la ha dicho, **ganas una rueda**, hasta el máximo de ruedas que elija el anfitrión.
 - Sin ruedas, quedas fuera.
+- **Si dos decís lo mismo** en la misma ronda, por defecto os repartís los metros (dos personas con una de 60 m se llevan 30 cada una). El anfitrión puede cambiarlo para que las repetidas no sumen o para que dé igual.
 
 ### ⏱️ Contrarreloj
 - Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (20, 30, 45 o 60 s).
@@ -47,11 +48,27 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 - Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas una rueda extra, y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas que elija el anfitrión.
 - La pregunta cambia tras dos papas quemadas o después de 16 respuestas seguidas.
 
+### 🚧 Sorpresas en la carretera
+En Carrera y Contrarreloj, a partir de la segunda pregunta, a veces pasa algo en la subida antes de empezar:
+
+| Sorpresa | Qué pasa |
+|---|---|
+| 🌭 Parada en Teror a por chorizo | Quien va más abajo empieza la pregunta con 30 m de ventaja |
+| 🌀 Curvas de Tejeda | Quien va más arriba se marea y empieza con 20 m menos |
+| 🔧 Taller en Valleseco | Quien tiene menos ruedas recupera una |
+| 🎉 Fiesta del Pino | Las respuestas Roque Nublo valen el doble |
+| 🧍 Guagua llena | Las respuestas Arucas no suman |
+| 🌬️ Alisios a favor | Cada respuesta válida sube 10 m más |
+| 🚦 Atasco en la GC-1 | La pregunta va con 5 segundos menos |
+| 🌫️ Calima | No se ve a qué altura van los demás hasta el final |
+
+El anfitrión las puede quitar en «Más ajustes».
+
 ### Respuestas que no valen
 El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
 
 ### ¿Qué respuestas valen y cuánto suben?
-Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 22.000 en total, unas 130 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
+Cada una de las 191 preguntas tiene una **lista de respuestas válidas** (unas 23.400 en total, más de 100 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
 
 | Nivel | Metros | Ejemplo para «Un animal que viva en el mar» |
 |---|---|---|
@@ -71,8 +88,9 @@ Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 2
 ## Extras para la partida
 - **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
 - **Paisaje de Gran Canaria** de fondo (playa con sombrilla, palmeras, mar de nubes, Roque Nublo y el Teide al fondo al atardecer) y **regla de la subida** en el lado derecho, con las paradas de Arucas a Tunte y tu altura en cada momento.
-- **Sonidos y animaciones**: arranque, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo, papa quemada con la pantalla temblando, confeti al ganador. Se puede silenciar con el botón 🔊 de abajo a la derecha.
-- **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): durante el revelado y al final, salen volando en la pantalla de todos con tu nombre.
+- **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Se puede silenciar con el botón 🔊 de abajo a la derecha.
+- **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱 y también «¡Chacho!», «¡Fos!», «¡Ños!» y «¡Mi niño!»): salen volando en la pantalla de todos con tu nombre.
+- **Volver a entrar**: si a alguien se le recarga la página o se le cae el wifi, vuelve a su guagua con sus ruedas y sus metros. Al recargar entra solo; si se corta la conexión, sale un botón «Volver a conectar». Mientras tanto, los demás le ven «sin conexión».
 - **Premios al final**: Rey del Roque, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la papa, Ametralladora y Respuesta de la noche.
 
 ---
@@ -92,10 +110,12 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 | Tiempo por pregunta (Contrarreloj) | 20, 30, 45 o 60 s |
 | Rondas por pregunta (Carrera) | 1, 2 o 3 |
 | Rueda extra cada (Papa caliente) | 5, 8 o 12 respuestas |
-| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas |
+| Si dos dicen lo mismo (Carrera) | Se reparten los metros, no suman o da igual |
+| Sorpresas en la carretera (Carrera y Contrarreloj) | Sí o No |
+| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias |
 | Vuestras preguntas | Preguntas propias, una por línea |
 
-El juego trae **171 preguntas** de serie, con un toque español y canario, y casi 22.000 respuestas clasificadas.
+El juego trae **191 preguntas** de serie, con un toque español y canario, y unas 23.400 respuestas clasificadas. La categoría **Canarias** tiene 20 preguntas propias de aquí: palabras canarias, sitios de Gran Canaria y de Las Palmas, dulces, gofio, romerías, Carnaval, juegos tradicionales, guanches, marcas canarias, deportistas y cantantes.
 
 ---
 
