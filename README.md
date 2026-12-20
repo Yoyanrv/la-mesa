@@ -1,6 +1,6 @@
-# 🚀 Tunte
+# 🚌 Tunte
 
-**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cuanto más rara es tu respuesta, más alto sube tu cohete, y gana el último que sigue volando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria: los cohetes despegan desde el Roque Nublo.
+**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube **de Arucas a Tunte**, pasando por Teror, Valleseco, la Cruz de Tejeda y el Roque Nublo. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
 
 **Jugar:** <https://yoyanrv.github.io/tunte/>
 
@@ -23,45 +23,45 @@ Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del o
 
 1. Abre la página, escribe tu nombre y pulsa **Crear sala**. Te sale un código de 4 letras.
 2. Pulsa **Invitar** y pega el mensaje en el grupo. Lleva el enlace con el código ya puesto.
-3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 10 cohetes (el anfitrión elige cuántos).
-4. El anfitrión elige el modo y los ajustes y pulsa **Despegar**.
+3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 10 guaguas (el anfitrión elige cuántos).
+4. El anfitrión elige el modo y los ajustes y pulsa **¡Arrancamos!**.
 
 ## Modos
 
 ### 🏁 Carrera
 - Cada uno da **una respuesta por ronda** dentro del tiempo.
 - Cada respuesta tiene que ser válida (si no, el juego la rechaza y pruebas otra) y sube **según lo rara que es** (ver [¿Qué respuestas valen y cuánto suben?](#qué-respuestas-valen-y-cuánto-suben)).
-- Al acabar cada pregunta, **el que menos ha sumado pierde un motor**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pierde motor.
-- Si das una respuesta de nivel **Luna** y nadie más en la sala la ha dicho, **ganas un motor**, hasta el máximo de motores que elija el anfitrión.
-- Sin motores, quedas fuera.
+- Al acabar cada pregunta, **el que menos ha sumado pincha una rueda**, o los dos que menos si quedan más de tres. Si hay empate abajo, nadie pincha.
+- Si das una respuesta de nivel **Roque Nublo** y nadie más en la sala la ha dicho, **ganas una rueda**, hasta el máximo de ruedas que elija el anfitrión.
+- Sin ruedas, quedas fuera.
 
 ### ⏱️ Contrarreloj
 - Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (20, 30, 45 o 60 s).
-- Cada respuesta te sube lo que vale según su rareza, y ves los cohetes de todos subir en directo.
-- Al acabar, **el que está más abajo pierde un motor**. Si hay empate abajo, lo pierden todos los empatados.
+- Cada respuesta te sube lo que vale según su rareza, y ves las guaguas de todos subir en directo.
+- Al acabar, **el que está más abajo pincha una rueda**. Si hay empate abajo, pinchan todos los empatados.
 
-### ☄️ Patata
-- Se juega **por turnos**. Quien tiene el meteorito dice una respuesta que no haya salido todavía y se lo pasa al siguiente.
-- **Si te estalla en las manos, pierdes un motor.**
-- Cuando quedan **3 cohetes o menos**, la mecha es **sorpresa**: a partir de los 6 segundos puede estallar en cualquier momento.
-- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas un motor extra, y otro con cada respuesta de nivel Luna, hasta el máximo de motores que elija el anfitrión.
-- La pregunta cambia tras dos explosiones o después de 16 respuestas seguidas.
+### 🥔 Papa caliente
+- Se juega **por turnos**. Quien tiene la papa dice una respuesta que no haya salido todavía y se la pasa al siguiente.
+- **Si se te quema en las manos, pinchas una rueda.**
+- Cuando quedan **3 guaguas o menos**, la papa es **sorpresa**: a partir de los 6 segundos se puede quemar en cualquier momento.
+- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas una rueda extra, y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas que elija el anfitrión.
+- La pregunta cambia tras dos papas quemadas o después de 16 respuestas seguidas.
 
 ### Respuestas que no valen
 El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
 
 ### ¿Qué respuestas valen y cuánto suben?
-Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 22.000 en total, unas 130 por pregunta) repartidas en 5 niveles según lo comunes que son en España:
+Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 22.000 en total, unas 130 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
 
 | Nivel | Metros | Ejemplo para «Un animal que viva en el mar» |
 |---|---|---|
-| Atmósfera | 10 | tiburón, delfín, ballena |
-| Órbita | 30 | pulpo, medusa, orca |
-| Espacio profundo | 60 | cangrejo, caballito de mar, foca |
-| Borde exterior | 85 | mantarraya, pez espada, morena |
-| Luna | 100 | narval, cachalote, nautilo |
+| Arucas | 10 | tiburón, delfín, ballena |
+| Teror | 30 | pulpo, medusa, orca |
+| Valleseco | 60 | cangrejo, caballito de mar, foca |
+| Cruz de Tejeda | 85 | mantarraya, pez espada, morena |
+| Roque Nublo | 100 | narval, cachalote, nautilo |
 
-- **Si tu respuesta no está en la lista, el juego la rechaza**, como en el original: te sale «No aceptada» y puedes probar otra mientras quede tiempo. En Patata, la mecha sigue corriendo mientras pruebas.
+- **Si tu respuesta no está en la lista, el juego la rechaza**, como en el original: te sale «No aceptada» y puedes probar otra mientras quede tiempo. En Papa caliente, el tiempo sigue corriendo mientras pruebas.
 - Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
 - En las preguntas de frase («Una frase típica de madre», «Una excusa para llegar tarde»…) basta con que tu respuesta comparta una palabra clave con una de la lista.
 - Algunas preguntas se comprueban con reglas además de con la lista: un número mayor que 100, una palabra de 3 letras, una palabra acabada en -ción o que rime con «cohete».
@@ -69,29 +69,29 @@ Cada una de las 171 preguntas tiene una **lista de respuestas válidas** (casi 2
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
 ## Extras para la partida
-- **Vestidor**: cada uno elige el color de su cohete y un complemento (cachorro canario, gafas de sol, corona, gorro navideño, cresta, bandera canaria o pajarita).
-- **Regla de altitud** en el lado derecho de la pantalla, con tu altura en cada momento.
-- **Sonidos y animaciones**: despegue, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas de Luna, explosión con la pantalla temblando, confeti al ganador. Se puede silenciar con el botón 🔊 de abajo a la derecha.
+- **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
+- **Paisaje de Gran Canaria** de fondo (playa con sombrilla, palmeras, mar de nubes, Roque Nublo y el Teide al fondo al atardecer) y **regla de la subida** en el lado derecho, con las paradas de Arucas a Tunte y tu altura en cada momento.
+- **Sonidos y animaciones**: arranque, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo, papa quemada con la pantalla temblando, confeti al ganador. Se puede silenciar con el botón 🔊 de abajo a la derecha.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): durante el revelado y al final, salen volando en la pantalla de todos con tu nombre.
-- **Premios al final**: Astronauta lunar, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la mecha y Respuesta de la noche.
+- **Premios al final**: Rey del Roque, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la papa, Ametralladora y Respuesta de la noche.
 
 ---
 
 ## Ajustes de la sala
 
-El anfitrión puede cambiar estos ajustes antes de despegar:
+El anfitrión puede cambiar estos ajustes antes de arrancar:
 
 | Ajuste | Opciones |
 |---|---|
-| Cohetes en la sala | de 2 a 10 |
+| Guaguas en la sala | de 2 a 10 |
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
-| Mecha por turno (Patata) | 10, 15 o 20 s |
-| Modo | Carrera, Contrarreloj o Patata |
-| Motores al empezar | de 1 a 10 |
-| Motores como mucho | de 2 a 10 (hasta dónde pueden llegar los motores extra) |
+| Tiempo con la papa (Papa caliente) | 10, 15 o 20 s |
+| Modo | Carrera, Contrarreloj o Papa caliente |
+| Ruedas al empezar | de 1 a 10 |
+| Ruedas como mucho | de 2 a 10 (hasta dónde pueden llegar las ruedas extra) |
 | Tiempo por pregunta (Contrarreloj) | 20, 30, 45 o 60 s |
 | Rondas por pregunta (Carrera) | 1, 2 o 3 |
-| Motor extra cada (Patata) | 5, 8 o 12 respuestas |
+| Rueda extra cada (Papa caliente) | 5, 8 o 12 respuestas |
 | Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas |
 | Vuestras preguntas | Preguntas propias, una por línea |
 
