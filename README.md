@@ -98,7 +98,7 @@ El anfitrión las puede quitar en «Más ajustes».
 El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
 
 ### ¿Qué respuestas valen y cuánto suben?
-Cada una de las 288 preguntas tiene una **lista de respuestas válidas** (unas 33.800 en total, más de 100 por pregunta) repartidas en 5 niveles según lo comunes que son en España. Cada nivel lleva el nombre de una parada de la subida:
+Cada una de las 401 preguntas tiene una **lista de respuestas válidas** (unas 48.000 en total, unas 120 por pregunta) repartidas en 5 niveles según lo comunes que son. Cada nivel lleva el nombre de una parada de la subida:
 
 | Nivel | Metros | Ejemplo para «Un animal que viva en el mar» |
 |---|---|---|
@@ -107,6 +107,8 @@ Cada una de las 288 preguntas tiene una **lista de respuestas válidas** (unas 3
 | Valleseco | 60 | cangrejo, caballito de mar, foca |
 | Cruz de Tejeda | 85 | mantarraya, pez espada, morena |
 | Roque Nublo | 100 | narval, cachalote, nautilo |
+
+El criterio para repartir las respuestas es este: en **Arucas** va lo primero que diría casi todo el mundo (de 3 a 6 respuestas); en **Teror**, lo muy conocido; en **Valleseco**, lo conocido que no sale a la primera; en **Cruz de Tejeda**, lo correcto que a poca gente se le ocurre; y en **Roque Nublo**, lo rarísimo o de especialista.
 
 - **Si tu respuesta no está en la lista, el juego la rechaza**, como en el original: te sale «No aceptada» y puedes probar otra mientras quede tiempo. En Papa caliente, el tiempo sigue corriendo mientras pruebas.
 - Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
@@ -125,7 +127,10 @@ Cada una de las 288 preguntas tiene una **lista de respuestas válidas** (unas 3
 
 ## Extras para la partida
 - **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
-- **Paisaje de la ruta** de fondo y **regla de la subida** en el lado derecho, con las paradas de la ruta y tu altura en cada momento.
+- **Paisaje de la ruta** de fondo, dibujado por capas. En la portada se elige la ruta con los botones redondos y se ve tu guagua en la carretera.
+- **Letrero luminoso**: el código de la sala y la pregunta salen como en el cartel de destino de una guagua.
+- **Pista de la subida**: un carril por guagua, de la primera parada al destino, con las paradas marcadas en la ladera.
+- **Podio** al final, con las tres primeras guaguas.
 - **Música de fondo** opcional: suena el tema «Viento de la Isla» (`musica.mp3`), en bucle. Si falta el archivo, el juego toca un bucle tipo folk canario generado por él mismo. Viene apagada; se enciende en el panel de sonido y tiene su propio volumen.
 - **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Con el botón 🔊 de abajo a la derecha se abre el **panel de sonido**: una barra para el volumen de los efectos, otra para la música (con su botón para encenderla o apagarla) y un botón para silenciarlo todo. El juego recuerda lo que elijas.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): salen volando en la pantalla de todos con tu nombre.
@@ -156,10 +161,10 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 | Rueda extra cada (Papa caliente) | 5, 8 o 12 respuestas |
 | Si dos dicen lo mismo (Carrera) | Se reparten los metros, no suman o da igual |
 | Sorpresas en la carretera (Carrera y Contrarreloj) | Sí o No |
-| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias, Deportes |
+| Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias, Deportes, Tecnología |
 | Vuestras preguntas | Preguntas propias, una por línea |
 
-El juego trae **288 preguntas** de serie, con un toque español y canario, y unas 33.800 respuestas clasificadas, en 9 categorías: Comida (36), Lugares (35), Cultura (36), Cosas (39), Animales (32), Palabras (32), Fiesta y colegas (33), Canarias (30) y Deportes (15). La categoría **Canarias** tiene preguntas propias de aquí: palabras canarias y de los abuelos, sitios de Gran Canaria, de Las Palmas y de Tenerife, dulces, gofio, guachinches, pescado, romerías, Carnaval, Día de Canarias, juegos tradicionales, guanches, marcas, deportistas, cantantes, la UD Las Palmas, Lanzarote, volcanes y hasta lo que se ve en una guagua.
+El juego trae **401 preguntas** de serie, con un toque español y canario, y unas 48.000 respuestas clasificadas, en 10 categorías: Comida (49), Lugares (48), Cultura (50), Cosas (51), Animales (40), Palabras (42), Fiesta y colegas (45), Canarias (41), Deportes (25) y Tecnología (10). La categoría **Canarias** tiene preguntas propias de aquí: palabras canarias y de los abuelos, sitios de Gran Canaria, de Las Palmas y de Tenerife, dulces, gofio, guachinches, pescado, romerías, Carnaval, Día de Canarias, juegos tradicionales, guanches, marcas, deportistas, cantantes, la UD Las Palmas, Lanzarote, Fuerteventura, La Palma, La Gomera y El Hierro, barrancos, calles de Las Palmas, el sur de la isla, volcanes, lo que hace un canario cuando hace frío y hasta lo que se ve en una guagua. La categoría **Tecnología** trae marcas de móvil, apps, consolas, plataformas, páginas web y los problemas de siempre con el ordenador.
 
 ---
 
@@ -167,6 +172,7 @@ El juego trae **288 preguntas** de serie, con un toque español y canario, y una
 
 - Todo el juego es **un único archivo `index.html`**, con HTML, CSS y JavaScript sin dependencias de compilación.
 - Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren. La librería PeerJS (licencia MIT) va incluida dentro de `index.html`, así que la página no carga ningún script de otra web.
+- Las letras [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) y [Handjet](https://github.com/rosettatype/handjet) (licencia OFL) también van dentro de `index.html`: la página ya no pide nada a Google Fonts.
 - El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
 - Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. Además se buscan en la lista de la pregunta con tolerancia a erratas (distancia de Levenshtein).
 
