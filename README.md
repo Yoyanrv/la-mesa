@@ -92,7 +92,9 @@ En Carrera y Contrarreloj, a partir de la segunda pregunta, a veces pasa algo en
 | 🚦 Atasco en la GC-1 | La pregunta va con 5 segundos menos |
 | 🌫️ Calima | No se ve a qué altura van los demás hasta el final |
 
-El anfitrión las puede quitar en «Más ajustes».
+Cada sorpresa tiene su escena dibujada y también se ve en el paisaje mientras dura la pregunta: cola de coches, polvo de calima, banderitas, puestos de comida, camellos en Lanzarote, cabras en Fuerteventura o niebla en La Palma.
+
+El anfitrión las puede quitar en «Ajustes».
 
 ### Respuestas que no valen
 El juego rechaza al momento las respuestas que no están en la lista de la pregunta y te deja probar otra mientras quede tiempo. Solo en las **preguntas propias**, que no tienen lista, decide el grupo votando **«No vale»**.
@@ -126,17 +128,19 @@ El criterio para repartir las respuestas es este: en **Arucas** va lo primero qu
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
 ## Extras para la partida
-- **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita).
+- **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita). También el modelo (moderna, coche de hora, dos pisos o furgo) y el dibujo del lateral (ola, rayas, lunares, llamas, pintadera o flores). Dos personas no pueden llevar el mismo color: si está cogido, el juego te da otro libre.
 - **Paisaje de la ruta** de fondo, dibujado por capas. En la portada se elige la ruta con los botones redondos y se ve tu guagua en la carretera.
 - **Letrero luminoso**: el código de la sala y la pregunta salen como en el cartel de destino de una guagua.
 - **Pista de la subida**: un carril por guagua, de la primera parada al destino, con las paradas marcadas en la ladera.
-- **Podio** al final, con las tres primeras guaguas.
+- **Revelado por orden**: las respuestas salen de una en una, de la más común a la más rara, y las guaguas avanzan según salen. Con una respuesta del nivel más raro, la guagua de quien la dijo cruza la pantalla.
+- **La hora del día** cambia durante la partida: empieza de mañana y anochece según se van perdiendo ruedas. En la ruta de La Palma es al revés: empieza de noche y acaba amaneciendo.
+- **Llegada y podio**: al acabar, la guagua ganadora entra en el pueblo con fuegos artificiales (se puede saltar tocando la pantalla) y después sale el podio.
 - **Música de fondo** opcional: suena el tema «Viento de la Isla» (`musica.mp3`), en bucle. Si falta el archivo, el juego toca un bucle tipo folk canario generado por él mismo. Viene apagada; se enciende en el panel de sonido y tiene su propio volumen.
 - **Sonidos y animaciones**: claxon de guagua y motor al arrancar, timbre de parada con las sorpresas y cuando entra alguien en la sala, pinchazo con la guagua dando bandazos, papa chisporroteando con la pantalla temblando, cuenta atrás en los últimos 3 segundos, fanfarria con las respuestas Roque Nublo y una melodía de timple con confeti al llegar a Tunte. De fondo, las nubes se mueven, las palmeras se mecen, pasan gaviotas y un barquito de vela latina, y en la portada tu guagua sube por la carretera de Arucas a Tunte. Con el botón 🔊 de abajo a la derecha se abre el **panel de sonido**: una barra para el volumen de los efectos, otra para la música (con su botón para encenderla o apagarla) y un botón para silenciarlo todo. El juego recuerda lo que elijas.
 - **Reacciones en directo** (😂 💀 🔥 🤡 👏 😱): salen volando en la pantalla de todos con tu nombre.
 - **La sala sigue aunque el anfitrión se vaya**: si el anfitrión cierra o recarga la página, otro jugador coge la sala sin que se pierda la partida y sale el aviso «Ahora lleva la sala…». Si el anfitrión vuelve, entra como un jugador más con su guagua. Las respuestas que se escriben durante el cambio no se pierden.
 - **Volver a entrar**: si a alguien se le recarga la página o se le cae el wifi, vuelve a su guagua con sus ruedas y sus metros. Al recargar entra solo; si se corta la conexión, sale un botón «Volver a conectar». Mientras tanto, los demás le ven «sin conexión».
-- **Resumen para el grupo**: al acabar, el botón «📸 Resumen para el grupo» crea una imagen con la ruta, la fecha, el podio con las guaguas, el resultado de los equipos y los premios. En el móvil se puede compartir directamente (WhatsApp, Instagram…) y en el ordenador se descarga.
+- **Resumen para el grupo**: al acabar, el botón «Resumen para el grupo» crea una imagen con la ruta, la fecha, el podio con las guaguas, el resultado de los equipos y los premios. En el móvil se puede compartir directamente (WhatsApp, Instagram…) y en el ordenador se descarga.
 - **Premios al final**: Rey del Roque, El más normal del grupo, Diccionario roto, Mente en blanco, Manos de mantequilla, Más rápido que la papa, Ametralladora y Respuesta de la noche.
 
 ---
