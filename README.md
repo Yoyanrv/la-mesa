@@ -78,9 +78,26 @@ El anfitrión elige la ruta en la sala. Cada una tiene su paisaje de fondo y sus
 
 Las sorpresas y el premio del final cambian de nombre según la ruta (por ejemplo, «Camellos cruzando la carretera» en Lanzarote o «Rey de las Estrellas» en La Palma).
 
+### Datos aparte
+En 30 preguntas (ciudades, ríos, apellidos, Pokémon, palabras en -ción…) hay **unas 56.000 respuestas más** en la carpeta `datos/`, un archivo por pregunta. El juego baja solo el de la pregunta que toca, así que la página abre igual de rápido.
+
+- Vienen de fuentes abiertas y cada respuesta trae un número real: habitantes, personas que se llaman así, hablantes, carreras corridas… Con ese número se decide si da 60, 85 o 100 m.
+- Los 10 y 30 m salen siempre de la lista escrita a mano, que manda si una respuesta está en los dos sitios.
+- En tres preguntas la medida no ordenaba bien, así que esas respuestas nuevas valen siempre 85 m.
+- También juntan nombres de lo mismo: «Firenze» cuenta como «Florencia», y no se puede repetir con el otro nombre.
+- Si la carpeta no está o no carga, el juego sigue con sus listas y con Wikipedia.
+- La comprobación, pregunta por pregunta, está en [`Informe de datos.md`](Informe%20de%20datos.md).
+
+### Corrector
+Si escribes «torre ifel», el juego envía **Torre Eiffel** y te lo dice. Compara cómo suena además de las letras (b/v, h, ll/y, c/s/z, g/j, qu/k…).
+
+- Corrige solo cuando lo tiene claro. Si duda, primero busca en Wikipedia lo que has escrito y, si no aparece, pregunta «¿Querías decir…?».
+- No toca una palabra que ya es respuesta de otra pregunta, porque entonces no parece una falta.
+- Quita lo que sobra: en «Un río», «río Tajo» cuenta como «Tajo».
+
 ### Buscar en Wikipedia
 
-Si escribes algo que no está en la lista, el juego lo busca al momento en la Wikipedia en español (o en el Wikcionario, en tres preguntas de palabras):
+Si escribes algo que no está en la lista ni en los datos, el juego lo busca al momento en la Wikipedia en español (o en el Wikcionario, en tres preguntas de palabras):
 
 1. Mira si el artículo encaja con la pregunta por su primera frase y sus categorías.
 2. Si encaja, la acepta y le pone nivel según las visitas del último mes: cuantas menos visitas, más metros (60, 85 o 100 m).
@@ -127,9 +144,9 @@ Cada una de las 401 preguntas tiene una **lista de respuestas válidas** (unas 4
 El criterio para repartir las respuestas es este: en **Arucas** va lo primero que diría casi todo el mundo (de 3 a 6 respuestas); en **Teror**, lo muy conocido; en **Valleseco**, lo conocido que no sale a la primera; en **Cruz de Tejeda**, lo correcto que a poca gente se le ocurre; y en **Roque Nublo**, lo rarísimo o de especialista.
 
 - **Si tu respuesta no está en la lista ni encaja en Wikipedia, el juego la rechaza**: te sale «No aceptada» y puedes probar otra mientras quede tiempo. En Papa caliente, el tiempo sigue corriendo mientras pruebas.
-- Se toleran mayúsculas, tildes, artículos, plurales y **pequeñas erratas** («tiburn» cuenta como «tiburón»).
+- Dan igual las mayúsculas, las tildes, los artículos y los plurales, y las faltas las arregla el **corrector** (ver «Corrector»).
 - En las preguntas de frase («Una frase típica de madre», «Una excusa para llegar tarde»…) basta con que tu respuesta comparta una palabra clave con una de la lista.
-- Algunas preguntas se comprueban con reglas además de con la lista: un número mayor que 100, una palabra de 3 letras, una palabra acabada en -ción o que rime con «cohete».
+- «Un número mayor que 100» se comprueba con una regla. En las palabras de 3 letras, en -ción o que rimen con «cohete», la palabra tiene que existir: en los datos o en el Wikcionario.
 - **Los niveles aprenden de vuestras partidas**, como en el original. Las listas parten de una estimación hecha a mano, pero el navegador del anfitrión va apuntando cuántas veces sale cada respuesta en cada pregunta. Cuando una pregunta lleva al menos 12 respuestas, manda lo que decís de verdad:
   - si una respuesta es el 20 % o más de lo que se dice, pasa a ser del nivel más común (10 m);
   - si es el 10 % o más, como mucho del segundo nivel (30 m);
@@ -137,7 +154,7 @@ El criterio para repartir las respuestas es este: en **Arucas** va lo primero qu
   - si una respuesta que se suponía común nadie la ha dicho en 40 respuestas, sube un nivel.
 
   En el revelado se ve el porcentaje de veces que ha salido cada respuesta («12 % de las veces», «nadie la había dicho»). Los datos se guardan en el navegador del anfitrión; si cambiáis de anfitrión, empieza de cero.
-- Antes de esto probé a ordenar los niveles por la frecuencia de cada palabra en español (con la librería *wordfreq*), pero no sirve: penaliza respuestas típicas que son palabras poco frecuentes en general (como «Bad Bunny» o «gofio») y premia palabras comunes que no son respuestas típicas (como «sal» en el café). Por eso los niveles se ajustan con vuestras respuestas y no con eso.
+- En la mayoría de preguntas la frecuencia de una palabra en español no sirve para ordenar: penaliza respuestas típicas que son palabras poco frecuentes (como «gofio») y premia palabras comunes que no son respuestas típicas (como «sal» en el café). Por eso solo se usa en las preguntas de `datos/` donde se ha comprobado que ordena bien.
 - Además, al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, **el anfitrión puede darla por válida** con un botón: desde ese momento el juego la acepta en sus salas (60 m) y se comparte con todos los que entran. Así las listas mejoran con cada partida.
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
@@ -188,12 +205,12 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 
 ## Cómo funciona por dentro
 
-- Todo el juego es **un único archivo `index.html`**, con HTML, CSS y JavaScript sin dependencias de compilación.
+- Todo el juego es **un único archivo `index.html`** (más la carpeta `datos/`), con HTML, CSS y JavaScript sin dependencias de compilación.
 - Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren. La librería PeerJS (licencia MIT) va incluida dentro de `index.html`, así que la página no carga ningún script de otra web.
 - Las letras [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) y [Handjet](https://github.com/rosettatype/handjet) (licencia OFL) también van dentro de `index.html`: la página ya no pide nada a Google Fonts.
 - **Consumo**: el paisaje va partido en capas y, durante la partida, el fondo avanza a 10 o 20 pasos por segundo en vez de a 60 o más. En el móvil se queda quieto mientras se juega. Las listas de respuestas se preparan solo cuando sale su pregunta.
 - El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
-- Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. Además se buscan en la lista de la pregunta con tolerancia a erratas (distancia de Levenshtein).
+- Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. El corrector compara las letras y también una versión «como suena» (distancia de Damerau-Levenshtein).
 
 ### Limitaciones
 - Si el anfitrión se va, el cambio tarda unos segundos (hasta unos 15 si se le corta la conexión de golpe). Si se le cae internet sin cerrar la página, el servidor de PeerJS puede tardar algo más en soltar el código de la sala.
@@ -207,6 +224,8 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 ```
 tunte/
 ├── index.html   ← el juego completo
+├── datos/       ← 31 archivos con las respuestas extra
+├── Informe de datos.md
 ├── musica.mp3   ← la música de fondo (opcional)
 └── README.md
 ```
@@ -240,6 +259,25 @@ Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
 ---
 
 ## Créditos
+
+### Datos
+| Fuente | Se usa en | Licencia |
+|---|---|---|
+| [GeoNames](https://www.geonames.org/), con [geonamescache](https://github.com/yaph/geonamescache) | ciudades de otros países | CC BY 4.0 |
+| [Natural Earth](https://www.naturalearthdata.com/) | ríos, islas, mares, montañas, paisajes y nombres de ciudades en español | dominio público |
+| INE, con [datos-referencia](https://github.com/cristianemek/datos-referencia) | municipios, pueblos y barrios | reutilización citando al INE; la recopilación, CC BY 4.0 |
+| INE, con [spanish-names](https://github.com/marcboquet/spanish-names) | nombres y apellidos | reutilización citando al INE; la recopilación no indica licencia |
+| AEMET, con datos-referencia | playas de Canarias | reutilización citando a AEMET |
+| [wordfreq](https://github.com/rspeer/wordfreq) | cuánto se usa cada palabra | datos en CC BY-SA 4.0 |
+| [an-array-of-spanish-words](https://www.npmjs.com/package/an-array-of-spanish-words) | palabras en -ción, de 3 letras y en -ete | MIT |
+| [Unicode CLDR](https://cldr.unicode.org/) | idiomas y hablantes | licencia Unicode |
+| [F1DB](https://github.com/f1db/f1db) | pilotos de F1 | CC BY 4.0 |
+| [openfootball](https://github.com/openfootball/clubs) | equipos de fútbol | dominio público (CC0) |
+| [PokéAPI](https://github.com/PokeAPI/pokeapi) | Pokémon | BSD de 3 cláusulas; los nombres son de Nintendo |
+
+Las respuestas se han filtrado, se han pasado a niveles y se han unido los nombres repetidos.
+
+### Lo demás
 
 - **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
 - **Conexión:** [PeerJS](https://peerjs.com/) 1.5.4 (licencia MIT), incluido dentro de `index.html`.
