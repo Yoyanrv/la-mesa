@@ -50,16 +50,18 @@ Si estáis juntos en casa:
 Si el anfitrión la activa, en el revelado las respuestas salen **sin nombre** y cada uno elige en un desplegable de quién cree que es cada una. Cada acierto da **15 m**, que cuentan para no pinchar. Después sale quién dijo qué y quién lo acertó. Hacen falta 3 guaguas o más.
 
 ### ⏱️ Contrarreloj
-- Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (20, 30, 45 o 60 s).
+- Todos salís a la vez y **escribís todas las respuestas válidas que podáis** antes de que se acabe el tiempo (10, 15, 20 o 25 s).
 - Cada respuesta te sube lo que vale según su rareza, y ves las guaguas de todos subir en directo.
-- Al acabar, **el que está más abajo pincha una rueda**. Si hay empate abajo, pinchan todos los empatados.
+- Al acabar, **el que está más abajo queda fuera** y se pasa a otra pregunta. Aquí no hay ruedas. Si hay empate abajo, no cae nadie.
 
 ### 🥔 Papa caliente
-- Se juega **por turnos**. Quien tiene la papa dice una respuesta que no haya salido todavía y se la pasa al siguiente.
-- **Si se te quema en las manos, pinchas una rueda.**
-- Cuando quedan **3 guaguas o menos**, la papa es **sorpresa**: a partir de los 6 segundos se puede quemar en cualquier momento.
-- Cada respuesta suma metros según su rareza. Cada cierto número de respuestas ganas una rueda extra, y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas que elija el anfitrión.
-- La pregunta cambia tras dos papas quemadas o después de 16 respuestas seguidas.
+- Estáis todos en corro con la papa en el centro. Se juega **por turnos**: quien la tiene dice una respuesta que no haya salido todavía y se la pasa al siguiente.
+- **Puedes ir escribiendo la tuya mientras la tiene otro.** Cuando te llega, pulsas Enter y la sueltas al momento, así el siguiente casi no tiene tiempo de pensar. Si antes la dice otro, tendrás que buscar una nueva.
+- Todos ven en directo lo que va tecleando quien tiene la papa.
+- La papa dura 10, 15 o 20 s, y vuelve a empezar cada vez que se pasa. **Si se te quema en las manos, pinchas una rueda** y sigue el siguiente, tras una cuenta atrás de 3 segundos.
+- Cuando quedan **3 guaguas o menos**, la papa es **sorpresa**: solo el primer tramo es seguro (6 s de 15, hasta la raya de la barra) y después se puede quemar en cualquier momento.
+- **Cada 500 m ganas una rueda** (o 300 u 800), y otra con cada respuesta de nivel Roque Nublo, hasta el máximo de ruedas. El anillo de cada guagua indica cuánto le falta.
+- La pregunta cambia con **dos papas quemadas**, cuando la papa **vuelve a quien pinchó** (la estrena él) o tras **16 respuestas seguidas**.
 
 ### 🌿🌵 Equipos: Norte contra Sur
 Con la opción **Equipos** activada, cada uno elige equipo en la sala (Norte o Sur, con el botón «Cambiarme al…»). Se juega igual que siempre, pero arriba sale un marcador con los metros de cada equipo, y al final **gana el equipo que más ha subido**, aunque su gente se haya quedado sin ruedas. Funciona en los tres modos.
@@ -189,11 +191,11 @@ El anfitrión puede cambiar estos ajustes antes de arrancar:
 | Tiempo por ronda (Carrera) | 10, 15, 20 o 30 s |
 | Tiempo con la papa (Papa caliente) | 10, 15 o 20 s |
 | Modo | Carrera, Contrarreloj o Papa caliente |
-| Ruedas al empezar | de 1 a 10 |
+| Ruedas al empezar (Carrera y Papa caliente) | de 1 a 10 |
 | Ruedas como mucho | de 2 a 10 (hasta dónde pueden llegar las ruedas extra) |
-| Tiempo por pregunta (Contrarreloj) | 20, 30, 45 o 60 s |
+| Tiempo por pregunta (Contrarreloj) | 10, 15, 20 o 25 s |
 | Rondas por pregunta (Carrera) | 1, 2 o 3 |
-| Rueda extra cada (Papa caliente) | 5, 8 o 12 respuestas |
+| Rueda extra cada (Papa caliente) | 300, 500 u 800 m |
 | Si dos dicen lo mismo (Carrera) | Se reparten los metros, no suman o da igual |
 | Sorpresas en la carretera (Carrera y Contrarreloj) | Sí o No |
 | Categorías | Comida, Lugares, Cultura, Cosas, Animales, Palabras, Fiesta y colegas, Canarias, Deportes, Tecnología |
