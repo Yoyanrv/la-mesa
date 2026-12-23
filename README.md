@@ -1,4 +1,4 @@
-# 🚌 Tunte
+# 🚌 Tunte.
 
 **Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube por una ruta de Canarias: la clásica va **de Arucas a Tunte**, pasando por Teror, Valleseco, la Cruz de Tejeda y el Roque Nublo, y hay otras cinco por las islas. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
 
