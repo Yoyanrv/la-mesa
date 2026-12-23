@@ -16,7 +16,7 @@ import { enlazaEventos } from "./eventos";
 
 /* vistas */
 export function render() {
-  if (E.sala?.qt) cargaDatos(E.sala.qt);
+  if (E.sala?.qt) void cargaDatos(E.sala.qt);
   if (E.sala?.ph !== "over" && document.body.classList.contains("fin")) endFin();
   document.body.dataset.view = E.view === "room" && E.sala ? "room" : "home";
   document.body.classList.toggle("tv", !!(E.view === "room" && E.isHost && E.sala?.tv));

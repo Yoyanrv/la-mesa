@@ -19,7 +19,7 @@ export function contextoAudio() {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     } catch {}
   }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 addEventListener("pointerdown", contextoAudio, { once: true });

@@ -8,9 +8,8 @@ export let indiceDatos: Mapa<[archivo: string, version: string]> = null;
 export const descargas: Mapa<Promise<void> | null> = {};
 export const clavesDatos: Mapa<Set<string>> = {};
 export const alias: Mapa<Map<string, string>> = {};
-export const DBASE = new URL("datos/", location.href.split("#")[0].split("?")[0]).href;
 export const indiceListo = /^https?:/.test(location.protocol)
-  ? fetch(DBASE + "indice.json", { cache: "no-cache" })
+  ? fetch("datos/indice.json", { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (j && typeof j === "object") {
@@ -27,7 +26,7 @@ export function cargaDatos(q: string) {
     .then(() => {
       const e = indiceDatos && indiceDatos[q];
       if (!e || !LISTAS[q]) return;
-      return fetch(DBASE + e[0] + ".json?v=" + e[1])
+      return fetch(`datos/${e[0]}.json?v=${encodeURIComponent(e[1])}`)
         .then((r) => {
           if (!r.ok) throw 0;
           return r.json();

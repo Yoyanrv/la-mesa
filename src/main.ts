@@ -45,4 +45,4 @@ applyExtra(aprendidas);
 pintaVolumen();
 if (E.codigo && E.miNombre && SS.get("tunte.room") === E.codigo) join(E.codigo);
 else render();
-if (/[?&]prueba\b/.test(location.search)) prueba();
+if (/[?&]prueba\b/.test(location.search)) void prueba();

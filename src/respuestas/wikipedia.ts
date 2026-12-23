@@ -634,12 +634,12 @@ const esperadas = new WeakSet<Promise<void>>();
 export function offList(v: string, form: string, extra: string) {
   const q = E.sala.qt,
     again = busqueda && busqueda.said === norm(v) && busqueda.q === q;
-  if (descargas[q] && !clavesDatos[q] && indiceDatos?.[q] && !esperadas.has(descargas[q])) {
+  if (descargas[q] != null && !clavesDatos[q] && indiceDatos?.[q] && !esperadas.has(descargas[q])) {
     const p = descargas[q],
       run = (busqueda = { q, run: v, form, msg: "Comprobando «" + v + "»…" });
     esperadas.add(p);
     avisoBusqueda();
-    Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(() => {
+    void Promise.race([p, new Promise((r) => setTimeout(r, 2500))]).then(() => {
       if (busqueda !== run) return;
       busqueda = null;
       avisoBusqueda();
@@ -695,7 +695,7 @@ export function offList(v: string, form: string, extra: string) {
   const run = (busqueda = { q, run: v, form }),
     same0 = () => busqueda === run && E.sala && E.sala.qt === q && $<HTMLFormElement>(form);
   avisoBusqueda();
-  wikiFind(q, v)
+  void wikiFind(q, v)
     .catch((): undefined => undefined)
     .then((r) => {
       if (!same0()) {

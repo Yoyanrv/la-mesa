@@ -12,7 +12,7 @@ function version(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle) return html;
         const h = createHash("sha256");
-        for (const k of Object.keys(ctx.bundle).sort()) {
+        for (const k of Object.keys(ctx.bundle).sort((a, b) => a.localeCompare(b))) {
           const f = ctx.bundle[k];
           if (f.type === "chunk") h.update(f.code);
           else if (f.fileName.endsWith(".css")) h.update(f.source);

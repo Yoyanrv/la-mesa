@@ -138,10 +138,11 @@ export function corrigeUna(q: string, ans: string) {
       : one &&
         gap >= 0.6 &&
         (b.d === 1
-          ? L >= 7 || (L >= 5 && b.g.length === L && [...b.g].sort().join("") === [...f].sort().join(""))
+          ? L >= 7 || (L >= 5 && b.g.length === L && letrasEnOrden(b.g) === letrasEnOrden(f))
           : b.d === 2 && L >= 11));
   return { t: NOMBRES[q].get(b.k), k: b.k, sure };
 }
+const letrasEnOrden = (s: string) => [...s].sort((a, b) => a.localeCompare(b)).join("");
 export const corregidas = new Map<string, string>();
 export const notaCorreccion = (a: string) => {
   const f = a && E.sala && corregidas.get(E.sala.qt + "|" + norm(a));
