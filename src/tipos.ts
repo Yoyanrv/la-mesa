@@ -1,0 +1,330 @@
+/* Tipos que comparten todos los módulos */
+import type { DataConnection } from "peerjs";
+
+export type Id = string;
+export type Modo = "carrera" | "crono" | "patata";
+/* lobby: sala · evt: sorpresa · q: pregunta · rev: respuestas · res: resultado
+   cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin */
+export type Fase = "lobby" | "evt" | "q" | "rev" | "res" | "cr" | "crr" | "pt" | "boom" | "over";
+/* 0: no vale · 1: la más común · 5: la más rara */
+export type Nivel = number;
+export type SiNo = "si" | "no";
+export type Mapa<T> = Record<string, T>;
+
+export interface InfoNivel {
+  n: string;
+  p: number;
+  c: string;
+}
+export type Sorpresa = "chorizo" | "curva" | "taller" | "pino" | "cola" | "llena" | "brisa" | "calima";
+export interface Ruta {
+  id: string;
+  isla: string;
+  stops: string[];
+  rey: string[];
+  ev: Mapa<string[]>;
+}
+
+/* color, accesorio, modelo y dibujo de una guagua */
+export interface Aspecto {
+  c: number;
+  a: string;
+  m?: number;
+  d?: number;
+}
+export interface OpcionesGuagua {
+  acc?: string;
+  m?: number;
+  d?: number;
+  fly?: boolean;
+  dead?: boolean;
+  pinch?: boolean;
+  fog?: boolean;
+}
+
+export type MejorRespuesta = [texto: string, metros: number, nivel: Nivel, pregunta: string];
+export interface Marcas {
+  l: number;
+  a: number;
+  n: number;
+  b: number;
+  r: number;
+  sg: number;
+  x: number;
+  best: MejorRespuesta | null;
+}
+
+/* recién sentado en la sala; al arrancar se le añade el resto */
+export interface Asiento {
+  n: string;
+  c: number;
+  sk: Aspecto;
+  tm: number;
+}
+export interface Jugador extends Asiento {
+  /* ruedas, metros de la pregunta, metros totales y metros hacia la rueda extra */
+  m: number;
+  qs: number;
+  tot: number;
+  carga: number;
+  cn: number;
+  out: boolean;
+  place: number;
+  st: Marcas;
+  off?: boolean;
+}
+
+export interface Ajustes {
+  time: number;
+  mot: number;
+  ron: number;
+  fuse: number;
+  exm: number;
+  max: number;
+  maxm: number;
+  tcr: number;
+  dup: "rep" | "cero" | "nada";
+  sor: SiNo;
+  wiki: SiNo;
+  quien: SiNo;
+  eq: SiNo;
+  ruta: string;
+  cats: string[];
+}
+
+/* una respuesta en el revelado */
+export type Revelada = [
+  jugador: Id,
+  texto: string,
+  clave: string,
+  metros: number,
+  unica: boolean,
+  votos: number,
+  vale: boolean,
+  repetida: boolean,
+  premio: boolean,
+  nivel: Nivel,
+  nivelLista: Nivel,
+  iguales: number,
+  pideVoto: boolean,
+];
+export interface Revelado {
+  last: boolean;
+  list: Revelada[];
+  votes: Mapa<Id[]>;
+  anon: boolean;
+  g: Mapa<Mapa<Id>>;
+  nx: number;
+  dur: number;
+  rv?: [autor: Id, texto: string, acertantes: Id[]][];
+}
+
+export type Suceso = [
+  jugador: Id | null,
+  que: "motor" | "out" | "luna" | "tie" | "guess" | "carga",
+  cuantos?: number,
+];
+export type Dicha = [jugador: Id, texto: string, clave: string, nivel: Nivel, metros: number];
+export interface Quemada {
+  p: Id;
+  out: boolean;
+  at: number;
+}
+export type Ganada = [jugador: Id, motivo: "carga" | "luna"];
+export interface Papa {
+  h: Id;
+  said: Dicha[];
+  ex: number;
+  streak: number;
+  msg: string;
+  vt: Id[];
+  lost: Id;
+  boom: Quemada | null;
+  gain: Ganada | null;
+  st?: number;
+  en?: number;
+  sur?: boolean;
+  nx?: number;
+}
+
+export interface Estadistica {
+  t: number;
+  a: Mapa<number>;
+}
+export type RespuestaCrono = [texto: string, nivel: Nivel, metros: number, clave?: string];
+
+/* todo lo que el anfitrión envía a los demás */
+export interface Sala {
+  ph: Fase;
+  mode: Modo;
+  set: Ajustes;
+  host: Id;
+  now: number;
+  tv: boolean;
+  pl: Mapa<Jugador>;
+  ord: Id[];
+  extra: Mapa<string[]>;
+  qn?: number;
+  qt?: string;
+  qst?: Estadistica | null;
+  used?: [clave: string, texto: string][];
+  mod?: Sorpresa | null;
+  got?: Id[];
+  win?: Id | null;
+  vip?: Id;
+  q?: { r: number; R: number; st: number; en: number };
+  evt?: { id: Sorpresa; kind: "q" | "cr"; nx: number; who: Id[] } | null;
+  rev?: Revelado;
+  res?: { ev: Suceso[]; over: boolean; last: boolean; rv: Revelado["rv"] | null; nx: number };
+  cr?: { st: number; en: number };
+  crr?: { list: [Id, number, RespuestaCrono[]][]; ev: Suceso[]; over: boolean; nx: number };
+  pt?: Papa;
+  hm?: { n: string; t: number };
+}
+
+/* lo que solo sabe el anfitrión (viaja aparte por si tiene que relevarlo otro) */
+export interface DatosAnfitrion {
+  answers: Mapa<string>;
+  qs: string[];
+  qi: number;
+  mine: Mapa<string[]>;
+  exAt: number;
+  custom: string;
+  open?: boolean;
+  cra?: Mapa<RespuestaCrono[]>;
+  pv?: Mapa<string>;
+}
+
+/* mensajes de un jugador al anfitrión: todo llega de fuera, así que se comprueba al recibirlo */
+export interface Mensaje {
+  t: string;
+  a?: string;
+  k?: string;
+  w?: number;
+  rj?: number;
+  sg?: number;
+  pv?: number;
+  e?: number;
+  v?: string;
+  o?: Id;
+  to?: Id;
+  sk?: Aspecto;
+  p?: Id;
+}
+
+export interface Relevo {
+  t0: number;
+  old: Id;
+  cands: Id[];
+  me: number;
+  next: number;
+  tm: Reloj;
+  cl?: boolean;
+}
+export type Conexion = DataConnection;
+export interface Encontrada {
+  t: Nivel;
+  k: string;
+  h?: Nivel;
+}
+export interface Correccion {
+  t: string;
+  k: string;
+  sure: boolean;
+}
+export type Condicion = (respuesta: string) => boolean;
+
+/* mensajes del anfitrión a los demás: estado completo, latido, reacción o lo que se teclea */
+export interface MensajeAnfitrion {
+  t: "st" | "hb" | "rx" | "ty";
+  s?: Sala;
+  h?: Partial<DatosAnfitrion>;
+  e?: number;
+  p?: Id;
+  v?: string;
+}
+
+/* un archivo de la carpeta datos/ */
+export interface ArchivoDatos {
+  q: string;
+  t: Mapa<string>;
+  c?: Mapa<Nivel>;
+}
+
+/* sonido hecho con el navegador: tono final, volumen, retraso… */
+export interface OpcionesTono {
+  at?: number;
+  to?: number;
+  type?: OscillatorType;
+  g?: number;
+}
+export interface OpcionesRuido {
+  at?: number;
+  type?: BiquadFilterType;
+  f?: number;
+  f2?: number;
+  g?: number;
+}
+/* un ajuste cambiado en la sala */
+export interface CambioAjuste {
+  k: string;
+  /* cuál de los ajustes de la sala */
+  s?: string;
+  v?: string | number | boolean | string[];
+}
+
+/* respuesta de la API de Wikipedia */
+export interface PaginaWiki {
+  title: string;
+  missing?: boolean;
+  extract?: string;
+  pageprops?: Mapa<string>;
+  categories?: { title: string }[];
+  pageviews?: Mapa<number | null>;
+}
+export interface RespuestaWiki {
+  query?: {
+    pages?: PaginaWiki[];
+    redirects?: { from: string; to: string }[];
+    normalized?: { from: string; to: string }[];
+  };
+}
+export interface Hallazgo {
+  t: Nivel;
+  title: string;
+  nm?: string;
+  v?: number;
+}
+export interface Busqueda {
+  said?: string;
+  q: string;
+  run?: string;
+  msg?: string;
+  form?: string;
+  no?: boolean;
+}
+
+/* dibujo de los paisajes */
+export type XY = number[];
+export type Parada = (string | number)[];
+export interface OpcionesLadera {
+  seed: number;
+  fill: Parada[];
+  shade: string;
+  light: string;
+  sa?: number;
+  la?: number;
+  dir?: number;
+  n?: number;
+  wide?: number;
+}
+export interface OpcionesCarretera {
+  seed?: number;
+  wall?: string[];
+  road?: string[];
+  dirt?: string;
+  front?: string;
+  edge?: string;
+  near?: string;
+  back?: string;
+}

@@ -81,7 +81,7 @@ El anfitrión elige la ruta en la sala. Cada una tiene su paisaje de fondo y sus
 Las sorpresas y el premio del final cambian de nombre según la ruta (por ejemplo, «Camellos cruzando la carretera» en Lanzarote o «Rey de las Estrellas» en La Palma).
 
 ### Datos aparte
-En 30 preguntas (ciudades, ríos, apellidos, Pokémon, palabras en -ción…) hay **unas 56.000 respuestas más** en la carpeta `datos/`, un archivo por pregunta. El juego baja solo el de la pregunta que toca, así que la página abre igual de rápido.
+En 30 preguntas (ciudades, ríos, apellidos, Pokémon, palabras en -ción…) hay **unas 56.000 respuestas más** en la carpeta `publico/datos/`, un archivo por pregunta. El juego baja solo el de la pregunta que toca, así que la página abre igual de rápido.
 
 - Vienen de fuentes abiertas y cada respuesta trae un número real: habitantes, personas que se llaman así, hablantes, carreras corridas… Con ese número se decide si da 60, 85 o 100 m.
 - Los 10 y 30 m salen siempre de la lista escrita a mano, que manda si una respuesta está en los dos sitios.
@@ -207,9 +207,10 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 
 ## Cómo funciona por dentro
 
-- Todo el juego es **un único archivo `index.html`** (más la carpeta `datos/`), con HTML, CSS y JavaScript sin dependencias de compilación.
-- Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren. La librería PeerJS (licencia MIT) va incluida dentro de `index.html`, así que la página no carga ningún script de otra web.
-- Las letras [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) y [Handjet](https://github.com/rosettatype/handjet) (licencia OFL) también van dentro de `index.html`: la página ya no pide nada a Google Fonts.
+- Está escrito en **TypeScript** y repartido en módulos (`src/`). [Vite](https://vite.dev/) lo compila a la carpeta `docs/`, que es la que publica GitHub Pages.
+- **La sala, los jugadores, los ajustes y los mensajes tienen su tipo** en [`src/tipos.ts`](src/tipos.ts). Si un módulo envía o lee algo que no existe, la compilación falla antes de que llegue a una partida.
+- Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren.
+- La página no carga scripts ni letras de otras webs: PeerJS, el código QR y las fuentes ([Bricolage Grotesque](https://github.com/ateliertriay/bricolage) y [Handjet](https://github.com/rosettatype/handjet), licencia OFL) van en `docs/`.
 - **Consumo**: el paisaje va partido en capas y, durante la partida, el fondo avanza a 10 o 20 pasos por segundo en vez de a 60 o más. En el móvil se queda quieto mientras se juega. Las listas de respuestas se preparan solo cuando sale su pregunta.
 - El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
 - Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. El corrector compara las letras y también una versión «como suena» (distancia de Damerau-Levenshtein).
@@ -225,38 +226,48 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 
 ```
 tunte/
-├── index.html   ← el juego completo
-├── datos/       ← 31 archivos con las respuestas extra
-├── Informe de datos.md
-├── musica.mp3   ← la música de fondo (opcional)
-└── README.md
+├── src/                  ← el código, en TypeScript
+│   ├── main.ts           ← arranque
+│   ├── tipos.ts          ← tipos de la sala, los jugadores y los mensajes
+│   ├── estado.ts         ← estado compartido de la partida
+│   ├── red/              ← conexión entre navegadores y relevo del anfitrión
+│   ├── reglas/           ← los tres modos, los puntos y las sorpresas
+│   ├── respuestas/       ← listas, corrector, datos aparte y Wikipedia
+│   ├── datos/            ← preguntas.json y respuestas.json
+│   ├── vistas/           ← pantallas y eventos
+│   ├── rutas/ dibujos/   ← paisajes y guaguas en SVG
+│   ├── sonido/           ← efectos y música hechos con Web Audio
+│   └── estilos/          ← CSS
+├── pruebas/              ← pruebas automáticas (Vitest)
+├── publico/              ← archivos que se copian tal cual: datos, letras y música
+├── docs/                 ← la web ya compilada, la que publica GitHub Pages
+└── Informe de datos.md
 ```
 
 ## Ejecutarlo en local
 
-No hace falta instalar nada. Basta con servir la carpeta con cualquier servidor estático, por ejemplo:
+Hace falta [Node.js](https://nodejs.org/) 22 o posterior.
 
 ```bash
-python3 -m http.server 8000
-# y abre http://localhost:8000
+npm install       # solo la primera vez
+npm run dev       # abre el juego y se actualiza al guardar
+npm run tipos     # comprueba los tipos
+npm run pruebas   # pasa las pruebas automáticas
+npm run build     # compila la web en docs/
 ```
 
-Ojo: si abres el archivo con doble clic (`file://`), algunos navegadores bloquean la conexión.
+Cada vez que se suben cambios, GitHub Actions comprueba los tipos, pasa las pruebas y compila (`.github/workflows/comprobar.yml`).
 
 ## Personalizar las preguntas
 
-Las preguntas están en `index.html`, en dos sitios:
+- `src/datos/preguntas.json`: las preguntas de cada categoría.
+- `src/datos/respuestas.json`: las respuestas de cada pregunta en cinco niveles, de la más común a la más rara:
 
-- `const BANK=`: la lista de preguntas de cada categoría.
-- `const DATA=`: las respuestas de cada pregunta por niveles, de la más común (1) a la más rara (5):
-
-```js
-"Un animal que viva en el mar":["tiburón,delfín,ballena,pez","pulpo,medusa,...","...","...","narval,nautilo,..."],
+```json
+"Un animal que viva en el mar": ["tiburón,delfín,ballena", "pulpo,medusa", "…", "…", "narval,nautilo"]
 ```
 
-Si añades una pregunta a `BANK` sin ponerla en `DATA`, se puntuará por coincidencias.
-
-Guarda, sube el archivo y GitHub Pages se actualiza en un par de minutos.
+Una prueba avisa si una pregunta se queda sin sus cinco niveles. Después, `npm run build` y sube la carpeta `docs/`.
 
 ---
 
@@ -282,7 +293,7 @@ Las respuestas se han filtrado, se han pasado a niveles y se han unido los nombr
 ### Lo demás
 
 - **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
-- **Conexión:** [PeerJS](https://peerjs.com/) 1.5.4 (licencia MIT), incluido dentro de `index.html`.
-- **Código QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT), incluido dentro de `index.html`.
+- **Conexión:** [PeerJS](https://peerjs.com/) 1.5.4 (licencia MIT).
+- **Código QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT).
 - **Música:** «Viento de la Isla», creada con [Suno](https://suno.com) para este juego.
 - **Esta copia:** hecha por [Johan Rodríguez](https://github.com/Yoyanrv), sin ánimo de lucro y solo para jugar con amigos.

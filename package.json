@@ -1,0 +1,27 @@
+{
+  "name": "tunte",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego de respuestas raras en directo para 2 a 10 amigos, en guagua por las carreteras de Canarias.",
+  "author": "Johan Rodríguez Velázquez",
+  "scripts": {
+    "dev": "vite",
+    "tipos": "tsc --noEmit",
+    "pruebas": "vitest run",
+    "build": "tsc --noEmit && vite build",
+    "formato": "prettier --write src pruebas"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4",
+    "qrcode-generator": "^1.4.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
