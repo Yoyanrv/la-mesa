@@ -1,25 +1,61 @@
-# 🚌 Tunte.
+# 🎲 La Mesa
 
-**Tunte** es un juego de respuestas raras para jugar en directo con tus colegas, cada uno desde su casa. Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube por una ruta de Canarias: la clásica va **de Arucas a Tunte**, pasando por Teror, Valleseco, la Cruz de Tejeda y el Roque Nublo, y hay otras cinco por las islas. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
+**La Mesa** es una colección de juegos de fiesta para jugar en directo con tus colegas, juntos o cada uno en su casa. Cada uno usa su móvil, se entra con un código o un QR y se puede cambiar de juego sin salir de la sala.
 
-**Jugar:** <https://yoyanrv.github.io/tunte/>
+**Jugar:** <https://yoyanrv.github.io/la-mesa/>
 
-Para jugar no hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil.
+No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil.
+
+| Juego | De qué va | Gente |
+|---|---|---|
+| 🚌 **Tunte** | Carrera de guaguas: cuanto más rara tu respuesta, más lejos llegas | 2 a 10 |
+| 🧺 **La Romería** | Papeles secretos: entre vosotros hay liantes que quieren aguar la fiesta | 5 a 10 |
 
 > [!IMPORTANT]
-> **Este juego es una copia casera de [One in a Moon](https://oneinamoon.com/), un juego que ya existe. No es un juego original mío.**
+> **Son versiones caseras de juegos que ya existen, no ideas originales mías.** Las hice para jugar con mis amigos.
 >
-> - Lo hice **solo para jugar con mis amigos**. Copia la idea y la mecánica de su modo «Carrera espacial», y lo adapté para poder jugar entre nosotros con más preguntas.
-> - **No tiene ningún ánimo de lucro.** No tiene anuncios, pagos ni donaciones, ni recoge datos.
-> - **No es oficial** ni tiene ninguna relación con los creadores de One in a Moon.
-> - El nombre, el diseño, las preguntas y el código son propios. No he usado su marca, su logo ni su contenido.
-> - Si te gusta la idea, **juega al original**: <https://oneinamoon.com/>
->
-> Si los creadores de One in a Moon prefieren que este repositorio no esté publicado, lo retiraré sin problema.
+> - **Tunte** copia la mecánica de [One in a Moon](https://oneinamoon.com/).
+> - **La Romería** copia la mecánica de *The Resistance: Avalon*, un juego de mesa de Don Eskridge.
+> - Los nombres, los textos, los dibujos y el código son propios. No he usado sus marcas, logos ni ilustraciones.
+> - **No es oficial** ni tiene relación con sus autores, y **no tiene ánimo de lucro**: ni anuncios, ni pagos, ni recogida de datos.
+> - Si te gustan, **juega a los originales**. Si sus autores prefieren que esto no esté publicado, lo retiraré sin problema.
 
 ---
 
-## Cómo se juega
+## 🧺 La Romería
+
+Hay que sacar adelante la romería del pueblo en **cinco encargos**, pero hay liantes escondidos.
+
+1. **Se elige un grupo.** Quien tiene la vara decide quién va al siguiente encargo.
+2. **Votáis todos.** Hace falta mayoría; si se rechaza, la vara pasa a la siguiente persona.
+3. **El grupo decide en secreto:** cumplir o sabotear. Con un solo sabotaje el encargo falla (siendo siete o más, el cuarto aguanta uno).
+
+**Gana el pueblo** con tres encargos cumplidos. **Ganan los liantes** con tres fallidos, con cinco grupos rechazados seguidos o si, al final, el Chivato adivina quién es la Abuela.
+
+| Papel | Bando | Qué tiene de especial |
+|---|---|---|
+| La Abuela | Pueblo | Sabe quiénes son los liantes, menos el Cuñado |
+| El Nieto | Pueblo | Ve a la Abuela y a la Suegra, sin saber cuál es cuál |
+| Vecinos | Pueblo | No saben nada |
+| El Chivato | Liantes | Al final puede señalar a la Abuela |
+| La Suegra | Liantes | Se hace pasar por la Abuela |
+| El Cuñado (opcional) | Liantes | La Abuela no lo descubre |
+| El Despistado (opcional) | Liantes | No conoce a los suyos, ni ellos a él |
+
+### Cómo se guardan los secretos
+
+- **Cada móvil recibe solo su papel** y lo que ese papel puede saber. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
+- Al entrar, cada navegador da una **clave aleatoria**, para que nadie pueda volver a entrar haciéndose pasar por otro y ver su papel.
+- **Si quien lleva la sala se va**, otro la coge: cada móvil le dice su papel y el que falta sale por descarte, porque la lista de papeles en juego es pública.
+- **Límite conocido:** no hay servidor, así que el navegador que lleva la sala sí tiene todos los papeles en memoria. No los enseña, pero alguien con conocimientos podría mirarlos. Con la sala en la tele, ningún jugador los tiene.
+
+---
+
+## 🚌 Tunte
+
+Todos veis la misma pregunta abierta a la vez. Cada uno va en su guagua y la carrera sube por una ruta de Canarias. Cuanto más rara es tu respuesta, más alto sube tu guagua, y gana el último que sigue rodando. Se llama así por **Tunte**, el pueblo de la cumbre de Gran Canaria.
+
+### Cómo se juega
 
 ### 📺 Modo salón (la tele y los móviles como mando)
 Si estáis juntos en casa:
@@ -35,7 +71,7 @@ Si estáis juntos en casa:
 3. Tus colegas abren el enlace, escriben su nombre y pulsan **Entrar**. Caben de 2 a 10 guaguas (el anfitrión elige cuántos).
 4. El anfitrión elige el modo y los ajustes y pulsa **¡Arrancamos!**.
 
-## Modos
+## Modos de Tunte
 
 ### 🏁 Carrera
 - Cada uno da **una respuesta por ronda** dentro del tiempo.
@@ -109,7 +145,7 @@ Funciona en 158 de las 401 preguntas, las que se pueden comprobar (animales, ciu
 
 - Lo que se busca se envía a Wikipedia. Se puede quitar en «Ajustes».
 - Sin conexión con Wikipedia, el juego sigue igual con sus listas.
-- Para comprobar que funciona, abre la página con `?prueba` al final: https://yoyanrv.github.io/tunte/?prueba
+- Para comprobar que funciona, abre la página con `?prueba` al final: https://yoyanrv.github.io/la-mesa/?prueba
 
 ### 🚧 Sorpresas en la carretera
 En Carrera y Contrarreloj, a partir de la segunda pregunta, a veces pasa algo en la subida antes de empezar. Los nombres de la tabla son los de la ruta Arucas → Tunte:
@@ -160,7 +196,7 @@ El criterio para repartir las respuestas es este: en **Arucas** va lo primero qu
 - Además, al final de cada partida, el juego te enseña **las respuestas que te rechazó**, con un botón para copiarlas. Si alguna era correcta, **el anfitrión puede darla por válida** con un botón: desde ese momento el juego la acepta en sus salas (60 m) y se comparte con todos los que entran. Así las listas mejoran con cada partida.
 - Las **preguntas propias** que añade el anfitrión no tienen lista. En ellas se acepta cualquier respuesta, se puntúa por coincidencias en la sala (si solo la dices tú, 100 m; cuantos más coincidan, menos) y el grupo puede anular respuestas votando «No vale».
 
-## Extras para la partida
+## Extras de Tunte
 - **Vestidor**: cada uno elige el color de su guagua y un complemento para el techo (cartel de Tunte, cachorro canario, tabla de surf, palmera, bandera canaria, gafas de sol, corona, gorro navideño, cresta o pajarita). También el modelo (moderna, coche de hora, dos pisos o furgo) y el dibujo del lateral (ola, rayas, lunares, llamas, pintadera o flores). Dos personas no pueden llevar el mismo color: si está cogido, el juego te da otro libre.
 - **Paisaje de la ruta** de fondo, dibujado por capas. En la portada se elige la ruta con los botones redondos y se ve tu guagua en la carretera.
 - **Letrero luminoso**: el código de la sala y la pregunta salen como en el cartel de destino de una guagua.
@@ -178,7 +214,7 @@ El criterio para repartir las respuestas es este: en **Arucas** va lo primero qu
 
 ---
 
-## Ajustes de la sala
+## Ajustes de Tunte
 
 El anfitrión puede cambiar estos ajustes antes de arrancar:
 
@@ -225,17 +261,18 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 ## Estructura del repositorio
 
 ```
-tunte/
+la-mesa/
 ├── src/                  ← el código, en TypeScript
 │   ├── main.ts           ← arranque
 │   ├── tipos.ts          ← tipos de la sala, los jugadores y los mensajes
 │   ├── estado.ts         ← estado compartido de la partida
 │   ├── red/              ← conexión entre navegadores y relevo del anfitrión
-│   ├── reglas/           ← los tres modos, los puntos y las sorpresas
+│   ├── coleccion.ts      ← nombre de la colección y lista de juegos
+│   ├── reglas/           ← La Romería y los tres modos de Tunte
 │   ├── respuestas/       ← listas, corrector, datos aparte y Wikipedia
 │   ├── datos/            ← preguntas.json y respuestas.json
 │   ├── vistas/           ← pantallas y eventos
-│   ├── rutas/ dibujos/   ← paisajes y guaguas en SVG
+│   ├── rutas/ dibujos/   ← paisajes, guaguas y personajes en SVG
 │   ├── sonido/           ← efectos y música hechos con Web Audio
 │   └── estilos/          ← CSS
 ├── pruebas/              ← pruebas automáticas (Vitest)

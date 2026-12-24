@@ -5,6 +5,7 @@ import { $ } from "../util";
 import { LANDS, redondea } from "../dibujos/paisajes";
 import { roadFx } from "../dibujos/escenas";
 import { E } from "../estado";
+import { CARRETA } from "../dibujos/personajes";
 
 export let ROADY = 0;
 export let LX = 1080;
@@ -182,13 +183,22 @@ export function homeBus() {
     roadFx(el);
     return;
   }
-  const W = ROADY ? 290 : 270,
+  const rom = document.body.dataset.juego === "romeria",
+    W = ROADY ? 290 : 270,
     H = (W * 54) / 76,
-    key = ["home", LX | 0, W, E.mySkin.c, E.mySkin.a, E.mySkin.m | 0, E.mySkin.d | 0].join();
+    key = ["home", LX | 0, W, E.mySkin.c, E.mySkin.a, E.mySkin.m | 0, E.mySkin.d | 0, rom].join();
   if (el.dataset.fx === key) return;
   el.dataset.fx = key;
   el.className = "fly";
   el.style.setProperty("--u", String(W / 76));
+  if (rom) {
+    const s = W / 100;
+    layers(
+      `<g transform="translate(${redondea(LX - W * 0.6)} ${redondea(872 - 46 * s)}) scale(${s})">${CARRETA}</g>`,
+      el,
+    );
+    return;
+  }
   layers(
     bigBus(
       COLORES[E.mySkin.c],

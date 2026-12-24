@@ -2,10 +2,11 @@
 import type { DataConnection } from "peerjs";
 
 export type Id = string;
+export type Juego = "guaguas" | "romeria";
 export type Modo = "carrera" | "crono" | "patata";
 /* lobby: sala · evt: sorpresa · q: pregunta · rev: respuestas · res: resultado
-   cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin */
-export type Fase = "lobby" | "evt" | "q" | "rev" | "res" | "cr" | "crr" | "pt" | "boom" | "over";
+   cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin · rm: La Romería (sus fases van en rm.f) */
+export type Fase = "lobby" | "evt" | "q" | "rev" | "res" | "cr" | "crr" | "pt" | "boom" | "over" | "rm";
 /* 0: no vale · 1: la más común · 5: la más rara */
 export type Nivel = number;
 export type SiNo = "si" | "no";
@@ -31,6 +32,8 @@ export interface Aspecto {
   a: string;
   m?: number;
   d?: number;
+  /* cara, en los juegos donde se es una persona y no una guagua */
+  p?: number;
 }
 export interface OpcionesGuagua {
   acc?: string;
@@ -88,6 +91,10 @@ export interface Ajustes {
   wiki: SiNo;
   quien: SiNo;
   eq: SiNo;
+  /* papeles opcionales de La Romería */
+  rnieto: SiNo;
+  rcunado: SiNo;
+  rdespi: SiNo;
   ruta: string;
   cats: string[];
 }
@@ -153,8 +160,63 @@ export interface Estadistica {
 }
 export type RespuestaCrono = [texto: string, nivel: Nivel, metros: number, clave?: string];
 
+/* ---- La Romería ---- */
+export type Rol = "abuela" | "nieto" | "vecino" | "chivato" | "suegra" | "cunado" | "despistado" | "liante";
+/* rol: cada uno mira el suyo · prop: se elige grupo · voto y recuento · encargo: cumplir o sabotear
+   saca: resultado · caza: el Chivato señala · recu: recuperando la partida tras un relevo · fin */
+export type FaseRomeria = "rol" | "prop" | "voto" | "recuento" | "encargo" | "saca" | "caza" | "recu" | "fin";
+export interface Propuesta {
+  n: number;
+  lider: Id;
+  eq: Id[];
+  si: Id[];
+  ok: boolean;
+  fallos: number | null;
+}
+/* lo que ven todos: aquí no puede ir nada que delate un papel antes de tiempo */
+export interface Romeria {
+  f: FaseRomeria;
+  n: number;
+  gente: number[];
+  /* el cuarto encargo aguanta un sabotaje */
+  doble: boolean;
+  lider: Id;
+  eq: Id[];
+  rech: number;
+  hist: Propuesta[];
+  res: { ok: boolean; fallos: number }[];
+  listos: Id[];
+  roles: Rol[];
+  nx: number;
+  antes?: FaseRomeria;
+  /* solo desde la última fase, cuando los liantes ya se descubren */
+  liantes?: Id[];
+  cazador?: Id;
+  fin?: {
+    gana: "pueblo" | "liantes";
+    motivo: "encargos" | "rechazos" | "abuela";
+    dedo: Id | null;
+    roles: Mapa<Rol>;
+  };
+}
+export interface Visto {
+  id: Id;
+  c: "liante" | "abuela?";
+}
+/* lo que solo recibe cada jugador */
+export interface PrivadoRomeria {
+  rol: Rol;
+  ve: Visto[];
+  voto: boolean | null;
+  carta: boolean | null;
+}
+
 /* todo lo que el anfitrión envía a los demás */
 export interface Sala {
+  juego: Juego;
+  rm?: Romeria;
+  charla?: [Id, string][];
+  aviso?: string;
   ph: Fase;
   mode: Modo;
   set: Ajustes;
@@ -210,6 +272,9 @@ export interface Mensaje {
   to?: Id;
   sk?: Aspecto;
   p?: Id;
+  /* al entrar: clave de este navegador y, si había partida, el papel que tenía */
+  ll?: string;
+  rol?: Rol;
 }
 
 export interface Relevo {
@@ -239,6 +304,7 @@ export interface MensajeAnfitrion {
   t: "st" | "hb" | "rx" | "ty";
   s?: Sala;
   h?: Partial<DatosAnfitrion>;
+  pr?: PrivadoRomeria | null;
   e?: number;
   p?: Id;
   v?: string;

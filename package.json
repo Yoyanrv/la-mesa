@@ -1,9 +1,9 @@
 {
-  "name": "tunte",
-  "version": "2.0.0",
+  "name": "la-mesa",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "Juego de respuestas raras en directo para 2 a 10 amigos, en guagua por las carreteras de Canarias.",
+  "description": "Juegos de fiesta en directo para jugar con amigos, cada uno con su móvil.",
   "author": "Johan Rodríguez Velázquez",
   "scripts": {
     "dev": "vite",

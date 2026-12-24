@@ -12,6 +12,7 @@ import { vistaEntrando, vistaPortada, vistaSinAnfitrion } from "./portada";
 import { vistaSala } from "./sala";
 import { actualizaPapa, mueveCorro, recuerdaPapa } from "./papa";
 import { ambTick, ambiente } from "./ritmo";
+import { colocaCharla, focoCharla, pintaCharla } from "./charla";
 import { enlazaEventos } from "./eventos";
 
 /* vistas */
@@ -19,6 +20,7 @@ export function render() {
   if (E.sala?.qt) void cargaDatos(E.sala.qt);
   if (E.sala?.ph !== "over" && document.body.classList.contains("fin")) endFin();
   document.body.dataset.view = E.view === "room" && E.sala ? "room" : "home";
+  document.body.dataset.juego = (E.view === "room" && E.sala?.juego) || ls.get("mesa.juego", "guaguas");
   document.body.classList.toggle("tv", !!(E.view === "room" && E.isHost && E.sala?.tv));
   document.body.classList.toggle(
     "mando",
@@ -39,13 +41,24 @@ export function render() {
     ofb = $("#fb"),
     wasP = !!$<HTMLFormElement>("#pf");
   if (E.view === "room" && E.sala) {
-    app.innerHTML = vistaSala();
+    const html = vistaSala(),
+      charla = focoCharla();
+    // si solo ha cambiado la charla no se vuelve a pintar la mesa: no se corta ninguna animación ni pulsación
+    if (E.sala.ph === "rm" && html === pintado && app.firstElementChild) {
+      pintaCharla();
+      return;
+    }
+    pintado = E.sala.ph === "rm" ? html : "";
+    app.innerHTML = html;
+    colocaCharla(charla);
     efectosDeFase();
-  } else
+  } else {
+    pintado = "";
     app.innerHTML =
       { home: vistaPortada, joining: vistaEntrando, nohost: vistaSinAnfitrion, room: vistaPortada }[
         E.view
       ]?.() || vistaPortada();
+  }
   enlazaEventos();
   homeBus();
   skyFx();
@@ -75,6 +88,7 @@ export function render() {
     mueveCorro();
   }
 }
+let pintado = "";
 export let shownInput = "";
 /* las guaguas ruedan hasta su nueva posición en vez de saltar */
 export const SL: Mapa<{ a: number; b: number; t: number }> = {};

@@ -3,6 +3,7 @@ import { finale } from "./final";
 import { T5 } from "../rutas/rutas";
 import { E, guaguaDe, hostNow, pname } from "../estado";
 import { revAt } from "../reglas/carrera";
+import { confetti } from "./reacciones";
 import { pluck, sfx } from "../sonido/audio";
 
 /* efectos al cambiar de fase */
@@ -73,11 +74,13 @@ export function efectosDeFase() {
     "|" +
     (E.sala.pt?.said?.length || 0) +
     "|" +
-    (E.sala.pt?.ex || 0);
+    (E.sala.pt?.ex || 0) +
+    (E.sala.rm ? "|" + E.sala.rm.f + E.sala.rm.hist.length : "");
   if (k === fxKey) return;
   const prev = fxKey;
   fxKey = k;
   if (!prev) return;
+  if (E.sala.ph === "rm") sonidoRomeria();
   if (E.sala.ph === "evt") sfx.evt();
   if (E.sala.ph === "q" && !prev.startsWith("q|")) sfx.go();
   if (E.sala.ph === "rev") revShow();
@@ -108,6 +111,27 @@ export function efectosDeFase() {
   if (E.sala.ph === "over") {
     sfx.win();
     finale();
+  }
+}
+function sonidoRomeria() {
+  const m = E.sala.rm,
+    q = document.querySelector(".rom .qbox");
+  // en el móvil, lo nuevo que hay que hacer siempre a la vista
+  if (q && q.getBoundingClientRect().top < 0)
+    q.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+  if (m.f === "rol") sfx.go();
+  if (m.f === "prop") sfx.pass();
+  if (m.f === "voto" || m.f === "caza") sfx.evt();
+  if (m.f === "recuento") sfx.reveal();
+  if (m.f === "saca") {
+    if (m.res[m.res.length - 1].ok) sfx.luna();
+    else burn();
+  }
+  if (m.f === "fin") {
+    if (m.fin.gana === "pueblo") {
+      sfx.win();
+      confetti();
+    } else sfx.out();
   }
 }
 export const burn = () => {

@@ -7,6 +7,7 @@ import * as datos from "./respuestas/datos";
 import * as listas from "./respuestas/listas";
 import * as wiki from "./respuestas/wikipedia";
 import { norm } from "./util";
+import * as romeria from "./reglas/romeria";
 import { recibeTecleo } from "./vistas/papa";
 
 Object.assign(window, {
@@ -31,6 +32,9 @@ Object.assign(window, {
     BANK: banco.BANK,
     CATS: banco.CATEGORIAS,
     S: () => E.sala,
+    E,
+    priv: () => E.priv,
+    rom: romeria,
     emit: () => emitState(),
     now: () => now(),
     route: (id: string) => {

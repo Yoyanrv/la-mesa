@@ -3,6 +3,7 @@ import { type DataConnection, Peer } from "peerjs";
 import { E, OPTS, PID, anfi, aspectos, cleanSk, now } from "../estado";
 import { equipoDe, lobbyState, syncLobby } from "../reglas/partida";
 import { applyExtra, aprendidas, keepExtra } from "../respuestas/listas";
+import { apuntaRol, empiezaRecuperacion, olvidaSecretos, privadoDe } from "../reglas/romeria";
 import { hostAct } from "../reglas/anfitrion";
 import { showRx } from "../vistas/reacciones";
 import { render } from "../vistas/dibujar";
@@ -10,7 +11,12 @@ import { recibeTecleo } from "../vistas/papa";
 
 /* conexión (PeerJS, navegador a navegador) */
 export const CH = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+/* clave de cada navegador: sin ella nadie puede volver a entrar haciéndose pasar por otro y ver su papel */
+const llaves = new Map<string, string>();
 export function cleanup() {
+  llaves.clear();
+  olvidaSecretos();
+  E.priv = null;
   pendQ = [];
   E.hostOff = 0;
   E.lastH = null;
@@ -77,13 +83,20 @@ export function hostListen(p: Peer) {
       const d = dato as Mensaje & { n?: string };
       if (!d || typeof d !== "object") return;
       if (d.t === "hello") {
-        E.names[cn.peer] = String(d.n || "Guagüero").slice(0, 16);
+        const ll = String(d.ll || "").slice(0, 40);
+        if (llaves.has(cn.peer) && llaves.get(cn.peer) !== ll) {
+          cn.close();
+          return;
+        }
+        llaves.set(cn.peer, ll);
+        E.names[cn.peer] = String(d.n || "Jugador").slice(0, 16);
         aspectos[cn.peer] = cleanSk(d.sk);
         E.conns.set(cn.peer, cn);
         if (E.sala.ph === "lobby") syncLobby();
         else if (E.sala.pl[cn.peer]) E.sala.pl[cn.peer].off = false;
+        apuntaRol(cn.peer, d.rol);
         emitState();
-      } else hostAct(cn.peer, d);
+      } else if (E.conns.get(cn.peer) === cn) hostAct(cn.peer, d);
     });
     cn.on("close", () => {
       if (E.conns.get(cn.peer) !== cn) return;
@@ -118,6 +131,14 @@ export function myUid() {
     SS.set("tunte.uid", u);
   }
   return u;
+}
+function miLlave() {
+  let k = SS.get("tunte.llave");
+  if (!k) {
+    k = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    SS.set("tunte.llave", k);
+  }
+  return k;
 }
 export function join(c: string, tries = 0) {
   cleanup();
@@ -175,7 +196,7 @@ export function wireConn(cn: DataConnection) {
     if (E.conn !== cn) return;
     E.R = true;
     E.lastMsg = Date.now();
-    cn.send({ t: "hello", n: E.miNombre, sk: E.mySkin });
+    cn.send({ t: "hello", n: E.miNombre, sk: E.mySkin, ll: miLlave(), rol: E.priv?.rol });
     setHash(E.codigo);
     SS.set("tunte.room", E.codigo);
     if (E.mig) {
@@ -201,6 +222,7 @@ export function wireConn(cn: DataConnection) {
     if (d?.t === "st" && d.s) {
       E.sala = d.s;
       if (d.h) E.lastH = d.h;
+      E.priv = d.pr || null;
       applyExtra(E.sala.extra);
       keepExtra(E.sala.extra);
       E.offset = Date.now() - E.sala.now;
@@ -312,6 +334,7 @@ export function claim() {
       delete E.names[old];
       syncLobby();
     } else if (E.sala.pl[old]) E.sala.pl[old].off = true;
+    if (E.sala.ph === "rm") empiezaRecuperacion(E.priv?.rol);
     E.sala.hm = { n: E.miNombre, t: now() + 7000 };
     hostListen(rp);
     rp.on("disconnected", () => {
@@ -383,9 +406,10 @@ export function emitState() {
   E.sala.now = now();
   E.sala.extra = E.sala.qt && E.sala.ph !== "lobby" ? { [E.sala.qt]: aprendidas[E.sala.qt] || [] } : {};
   const m = { t: "st", s: E.sala, h: hostPriv() };
-  E.conns.forEach((c) => {
+  E.priv = privadoDe(E.myPeer);
+  E.conns.forEach((c, id) => {
     try {
-      c.open && c.send(m);
+      c.open && c.send({ ...m, pr: privadoDe(id) });
     } catch {}
   });
   render();

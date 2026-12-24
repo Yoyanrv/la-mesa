@@ -1,4 +1,4 @@
-import type { CambioAjuste, Id, Mapa, Mensaje, Modo } from "../tipos";
+import type { CambioAjuste, Id, Juego, Mapa, Mensaje, Modo } from "../tipos";
 import { CATEGORIAS } from "../datos/banco";
 import { ic } from "../dibujos/guaguas";
 import { esc, ls } from "../util";
@@ -6,7 +6,11 @@ import { DEST, T1 } from "../rutas/rutas";
 import { ROUTES } from "../rutas/niveles";
 import { E, anfi } from "../estado";
 import { act, emitState } from "../red/conexion";
-import { launch, lobbyState, syncLobby } from "../reglas/partida";
+import { launch, syncLobby } from "../reglas/partida";
+import { abandona, sigueSinAusentes } from "../reglas/romeria";
+import { ICONO_ROMERIA } from "../dibujos/personajes";
+import { COLECCION, JUEGOS, fichaDe } from "../coleccion";
+import { MI } from "./sala";
 import { vistaVestidor } from "./vestidor";
 
 export const canEdit = () => !!E.sala && (E.isHost || (E.sala.tv && E.myPeer === E.sala.ord[0]));
@@ -18,13 +22,18 @@ export function cfg(d: CambioAjuste) {
 export function hostCfg(id: Id, d: CambioAjuste) {
   if (!E.sala) return;
   if (!(id === E.myPeer || (E.sala.tv && id === E.sala.ord[0]))) return;
-  if (d.k === "again" && E.sala.ph === "over") {
-    E.sala = lobbyState(E.sala);
-    syncLobby();
-    return emitState();
+  if (d.k === "again" && (E.sala.ph === "over" || E.sala.rm?.f === "fin")) return abandona();
+  if (E.sala.ph === "rm") {
+    if (d.k === "fuera") abandona();
+    if (d.k === "sinoff") sigueSinAusentes();
+    return;
   }
   if (E.sala.ph !== "lobby") return;
-  if (d.k === "mode" && ["carrera", "crono", "patata"].includes(String(d.v))) E.sala.mode = d.v as Modo;
+  if (d.k === "juego" && JUEGOS.some((j) => j.id === d.v)) {
+    E.sala.juego = d.v as Juego;
+    if (id === E.myPeer) ls.set("mesa.juego", d.v);
+  } else if (d.k === "mode" && ["carrera", "crono", "patata"].includes(String(d.v)))
+    E.sala.mode = d.v as Modo;
   else if (d.k === "set" && typeof d.s === "string" && d.s in E.sala.set && d.s !== "cats")
     (E.sala.set as unknown as Mapa<unknown>)[d.s] = d.v;
   else if (d.k === "ruta" && ROUTES.some((r) => r.id === d.v)) {
@@ -38,16 +47,19 @@ export function hostCfg(id: Id, d: CambioAjuste) {
   emitState();
 }
 export function vistaPortada() {
+  const ficha = fichaDe(ls.get<Juego>("mesa.juego", "guaguas")),
+    jg = ficha.id;
   return `<section class="home">
-  <div class="hero"><h1 class="title">Tunte</h1>
-  <p class="ledline">De ${esc(T1())} a ${esc(DEST())}</p>
-  <p class="lead">Di lo que nadie más diría: cuanto más rara la respuesta, más lejos llega tu guagua.</p>
+  <div class="hero"><h1 class="title t8">${COLECCION}</h1>
+  <p class="ledline">${jg === "romeria" ? "La Romería" : `De ${esc(T1())} a ${esc(DEST())}`}</p>
+  <p class="lead">${ficha.lema}</p>
   <div class="rdots" role="group" aria-label="Elige la ruta">${ROUTES.map((r) => `<button type="button" data-hr="${r.id}" class="th-${r.id} ${E.ruta.id === r.id ? "sel" : ""}" aria-pressed="${E.ruta.id === r.id}" aria-label="${esc(r.stops[0])} a ${esc(r.stops[5])}, ${r.isla}" title="${esc(r.stops[0])} a ${esc(r.stops[5])} (${r.isla})"></button>`).join("")}</div></div>
   <form class="join" id="hf">
-    <p class="lead2">Di lo que nadie más diría: cuanto más rara la respuesta, más lejos llega tu guagua.</p>
+    <p class="lead2">${ficha.lema}</p>
+    <p class="lbl">¿A qué jugamos? <span class="cnt">se puede cambiar luego</span></p><div class="eligej" role="group" aria-label="Juego">${JUEGOS.map((j) => `<button type="button" data-hj="${j.id}" class="${jg === j.id ? "sel" : ""}" aria-pressed="${jg === j.id}">${j.id === "romeria" ? ICONO_ROMERIA : MI.carrera}<span><b>${j.n}</b><small>${j.d}</small></span></button>`).join("")}</div>
     <label class="lbl" for="nm">Tu nombre</label>
     <input id="nm" maxlength="16" placeholder="Cómo te verán los demás" value="${esc(E.miNombre)}" autocomplete="off">
-    <button type="button" id="dressb" class="link dl">${E.dress ? "Cerrar vestidor" : "Tunear mi guagua"}</button>
+    <button type="button" id="dressb" class="link dl">${E.dress ? "Cerrar vestidor" : ficha.vestir}</button>
     ${E.dress ? vistaVestidor() : ""}
     ${E.joinErr ? `<p class="err" style="margin:12px 0 0">${esc(E.joinErr)}</p>` : ""}
     <button class="pri" id="mk" type="button">Crear sala</button>
@@ -57,7 +69,7 @@ export function vistaPortada() {
   </form></section>`;
 }
 export function vistaEntrando() {
-  return `<section class="home msg"><div class="card"><h2 class="h2">Subiendo a la guagua…</h2><p class="note">Conectando con la sala ${esc(E.codigo)}.</p></div></section>`;
+  return `<section class="home msg"><div class="card"><h2 class="h2">Entrando en la sala…</h2><p class="note">Conectando con la sala ${esc(E.codigo)}.</p></div></section>`;
 }
 export function vistaSinAnfitrion() {
   return `<section class="home msg"><div class="card"><h2 class="h2">Sala ${esc(E.codigo)} vacía</h2><p>No hay ningún anfitrión en esta sala ahora mismo. Comprueba el código o créala tú.</p>

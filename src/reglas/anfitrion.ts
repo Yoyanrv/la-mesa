@@ -7,6 +7,7 @@ import { REGLAS_DICCIONARIO, REGLAS_WIKI, learn } from "../respuestas/wikipedia"
 import { indiceDatos } from "../respuestas/datos";
 import { advance2, endRound, finish, score, startRound } from "./carrera";
 import { afterBoom, explode, patataAnswer, patataVeto } from "./papa";
+import { relojRomeria, romAct } from "./romeria";
 import { beginCR, crAnswer, endCR, startCR } from "./contrarreloj";
 import { RX, showRx } from "../vistas/reacciones";
 import { tickSound } from "../vistas/efectos";
@@ -34,6 +35,7 @@ export function hostAct(id: Id, d: Mensaje) {
     (!CONDICIONES[E.sala.qt] || CONDICIONES[E.sala.qt](String(d.a)))
   )
     learn(E.sala.qt, d.a, d.w);
+  if (d.t !== "cfg" && romAct(id, d)) return;
   if (d.t === "cfg") {
     hostCfg(id, d as Mensaje & CambioAjuste);
     return;
@@ -130,6 +132,7 @@ export function hostAct(id: Id, d: Mensaje) {
 setInterval(() => {
   if (E.isHost && E.sala) {
     const t = now();
+    if (E.sala.ph === "rm") relojRomeria(t);
     if (E.sala.ph === "q" && t > E.sala.q.en + 400) endRound();
     if (E.sala.ph === "evt" && t > E.sala.evt.nx) {
       if (E.sala.evt.kind === "cr") beginCR();

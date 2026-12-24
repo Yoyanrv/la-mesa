@@ -63,6 +63,7 @@ export function skyTime() {
   let p = 0;
   if (E.view === "room" && E.sala && E.sala.ph !== "lobby" && E.sala.ord.length) {
     if (E.sala.ph === "over") p = 1;
+    else if (E.sala.rm) p = E.sala.rm.f === "fin" ? 1 : Math.min(0.8, E.sala.rm.res.length * 0.18);
     else {
       const n = E.sala.ord.length,
         m = E.sala.mode === "crono" ? 1 : E.sala.set.mot,

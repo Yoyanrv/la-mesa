@@ -6,12 +6,14 @@ import type {
   Jugador,
   Mapa,
   OpcionesGuagua,
+  PrivadoRomeria,
   Relevo,
   RespuestaCrono,
   Ruta,
   Sala,
 } from "./tipos";
 import { ACC, COLORES, DESIGN, MODEL, dibujaGuagua } from "./dibujos/guaguas";
+import { N_CARAS, persona } from "./dibujos/personajes";
 import { ls } from "./util";
 import { ROUTES } from "./rutas/niveles";
 import type { Peer } from "peerjs";
@@ -29,6 +31,8 @@ export const E = {
   isHost: false,
   sala: null as Sala | null,
   offset: 0,
+  /* mi papel en La Romería: lo manda el anfitrión solo a este móvil */
+  priv: null as PrivadoRomeria | null,
   hostGone: false,
   joinErr: "",
   R: null as boolean | null,
@@ -60,6 +64,7 @@ export const cleanSk = (k: Partial<Aspecto> | undefined): Aspecto => ({
   a: ACC.some((x) => x[0] === k?.a) ? k.a : "",
   m: Math.max(0, Math.min(MODEL.length - 1, +k?.m | 0)),
   d: Math.max(0, Math.min(DESIGN.length - 1, +k?.d | 0)),
+  p: Math.max(0, Math.min(N_CARAS - 1, +(k?.p ?? k?.c) | 0)),
 });
 export const colorOf = (id: Id): string =>
   COLORES[(E.sala?.pl?.[id]?.sk?.c ?? E.sala?.pl?.[id]?.c ?? 0) % COLORES.length];
@@ -69,6 +74,7 @@ export const aspectoDe = (id: Id): OpcionesGuagua => {
 };
 export const guaguaDe = (id: Id, o: OpcionesGuagua = {}) =>
   dibujaGuagua(colorOf(id), { ...o, ...aspectoDe(id) });
+export const personaDe = (id: Id) => persona(colorOf(id), E.sala?.pl?.[id]?.sk?.p || 0);
 export const anfi: DatosAnfitrion = {
   answers: {},
   qs: [],
@@ -99,6 +105,6 @@ export const now = () => Date.now() - E.hostOff;
 export const hostNow = () => Date.now() - E.offset;
 export const jugador = (id: Id): Jugador | undefined => E.sala?.pl?.[id];
 export const alive = () => E.sala.ord.filter((id) => !E.sala.pl[id].out);
-export const pname = (id: Id): string => jugador(id)?.n || E.names[id] || "Guagüero";
+export const pname = (id: Id): string => jugador(id)?.n || E.names[id] || "Jugador";
 export const PID = (c: string) => "carrera-luna-" + c.toLowerCase();
 export const OPTS = window.PEER_OPTS || {};

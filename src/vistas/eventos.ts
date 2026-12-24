@@ -15,6 +15,7 @@ import { render } from "./dibujar";
 import { canEdit, cfg } from "./portada";
 import { curSk } from "./vestidor";
 import { enviaTecleo, tyT } from "./papa";
+import { enlazaRomeria } from "./romeria";
 import { openSummary } from "./resumen";
 
 export const abiertos: Mapa<boolean> = {};
@@ -73,6 +74,15 @@ export function enlazaEventos() {
         render();
       }),
   );
+  document.querySelectorAll<HTMLElement>("[data-hj]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        keepH();
+        ls.set("mesa.juego", b.dataset.hj);
+        render();
+      }),
+  );
+  if (E.sala?.ph === "rm") enlazaRomeria();
   on("#back", "click", leave);
   on("#out", "click", leave);
   on("#rc", "click", () => join(E.codigo));
@@ -97,6 +107,13 @@ export function enlazaEventos() {
     (b) =>
       (b.onclick = () => {
         E.mySkin = { ...curSk(), c: +b.dataset.col };
+        setSk();
+      }),
+  );
+  document.querySelectorAll<HTMLElement>("[data-per]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        E.mySkin = { ...curSk(), p: +b.dataset.per };
         setSk();
       }),
   );
@@ -169,7 +186,7 @@ export function enlazaEventos() {
     const b = e.currentTarget as HTMLElement;
     try {
       await navigator.clipboard.writeText(
-        `¡Súbete a mi guagua en Tunte! ${location.origin + location.pathname}#${E.codigo.toLowerCase()}  (código ${E.codigo})`,
+        `¡Únete a la mesa! ${location.origin + location.pathname}#${E.codigo.toLowerCase()}  (código ${E.codigo})`,
       );
       b.textContent = "Copiado";
     } catch {
@@ -183,6 +200,9 @@ export function enlazaEventos() {
     document
       .querySelectorAll<HTMLElement>("[data-mode]")
       .forEach((b) => (b.onclick = () => cfg({ k: "mode", v: b.dataset.mode })));
+    document
+      .querySelectorAll<HTMLElement>("[data-juego]")
+      .forEach((b) => (b.onclick = () => cfg({ k: "juego", v: b.dataset.juego })));
     document.querySelectorAll<HTMLElement>("[data-set]").forEach(
       (b) =>
         (b.onclick = () => {

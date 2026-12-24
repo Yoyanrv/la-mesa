@@ -1,4 +1,4 @@
-import type { Asiento, Id, Jugador, Mapa, Sala } from "../tipos";
+import type { Asiento, Id, Juego, Jugador, Mapa, Sala } from "../tipos";
 import { BANK, CATEGORIAS } from "../datos/banco";
 import { COLORES, TI } from "../dibujos/guaguas";
 import { ls, shuffle } from "../util";
@@ -6,10 +6,13 @@ import { E, alive, anfi, aspectos, cleanSk } from "../estado";
 import { startQ } from "./carrera";
 import { startPQ } from "./papa";
 import { startCR } from "./contrarreloj";
+import { empiezaRomeria } from "./romeria";
+import { fichaDe } from "../coleccion";
 
 /* anfitrión */
 export function lobbyState(prev?: Sala): Sala {
   return {
+    juego: prev?.juego || fichaDe(ls.get<Juego>("mesa.juego", "guaguas")).id,
     tv: !!prev?.tv,
     extra: {},
     now: 0,
@@ -30,6 +33,9 @@ export function lobbyState(prev?: Sala): Sala {
       wiki: "si",
       quien: "no",
       eq: "no",
+      rnieto: "si",
+      rcunado: "no",
+      rdespi: "no",
       ruta: ls.get("tunte.ruta", "tunte"),
       cats: CATEGORIAS.slice(),
       ...prev?.set,
@@ -43,7 +49,9 @@ export const EQUIPOS = [
   { n: "Sur", e: TI[1], c: "#f08a24" },
 ];
 export const equipoDe: Mapa<number> = {};
-export const teamsOn = () => E.sala?.set?.eq === "si";
+export const teamsOn = () => E.sala?.juego === "guaguas" && E.sala.set.eq === "si";
+/* La Romería admite siempre a 10; en las guaguas lo decide un ajuste */
+export const sitios = () => (E.sala.juego === "romeria" ? 10 : E.sala.set.max || 10);
 export function teamSums() {
   const t = [0, 0];
   E.sala.ord.forEach((id) => {
@@ -55,7 +63,7 @@ export function teamSums() {
 export function syncLobby() {
   const L = [...(E.sala.tv ? [] : [E.myPeer]), ...[...E.conns.keys()].filter((k) => E.names[k])].slice(
     0,
-    E.sala.set.max || 10,
+    sitios(),
   );
   E.sala.pl = {};
   E.sala.ord = L;
@@ -77,7 +85,7 @@ export function syncLobby() {
       equipoDe[id] = c[0] <= c[1] ? 0 : 1;
     }
     const asiento: Asiento = {
-      n: E.names[id] || "Guagüero",
+      n: E.names[id] || "Jugador",
       c: i,
       sk: aspectos[id] || { c: i, a: "" },
       tm: equipoDe[id],
@@ -95,6 +103,8 @@ export function pool() {
 }
 export function launch() {
   syncLobby();
+  E.sala.aviso = "";
+  if (E.sala.juego === "romeria") return empiezaRomeria();
   E.sala.qn = 0;
   if (E.sala.ord.length < 2) return;
   const s = E.sala.set;

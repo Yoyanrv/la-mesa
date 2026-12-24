@@ -31,6 +31,10 @@ import "./vistas/carrera";
 import "./vistas/contrarreloj";
 import "./vistas/vestidor";
 import "./vistas/papa";
+import "./reglas/romeria";
+import "./vistas/romeria";
+import "./vistas/charla";
+import { COLECCION } from "./coleccion";
 import "./vistas/resultados";
 import "./vistas/resumen";
 import "./vistas/ritmo";
@@ -39,6 +43,7 @@ import { pintaVolumen } from "./vistas/volumen";
 
 if (import.meta.env.MODE === "prueba") await import("./prueba");
 
+document.title = COLECCION;
 thumbs();
 applyRoute(ls.get("tunte.ruta", "tunte"));
 applyExtra(aprendidas);
