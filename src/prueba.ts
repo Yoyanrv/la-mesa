@@ -8,6 +8,7 @@ import * as listas from "./respuestas/listas";
 import * as wiki from "./respuestas/wikipedia";
 import { norm } from "./util";
 import * as romeria from "./reglas/romeria";
+import bulos from "./datos/bulos.json";
 import { recibeTecleo } from "./vistas/papa";
 
 Object.assign(window, {
@@ -34,6 +35,8 @@ Object.assign(window, {
     S: () => E.sala,
     E,
     priv: () => E.priv,
+    pj: () => E.privJ,
+    verdad: (q: string) => bulos.find((b) => b.q === q)?.v,
     rom: romeria,
     emit: () => emitState(),
     now: () => now(),

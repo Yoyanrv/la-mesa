@@ -1,6 +1,7 @@
 import type { Ajustes, Id, Mapa, Mensaje, PrivadoRomeria, Rol, Romeria, Visto } from "../tipos";
 import { E, now, pname } from "../estado";
 import { emitState } from "../red/conexion";
+import { motor } from "../juegos/base";
 import { shuffle } from "../util";
 import { lobbyState, syncLobby } from "./partida";
 
@@ -194,15 +195,6 @@ function avanza() {
 export function romAct(id: Id, d: Mensaje): boolean {
   const m = E.sala?.rm;
   if (!m || E.sala.ph !== "rm" || !E.sala.pl[id]) return false;
-  if (d.t === "ch") {
-    const v = String(d.v || "")
-      .trim()
-      .slice(0, 160);
-    if (!v) return true;
-    E.sala.charla = [...(E.sala.charla || []), [id, v] as [Id, string]].slice(-40);
-    emitState();
-    return true;
-  }
   const listo = () => {
     m.listos.push(id);
     avanza();
@@ -286,6 +278,7 @@ export function sigueSinAusentes() {
   avanza();
 }
 export function abandona(aviso = "") {
+  motor()?.olvida();
   E.sala = lobbyState(E.sala);
   E.sala.aviso = aviso;
   olvidaSecretos();

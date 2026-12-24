@@ -15,6 +15,7 @@ import { render } from "./dibujar";
 import { canEdit, cfg } from "./portada";
 import { curSk } from "./vestidor";
 import { enviaTecleo, tyT } from "./papa";
+import { enlazaMesa } from "./mesa";
 import { enlazaRomeria } from "./romeria";
 import { openSummary } from "./resumen";
 
@@ -83,6 +84,7 @@ export function enlazaEventos() {
       }),
   );
   if (E.sala?.ph === "rm") enlazaRomeria();
+  if (E.sala?.ph === "jm") enlazaMesa();
   on("#back", "click", leave);
   on("#out", "click", leave);
   on("#rc", "click", () => join(E.codigo));

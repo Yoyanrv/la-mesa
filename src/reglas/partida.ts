@@ -7,6 +7,7 @@ import { startQ } from "./carrera";
 import { startPQ } from "./papa";
 import { startCR } from "./contrarreloj";
 import { empiezaRomeria } from "./romeria";
+import { MOTORES, empiezaJuego } from "../juegos/base";
 import { fichaDe } from "../coleccion";
 
 /* anfitrión */
@@ -36,6 +37,11 @@ export function lobbyState(prev?: Sala): Sala {
       rnieto: "si",
       rcunado: "no",
       rdespi: "no",
+      jt: "normal",
+      iv: 2,
+      imp: "1",
+      ipista: "si",
+      rn: 7,
       ruta: ls.get("tunte.ruta", "tunte"),
       cats: CATEGORIAS.slice(),
       ...prev?.set,
@@ -50,8 +56,8 @@ export const EQUIPOS = [
 ];
 export const equipoDe: Mapa<number> = {};
 export const teamsOn = () => E.sala?.juego === "guaguas" && E.sala.set.eq === "si";
-/* La Romería admite siempre a 10; en las guaguas lo decide un ajuste */
-export const sitios = () => (E.sala.juego === "romeria" ? 10 : E.sala.set.max || 10);
+/* en los juegos de mesa caben siempre 10; en las guaguas lo decide un ajuste */
+export const sitios = () => (E.sala.juego === "guaguas" ? E.sala.set.max || 10 : 10);
 export function teamSums() {
   const t = [0, 0];
   E.sala.ord.forEach((id) => {
@@ -104,9 +110,10 @@ export function pool() {
 export function launch() {
   syncLobby();
   E.sala.aviso = "";
+  if (E.sala.ord.length < fichaDe(E.sala.juego).min) return;
   if (E.sala.juego === "romeria") return empiezaRomeria();
+  if (MOTORES[E.sala.juego]) return empiezaJuego();
   E.sala.qn = 0;
-  if (E.sala.ord.length < 2) return;
   const s = E.sala.set;
   E.sala.ord.forEach((id) =>
     Object.assign(E.sala.pl[id], {

@@ -33,6 +33,8 @@ export const E = {
   offset: 0,
   /* mi papel en La Romería: lo manda el anfitrión solo a este móvil */
   priv: null as PrivadoRomeria | null,
+  /* lo mismo en los demás juegos: cada uno sabe qué forma tiene lo suyo */
+  privJ: null as unknown,
   hostGone: false,
   joinErr: "",
   R: null as boolean | null,

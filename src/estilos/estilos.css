@@ -3439,47 +3439,50 @@ body.fin #tod .nt {
 }
 .eligej {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 0 0 16px;
 }
 .eligej button {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  text-align: left;
+  text-align: center;
+  padding: 9px 4px 8px;
   color: var(--ink);
-  line-height: 1.15;
+  line-height: 1.12;
+  min-height: 0;
 }
 .eligej .mi {
-  width: 42px;
-  height: 38px;
-  flex: none;
+  width: 46px;
+  height: 40px;
+  margin-bottom: 5px;
+  overflow: visible;
 }
 .eligej b {
-  display: block;
   font-weight: 750;
+  font-size: 15px;
 }
 .eligej small {
   color: var(--mu);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
+  margin-top: 2px;
 }
 .eligej .sel {
   border-color: var(--blue);
   background: #e3f0fc;
   box-shadow: inset 0 0 0 1px var(--blue);
 }
-@media (max-width: 420px) {
-  .eligej button {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-  }
+.eligej button:disabled {
+  opacity: 1;
 }
-.modes.juegos {
-  grid-template-columns: 1fr 1fr;
+.eligej button:disabled:not(.sel) {
+  opacity: 0.6;
+}
+.lemaj {
+  margin: 0 0 4px;
+  font-weight: 600;
 }
 
 /* ---- La Romería ---- */
@@ -3633,17 +3636,17 @@ body.fin #tod .nt {
     font-size: 12px;
   }
 }
-.rom .meta {
+.jgo .meta {
   justify-content: space-between;
 }
-.rom .meta .dots {
+.jgo .meta .dots {
   margin-left: 6px;
 }
-.rom .meta .dots .cur {
+.jgo .meta .dots .cur {
   background: #ff6a55;
   box-shadow: 0 0 8px rgba(255, 90, 60, 0.8);
 }
-.rom .qbox .big {
+.jgo .qbox .big {
   margin-top: 6px;
 }
 .ojo {
@@ -4116,7 +4119,7 @@ body.tv .rom .acabar {
   }
 }
 /* el botón de quien propone acompaña a la lista de gente */
-.rom .qbox {
+.jgo .qbox {
   scroll-margin-top: 10px;
 }
 .mesa .pie {
@@ -4132,34 +4135,36 @@ body.tv .rom .acabar {
 }
 
 /* ---- La Romería tiene su propio aire: granate, banderines y camino de tierra ---- */
-body[data-juego="romeria"] {
-  --vino: #6d1a36;
+body {
+  --jb: #6d1a36;
+  --jt: #fff;
+  --js: #f6dbe3;
 }
-body[data-juego="romeria"] :is(.ledline, .code-big),
-.rom .qbox .meta,
-.rom .qbox .meta + .q {
-  background: var(--vino);
-  color: #fff;
+body:not([data-juego="guaguas"]) :is(.ledline, .code-big),
+.jgo .qbox .meta,
+.jgo .qbox .meta + .q {
+  background: var(--jb);
+  color: var(--jt);
   text-shadow: none;
 }
-body[data-juego="romeria"] .ledline {
+body:not([data-juego="guaguas"]) .ledline {
   font: 800 24px/1 var(--disp);
   box-shadow: 0 6px 16px rgba(8, 28, 62, 0.35);
 }
-body[data-juego="romeria"] .code-big {
+body:not([data-juego="guaguas"]) .code-big {
   font-family: var(--disp);
   font-weight: 800;
   font-size: 36px;
   padding: 8px 10px 8px 14px;
   box-shadow: 0 6px 16px rgba(8, 28, 62, 0.35);
 }
-.rom .qbox .meta {
-  color: #f6dbe3;
+.jgo .qbox .meta {
+  color: var(--js);
 }
-.rom .qbox .meta .dots i:not(.cur) {
+.jgo .qbox .meta .dots i:not(.cur) {
   background: #a25a72;
 }
-.rom .qbox .meta + .q {
+.jgo .qbox .meta + .q {
   position: relative;
   border: 0;
   font: 800 clamp(31px, 4.2vw, 46px)/1.02 var(--disp);
@@ -4168,14 +4173,17 @@ body[data-juego="romeria"] .code-big {
   margin-bottom: 14px;
 }
 /* banderines */
-.rom .qbox .q::after {
+.jgo .qbox .q::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 17px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='17'%3E%3Cpath d='M0 0h104v2H0z' fill='%23fff'/%3E%3Cpath d='M2 2h22L13 17z' fill='%23ffc629'/%3E%3Cpath d='M28 2h22L39 17z' fill='%23fff'/%3E%3Cpath d='M54 2h22L65 17z' fill='%2328bdb4'/%3E%3Cpath d='M80 2h22L91 17z' fill='%23f08a24'/%3E%3C/svg%3E")
+  background: var(
+      --tira,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='17'%3E%3Cpath d='M0 0h104v2H0z' fill='%23fff'/%3E%3Cpath d='M2 2h22L13 17z' fill='%23ffc629'/%3E%3Cpath d='M28 2h22L39 17z' fill='%23fff'/%3E%3Cpath d='M54 2h22L65 17z' fill='%2328bdb4'/%3E%3Cpath d='M80 2h22L91 17z' fill='%23f08a24'/%3E%3C/svg%3E")
+    )
     0 0 repeat-x;
 }
 .f-fin.g-liantes .qbox .meta,
@@ -4201,11 +4209,11 @@ body[data-juego="romeria"] .code-big {
       radial-gradient(circle, #fff3d6 0 2.5px, transparent 3px) 2px 31px/14px 10px repeat-x,
       linear-gradient(#8f6134 0 4px, #b98552 4px 62px, #8f6134 62px 66px, #4b2f1b 66px);
   }
-  body[data-juego="romeria"] .code-big {
+  body:not([data-juego="guaguas"]) .code-big {
     font-size: 29px;
   }
 }
-body[data-juego="romeria"] .slot {
+body:not([data-juego="guaguas"]) .slot {
   background: var(--soft);
   padding-top: 9px;
 }
@@ -4260,11 +4268,669 @@ body[data-juego="romeria"] .slot {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #6d1a36;
-  color: #fff;
+  background: var(--jb);
+  color: var(--jt);
   font-weight: 800;
 }
 .meta-r {
   margin-top: 7px !important;
   font-weight: 700;
+}
+
+/* ---- juegos de mesa: cada uno con sus colores y su cenefa ---- */
+body[data-juego="chiringuito"] {
+  --jb: #0b6b74;
+  --js: #c8ecee;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='17'%3E%3Cpath d='M0 0h30v7q-15 18-30 0z' fill='%23e4573d'/%3E%3Cpath d='M30 0h30v7q-15 18-30 0z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body[data-juego="radio"] {
+  --jb: #33204a;
+  --js: #dccdf0;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='17'%3E%3Cg fill='%23f27a45'%3E%3Cpath d='M2 17v-6h8v6zM26 17V6h8v11zM50 17v-9h8v9zM74 17V4h8v13z'/%3E%3C/g%3E%3Cg fill='%23ffc629'%3E%3Cpath d='M14 17V3h8v14zM38 17v-5h8v5zM62 17V1h8v16zM86 17v-7h8v7z'/%3E%3C/g%3E%3C/svg%3E");
+}
+body[data-juego="recado"] {
+  --jb: #ffd95a;
+  --jt: #17253f;
+  --js: #5a4708;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='17'%3E%3Cpath d='M0 17V9l6.500 5L13 8l6.500 6L26 9v8z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body[data-juego="silbo"] {
+  --jb: #1d5a39;
+  --js: #cdeedb;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='17'%3E%3Cpath d='M0 17V12l18-8 14 6L54 1l20 10 16-5 22 8 20-9 18 7v5z' fill='%232f8a57'/%3E%3Cpath d='M0 17v-2l26-5 24 4 30-6 28 7 22-4 20 4v2z' fill='%23fff'/%3E%3C/svg%3E");
+}
+.jgo .qbox .meta {
+  border-radius: var(--r) var(--r) 0 0;
+}
+.game.solo {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 720px;
+  margin: 0 auto;
+}
+.jm .qbox .big {
+  margin-top: 14px;
+}
+.seg2 {
+  width: 100%;
+  margin-top: 10px;
+}
+.jm .ansrow {
+  margin-top: 4px;
+}
+.jm .ansrow input {
+  min-width: 0;
+}
+.dos.claro button {
+  background: var(--soft);
+  color: var(--blue);
+  min-height: 56px;
+  font-size: 16.5px;
+}
+.dos.claro button:disabled {
+  color: var(--mu);
+  opacity: 1;
+}
+
+/* marcador */
+.marcador {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.marcador li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 5px 14px 5px 10px;
+}
+.marcador li.yo {
+  background: #e3f0fc;
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.marcador span {
+  width: 1.3em;
+  text-align: center;
+  color: var(--mu);
+  font-weight: 700;
+}
+.marcador .pj-r {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  flex: none;
+}
+.marcador b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+.marcador i {
+  font-style: normal;
+  font-weight: 750;
+  color: #0e5a37;
+  background: #d8f0e2;
+  border-radius: 8px;
+  padding: 1px 8px;
+}
+.marcador em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.mesa > .lbl:first-child {
+  margin-top: 0;
+}
+
+/* El Chiringuito */
+.frente .pal {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+.grande .frente .pal {
+  font-size: 27px;
+}
+.frente.malo .pal {
+  font-size: 52px;
+  background: #ffd9d1;
+}
+.grande .frente.malo .pal {
+  font-size: 110px;
+}
+.j-chiringuito .carta:not(.grande) .frente .tx {
+  display: none;
+}
+.j-chiringuito .cara {
+  background: #0b6b74;
+  box-shadow: 0 4px 0 #06474d;
+}
+.ristra {
+  display: grid;
+  gap: 6px;
+}
+.ristra > div {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+.ristra > .toca {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 2px var(--sun);
+}
+.ristra b {
+  font-weight: 700;
+}
+.ristra span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: #5c4600;
+}
+.ristra i {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 8px;
+  padding: 2px 10px;
+  overflow-wrap: anywhere;
+}
+.ristra .voz {
+  color: var(--mu);
+  font-weight: 550;
+}
+.gente + .lbl {
+  margin-top: 18px;
+}
+.votaron {
+  margin: 12px 0 0;
+}
+.solucion {
+  font-size: clamp(30px, 6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 2px 0 12px;
+}
+.solucion small {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--mu);
+}
+
+/* Radio Macuto */
+.dato {
+  font-size: clamp(21px, 3vw, 27px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.hueco,
+.dato mark {
+  display: inline-block;
+  border-radius: 9px;
+  padding: 0 10px;
+}
+.hueco {
+  color: #7a4a00;
+  background: #ffe9a8;
+}
+.dato mark {
+  color: #fff;
+  background: #17734a;
+}
+.ops {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 14px;
+}
+.ops > * {
+  text-align: left;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 15px;
+  min-height: 52px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.ops > div {
+  background: var(--soft);
+  border-color: transparent;
+}
+.ops > .mi {
+  border-color: var(--blue);
+  background: #e3f0fc;
+}
+.ops small {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mu);
+}
+.verdad {
+  font-size: 18px;
+}
+.bulos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+.bulos li {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 9px 14px;
+}
+.bulos li.cuela {
+  background: #fdeae6;
+}
+.bulos b {
+  font-weight: 750;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.bulos small {
+  display: block;
+  font-size: 15px;
+  color: #44536b;
+}
+
+/* El Recado */
+.papel {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+.encargo {
+  font-size: clamp(22px, 3.4vw, 30px);
+  font-weight: 750;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.lienzo .papel {
+  touch-action: none;
+  cursor: crosshair;
+  border-color: #b9c6d6;
+}
+.tintas {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0;
+}
+.tintas button {
+  background: var(--c) !important;
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border: 2px solid #b9c6d6;
+  border-radius: 10px;
+}
+.tintas [aria-pressed="true"] {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .tintas {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tintas button {
+    aspect-ratio: auto;
+    height: 38px;
+  }
+}
+.utiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.utiles > div {
+  display: flex;
+  gap: 6px;
+}
+.utiles button {
+  padding: 6px 12px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.utiles [data-gro] {
+  width: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.utiles [data-gro] i {
+  width: var(--g);
+  height: var(--g);
+  border-radius: 50%;
+  background: var(--t);
+  box-shadow: 0 0 0 1.5px #8b98ab;
+}
+.utiles [aria-pressed="true"] {
+  border-color: var(--blue);
+  background: #e3f0fc;
+}
+.hojas {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.autor {
+  margin: 0 0 5px;
+  font-weight: 650;
+  color: #44536b;
+}
+.nota {
+  margin: 0;
+  background: #fff6cf;
+  border-radius: 4px 14px 14px;
+  padding: 13px 17px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.nota.vacia {
+  background: var(--soft);
+  color: var(--mu);
+  font-weight: 550;
+  font-size: 17px;
+}
+.hojas .nueva {
+  animation: hoja 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes hoja {
+  from {
+    opacity: 0;
+    transform: translateY(26px) rotate(-1.5deg);
+  }
+}
+.corto {
+  border-top: 2px dashed var(--line);
+  padding-top: 12px;
+  font-weight: 750;
+}
+.corto span {
+  font-weight: 500;
+  color: var(--mu);
+}
+
+/* El Silbo */
+.b-cu {
+  color: #17613b;
+}
+.b-co {
+  color: #0b5a9e;
+}
+.tablero {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+.tablero > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 5px 3px;
+  border: 2px solid #d9cdb2;
+  border-radius: 11px;
+  background: #fbf5e6;
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 15.5px;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.tablero small {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6a4b00;
+  margin-top: 2px;
+}
+.tablero .apunta {
+  border-color: var(--sun);
+  background: #fff0b5;
+}
+.tablero .k-cu {
+  background: #d5efdf;
+  border-color: #2f8a57;
+}
+.tablero .k-co {
+  background: #d3e8fa;
+  border-color: #2b7fc4;
+}
+.tablero .k-ba {
+  background: #2b2b33;
+  border-color: #2b2b33;
+  color: #fff;
+}
+.tablero .v-cu {
+  background: #1f7a4a;
+  border-color: #1f7a4a;
+  color: #fff;
+}
+.tablero .v-co {
+  background: #0b62ad;
+  border-color: #0b62ad;
+  color: #fff;
+}
+.tablero .v-ne {
+  background: #d8cfbb;
+  border-color: #d8cfbb;
+  color: #574c35;
+}
+.tablero .v-ba {
+  background: #a3271b;
+  border-color: #a3271b;
+  color: #fff;
+}
+.tablero.secreto .abierta {
+  opacity: 0.45;
+}
+.tablero .ult {
+  animation: saco 0.45s both;
+  opacity: 1 !important;
+}
+@media (max-width: 700px) {
+  .tablero {
+    grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+    gap: 6px;
+  }
+  .tablero > * {
+    min-height: 50px;
+    font-size: 15px;
+  }
+}
+.bandos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ban {
+  border-radius: 14px;
+  padding: 10px 14px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  border: 4px solid transparent;
+}
+.ban.b0 {
+  background: #1f7a4a;
+}
+.ban.b1 {
+  background: #0b62ad;
+}
+.ban.va {
+  border-color: var(--sun);
+}
+.ban em {
+  font-style: normal;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ban .sb {
+  font-weight: 700;
+}
+.silbidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.silbidos li {
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-weight: 700;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.silbidos small {
+  margin-left: auto;
+  font-weight: 550;
+}
+.silbidos .b0 {
+  background: #dcf1e5;
+}
+.silbidos .b1 {
+  background: #dcebf9;
+}
+.bando + .bando {
+  margin-top: 16px;
+}
+.bando.b0 .lbl {
+  color: #17613b;
+  margin-top: 0;
+}
+.bando.b1 .lbl {
+  color: #0b5a9e;
+}
+.silba {
+  display: grid;
+  gap: 10px;
+}
+.cuantas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.cuantas label {
+  position: relative;
+}
+.cuantas input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.cuantas span {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 19px;
+}
+.cuantas input:checked + span {
+  border-color: var(--blue);
+  background: #e3f0fc;
+}
+.cuantas input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hojas .nueva,
+  .tablero .ult {
+    animation: none;
+  }
+}
+.lienzo .papel,
+.jm .papel {
+  width: min(100%, 72vh);
+  margin-inline: auto;
+}
+@media (min-width: 861px) {
+  .j-silbo:not(.f-equipos) .game {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 95/100) {
+  .home .eligej small {
+    display: none;
+  }
+  .home .eligej button {
+    padding: 7px 4px 6px;
+  }
+  .home .join {
+    padding: 14px 18px;
+  }
+  .home .join #mk {
+    margin: 9px 0 12px;
+  }
+  .home .rdots {
+    margin-bottom: 14px;
+  }
+  .home .ledline {
+    margin-top: 16px;
+  }
+}
+/* en la tele: todo a la vista, sin tener que bajar */
+body.tv:not([data-juego="guaguas"]) .tvcorner {
+  display: none;
+}
+body.tv .bulos {
+  grid-template-columns: 1fr 1fr;
+}
+body.tv .j-recado.f-album .solo {
+  max-width: none;
+}
+body.tv .hojas {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.tablero .larga span {
+  font-size: 0.84em;
+  letter-spacing: -0.02em;
 }

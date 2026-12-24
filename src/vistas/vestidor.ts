@@ -14,7 +14,7 @@ export function vistaVestidor() {
     ),
     bus = (o: OpcionesGuagua) => dibujaGuagua(COLORES[sk.c], { acc: sk.a, m: sk.m, d: sk.d, ...o });
   const colores = `<p class="lbl">Color ${tk.size ? `<span class="cnt">los tachados ya están cogidos</span>` : ""}</p><div class="sw">${COLORES.map((c, i) => `<button type="button" data-col="${i}" class="${sk.c === i ? "sel" : ""} ${tk.has(i) ? "tk" : ""}" ${tk.has(i) ? "disabled" : ""} style="--c:${c}" aria-label="Color ${i + 1}${tk.has(i) ? ", cogido" : ""}"></button>`).join("")}</div>`;
-  if (juegoActual() === "romeria")
+  if (juegoActual() !== "guaguas")
     return `<div class="panel dress"><p class="lbl">Tu cara <span class="cnt">así te verán los demás</span></p><div class="drow"><div class="dprev plano">${persona(COLORES[sk.c], sk.p)}</div><div>${colores}
    <p class="lbl">Cara</p><div class="accs caras">${Array.from({ length: N_CARAS }, (_, i) => `<button type="button" data-per="${i}" class="${sk.p === i ? "sel" : ""}" aria-label="Cara ${i + 1}">${persona(COLORES[sk.c], i)}</button>`).join("")}</div></div></div></div>`;
   return `<div class="panel dress"><p class="lbl">Vestidor <span class="cnt">así te verán los demás</span></p><div class="drow"><div class="dprev">${bus({ fly: true })}</div><div>

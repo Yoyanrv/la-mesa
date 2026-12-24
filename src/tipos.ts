@@ -2,11 +2,13 @@
 import type { DataConnection } from "peerjs";
 
 export type Id = string;
-export type Juego = "guaguas" | "romeria";
+export type Juego = "guaguas" | "romeria" | "chiringuito" | "radio" | "recado" | "silbo";
 export type Modo = "carrera" | "crono" | "patata";
 /* lobby: sala · evt: sorpresa · q: pregunta · rev: respuestas · res: resultado
-   cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin · rm: La Romería (sus fases van en rm.f) */
-export type Fase = "lobby" | "evt" | "q" | "rev" | "res" | "cr" | "crr" | "pt" | "boom" | "over" | "rm";
+   cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin · rm: La Romería (sus fases van en rm.f)
+   jm: los demás juegos de mesa (sus fases van en jg.f) */
+export type Fase =
+  "lobby" | "evt" | "q" | "rev" | "res" | "cr" | "crr" | "pt" | "boom" | "over" | "rm" | "jm";
 /* 0: no vale · 1: la más común · 5: la más rara */
 export type Nivel = number;
 export type SiNo = "si" | "no";
@@ -95,6 +97,14 @@ export interface Ajustes {
   rnieto: SiNo;
   rcunado: SiNo;
   rdespi: SiNo;
+  /* tiempo en los juegos de mesa */
+  jt: "normal" | "largo" | "no";
+  /* El Chiringuito: vueltas de pistas, impostores y si ven la categoría */
+  iv: number;
+  imp: "1" | "2";
+  ipista: SiNo;
+  /* Radio Macuto: preguntas */
+  rn: number;
   ruta: string;
   cats: string[];
 }
@@ -211,8 +221,126 @@ export interface PrivadoRomeria {
   carta: boolean | null;
 }
 
+/* ---- juegos de mesa ---- */
+/* lo que ven todos en cualquier juego */
+export interface Partida {
+  f: string;
+  /* fase que había antes de un relevo */
+  antes?: string;
+  listos: Id[];
+  pts: Mapa<number>;
+  /* puntos de la última ronda */
+  delta: Mapa<number>;
+  /* principio y fin del tiempo que se enseña, y cuándo se cierra de verdad (0: sin límite) */
+  st: number;
+  en: number;
+  nx: number;
+}
+/* carta · pistas · voto · adivina · res */
+export interface Chiringuito extends Partida {
+  ron: number;
+  orden: Id[];
+  vueltas: number;
+  turno: number;
+  pistas: [Id, string][];
+  nimp: number;
+  /* desde que se cuentan los votos */
+  votos?: Mapa<Id>;
+  caz?: Id | null;
+  /* solo al final de la ronda */
+  imp?: Id[];
+  pal?: string;
+  cat?: string;
+  intento?: string;
+  gana?: "mesa" | "impostor";
+}
+export interface PrivadoChiringuito {
+  imp: boolean;
+  pal: string | null;
+  cat: string | null;
+  comp: Id[];
+  voto: Id | null;
+}
+/* q: dato con hueco · v: verdad · a: otras formas de decirla · m: bulos de la casa */
+export interface Bulo {
+  q: string;
+  v: string;
+  a: string[];
+  m: string[];
+}
+export interface OpcionRadio {
+  t: string;
+  v: boolean;
+  de: Id[];
+}
+/* escribe · vota · res · fin */
+export interface Radio extends Partida {
+  qn: number;
+  N: number;
+  q: string;
+  ops: string[];
+  res?: (OpcionRadio & { caen: Id[] })[];
+}
+export interface PrivadoRadio {
+  mia: string | null;
+  /* ha escrito la verdad sin querer */
+  aviso: boolean;
+  voto: number | null;
+  no: number;
+}
+/* c: tinta · g: grosor (el último, rellenar el papel) · p: x, y, x, y… */
+export interface Trazo {
+  c: number;
+  g: number;
+  p: number[];
+}
+/* t: texto · d: dibujo */
+export interface Pagina {
+  k: "t" | "d";
+  id: Id;
+  v: string | Trazo[];
+}
+/* paso · album · fin */
+export interface Recado extends Partida {
+  p: number;
+  P: number;
+  tipo: Pagina["k"];
+  orden: Id[];
+  c: number;
+  pags: (Pagina | null)[];
+  total: number;
+}
+export interface PrivadoRecado {
+  c: number;
+  p: number;
+  prev: Pagina | null;
+}
+/* 0 y 1: de cada bando · 2: de nadie · 3: el barranco */
+export type Casilla = 0 | 1 | 2 | 3;
+/* equipos · pista · toca · fin */
+export interface Silbo extends Partida {
+  tm: Mapa<number>;
+  sil: [Id | null, Id | null];
+  pal: string[];
+  ver: (Casilla | null)[];
+  turno: number;
+  tiros: number;
+  quedan: number[];
+  pista?: { p: string; n: number };
+  hist: { t: number; p: string; n: number; ok: number }[];
+  sel: Mapa<number>;
+  ult?: number;
+  gana?: number;
+  motivo?: "todas" | "barranco";
+  clave?: Casilla[];
+}
+export interface PrivadoSilbo {
+  clave: Casilla[];
+}
+
 /* todo lo que el anfitrión envía a los demás */
 export interface Sala {
+  jg?: Partida;
   juego: Juego;
   rm?: Romeria;
   charla?: [Id, string][];
@@ -275,6 +403,9 @@ export interface Mensaje {
   /* al entrar: clave de este navegador y, si había partida, el papel que tenía */
   ll?: string;
   rol?: Rol;
+  /* juegos de mesa: número y dato con su propia forma, que cada juego revisa */
+  n?: number;
+  d?: unknown;
 }
 
 export interface Relevo {
@@ -305,6 +436,7 @@ export interface MensajeAnfitrion {
   s?: Sala;
   h?: Partial<DatosAnfitrion>;
   pr?: PrivadoRomeria | null;
+  pj?: unknown;
   e?: number;
   p?: Id;
   v?: string;

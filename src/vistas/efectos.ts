@@ -1,3 +1,5 @@
+import type { Chiringuito, Radio, Recado, Silbo } from "../tipos";
+import { pantalla } from "./mesa";
 import { esc } from "../util";
 import { finale } from "./final";
 import { T5 } from "../rutas/rutas";
@@ -75,12 +77,17 @@ export function efectosDeFase() {
     (E.sala.pt?.said?.length || 0) +
     "|" +
     (E.sala.pt?.ex || 0) +
-    (E.sala.rm ? "|" + E.sala.rm.f + E.sala.rm.hist.length : "");
+    (E.sala.rm ? "|" + E.sala.rm.f + E.sala.rm.hist.length : "") +
+    (E.sala.jg ? "|" + claveJuego() : "");
   if (k === fxKey) return;
   const prev = fxKey;
   fxKey = k;
   if (!prev) return;
   if (E.sala.ph === "rm") sonidoRomeria();
+  if (E.sala.ph === "jm") {
+    subeSiHaceFalta(".jm .qbox");
+    pantalla()?.suena(E.sala.jg.f);
+  }
   if (E.sala.ph === "evt") sfx.evt();
   if (E.sala.ph === "q" && !prev.startsWith("q|")) sfx.go();
   if (E.sala.ph === "rev") revShow();
@@ -113,12 +120,30 @@ export function efectosDeFase() {
     finale();
   }
 }
-function sonidoRomeria() {
-  const m = E.sala.rm,
-    q = document.querySelector(".rom .qbox");
-  // en el móvil, lo nuevo que hay que hacer siempre a la vista
+/* cuándo ha pasado algo nuevo en un juego de mesa */
+function claveJuego() {
+  const j = E.sala.jg as Partial<Chiringuito & Radio & Recado & Silbo>;
+  return [
+    j.f,
+    j.ron,
+    j.turno,
+    j.qn,
+    j.p,
+    j.c,
+    j.pags?.length,
+    j.hist?.length,
+    j.ver?.filter((v) => v != null).length,
+  ].join();
+}
+/* en el móvil, lo nuevo que hay que hacer siempre a la vista */
+function subeSiHaceFalta(s: string) {
+  const q = document.querySelector(s);
   if (q && q.getBoundingClientRect().top < 0)
     q.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
+}
+function sonidoRomeria() {
+  const m = E.sala.rm;
+  subeSiHaceFalta(".rom .qbox");
   if (m.f === "rol") sfx.go();
   if (m.f === "prop") sfx.pass();
   if (m.f === "voto" || m.f === "caza") sfx.evt();
@@ -147,6 +172,7 @@ export function tickSound() {
   if (E.sala.ph === "q" && t >= E.sala.q.st) en = E.sala.q.en;
   else if (E.sala.ph === "cr" && t >= E.sala.cr.st) en = E.sala.cr.en;
   else if (E.sala.ph === "pt" && !E.sala.pt.sur && t >= E.sala.pt.st) en = E.sala.pt.en;
+  else if (E.sala.ph === "jm") en = E.sala.jg.en;
   if (!en) {
     lastSec = -1;
     return;

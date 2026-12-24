@@ -21,7 +21,8 @@ import {
   personaje,
 } from "../dibujos/personajes";
 import { esc } from "../util";
-import { canEdit, cfg } from "./portada";
+import { canEdit } from "./portada";
+import { enlazaComunes } from "./comunes";
 import { abiertos } from "./eventos";
 
 const CIFRA = ["", "una", "dos", "tres", "cuatro", "cinco"];
@@ -242,12 +243,11 @@ export function vistaRomeria() {
     aus.length && m.f !== "recu"
       ? `<p class="warn">${lista(aus)} ${aus.length > 1 ? "se han ido" : "se ha ido"} y ${aus.length > 1 ? "les" : "le"} toca.${canEdit() ? ` <button data-cfg="sinoff">Seguir sin ${aus.length > 1 ? "ellos" : esc(pname(aus[0]))}</button>` : " Esperad a que vuelva o a que quien lleva la sala decida seguir."}</p>`
       : "";
-  return `<section class="rom f-${m.f} ${m.fin ? "g-" + m.fin.gana : ""}">${camino()}<div class="game"><div class="qbox"><div class="meta"><span>${m.f === "fin" ? "Fin de la partida" : m.f === "caza" ? "Tres encargos cumplidos" : `Encargo ${m.n + 1} de 5`}</span>${m.f === "prop" || m.f === "voto" || m.f === "recuento" ? rech : ""}</div><p class="q">${esc(titulo)}</p>${falta}${cuerpo}</div>
+  return `<section class="jgo rom f-${m.f} ${m.fin ? "g-" + m.fin.gana : ""}">${camino()}<div class="game"><div class="qbox"><div class="meta"><span>${m.f === "fin" ? "Fin de la partida" : m.f === "caza" ? "Tres encargos cumplidos" : `Encargo ${m.n + 1} de 5`}</span>${m.f === "prop" || m.f === "voto" || m.f === "recuento" ? rech : ""}</div><p class="q">${esc(titulo)}</p>${falta}${cuerpo}</div>
   <div class="panel mesa">${gente()}${propone ? `<div class="pie"><button class="pri big" data-rm="rpr" ${f ? "disabled" : ""}>${f ? (f === 1 ? "Falta una persona" : "Faltan " + CIFRA[f] + " personas") : "Proponer este grupo"}</button></div>` : ""}${sigue ? miCarta(false) : ""}</div></div><div class="abajo"><div id="charla"></div>${historial()}${canEdit() && m.f !== "fin" ? `<button class="link acabar" data-cfg="fuera">Dejar la partida a medias</button>` : ""}</div></section>`;
 }
 
 /* ---- eventos ---- */
-let seguro = 0;
 export function enlazaRomeria() {
   document.querySelectorAll<HTMLElement>("[data-rm]").forEach((b) => {
     b.onclick = () => {
@@ -273,40 +273,8 @@ export function enlazaRomeria() {
       b.querySelector("small").textContent = "Toca otra vez";
     };
   });
-  document.querySelectorAll<HTMLElement>("[data-cfg]").forEach((b) => {
-    b.onclick = () => {
-      if (b.dataset.cfg === "fuera" && Date.now() - seguro > 4000) {
-        seguro = Date.now();
-        b.textContent = "¿Seguro? Toca otra vez para volver a la sala";
-        return;
-      }
-      cfg({ k: b.dataset.cfg });
-    };
-  });
-  document.querySelectorAll<HTMLElement>("[data-carta]").forEach((b) => {
-    const pon = (v: boolean) => {
-      viendo = v;
-      b.closest(".carta").classList.toggle("ver", v);
-    };
-    b.closest(".carta").classList.toggle("ver", viendo);
-    b.onpointerdown = () => pon(true);
-    b.oncontextmenu = (e) => e.preventDefault();
-    b.onkeydown = (e) => {
-      if ((e.key === " " || e.key === "Enter") && !e.repeat) {
-        e.preventDefault();
-        pon(true);
-      }
-    };
-    b.onkeyup = b.onblur = () => pon(false);
-  });
+  enlazaComunes();
 }
-let viendo = false;
-const tapa = () => {
-  if (!viendo) return;
-  viendo = false;
-  document.querySelectorAll(".carta.ver").forEach((c) => c.classList.remove("ver"));
-};
-for (const e of ["pointerup", "pointercancel", "blur"]) addEventListener(e, tapa);
 
 /* ---- ajustes en la sala ---- */
 export function ajustesRomeria(segL: (k: string, v: string[][], l: string) => string, rutas: string): string {

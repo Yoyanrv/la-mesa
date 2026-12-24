@@ -13,6 +13,7 @@ import { vistaSala } from "./sala";
 import { actualizaPapa, mueveCorro, recuerdaPapa } from "./papa";
 import { ambTick, ambiente } from "./ritmo";
 import { colocaCharla, focoCharla, pintaCharla } from "./charla";
+import { guardaCampos } from "./mesa";
 import { enlazaEventos } from "./eventos";
 
 /* vistas */
@@ -40,15 +41,18 @@ export function render() {
     keep = oi ? { v: oi.value, k: oi.dataset.k, f: a === oi } : null,
     ofb = $("#fb"),
     wasP = !!$<HTMLFormElement>("#pf");
+  let campos: (() => void) | undefined;
   if (E.view === "room" && E.sala) {
     const html = vistaSala(),
-      charla = focoCharla();
+      charla = focoCharla(),
+      mesa = E.sala.ph === "rm" || E.sala.ph === "jm";
     // si solo ha cambiado la charla no se vuelve a pintar la mesa: no se corta ninguna animación ni pulsación
-    if (E.sala.ph === "rm" && html === pintado && app.firstElementChild) {
+    if (mesa && html === pintado && app.firstElementChild) {
       pintaCharla();
       return;
     }
-    pintado = E.sala.ph === "rm" ? html : "";
+    pintado = mesa ? html : "";
+    campos = guardaCampos();
     app.innerHTML = html;
     colocaCharla(charla);
     efectosDeFase();
@@ -60,6 +64,7 @@ export function render() {
       ]?.() || vistaPortada();
   }
   enlazaEventos();
+  campos?.();
   homeBus();
   skyFx();
   skyTime();

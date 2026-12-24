@@ -4,6 +4,8 @@ import { E, OPTS, PID, anfi, aspectos, cleanSk, now } from "../estado";
 import { equipoDe, lobbyState, syncLobby } from "../reglas/partida";
 import { applyExtra, aprendidas, keepExtra } from "../respuestas/listas";
 import { apuntaRol, empiezaRecuperacion, olvidaSecretos, privadoDe } from "../reglas/romeria";
+import { empiezaRelevo, motor } from "../juegos/base";
+import { recuerdo } from "../vistas/mesa";
 import { hostAct } from "../reglas/anfitrion";
 import { showRx } from "../vistas/reacciones";
 import { render } from "../vistas/dibujar";
@@ -17,6 +19,7 @@ export function cleanup() {
   llaves.clear();
   olvidaSecretos();
   E.priv = null;
+  E.privJ = null;
   pendQ = [];
   E.hostOff = 0;
   E.lastH = null;
@@ -191,6 +194,7 @@ export function join(c: string, tries = 0) {
   );
 }
 export function wireConn(cn: DataConnection) {
+  let contado = false;
   E.conn = cn;
   cn.on("open", () => {
     if (E.conn !== cn) return;
@@ -223,11 +227,18 @@ export function wireConn(cn: DataConnection) {
       E.sala = d.s;
       if (d.h) E.lastH = d.h;
       E.priv = d.pr || null;
+      // mientras se recompone la partida se guarda lo último que se supo
+      if (E.sala.jg?.f !== "recu") E.privJ = d.pj ?? null;
       applyExtra(E.sala.extra);
       keepExtra(E.sala.extra);
       E.offset = Date.now() - E.sala.now;
       E.hostGone = false;
       E.view = "room";
+      // el nuevo anfitrión está recomponiendo la partida: se le cuenta lo que sabe este móvil
+      if (E.sala.jg?.f === "recu" && !contado) {
+        contado = true;
+        cn.send({ t: "jg", a: "rec", d: recuerdo() });
+      }
       render();
     }
   });
@@ -335,6 +346,7 @@ export function claim() {
       syncLobby();
     } else if (E.sala.pl[old]) E.sala.pl[old].off = true;
     if (E.sala.ph === "rm") empiezaRecuperacion(E.priv?.rol);
+    if (E.sala.ph === "jm") empiezaRelevo(recuerdo());
     E.sala.hm = { n: E.miNombre, t: now() + 7000 };
     hostListen(rp);
     rp.on("disconnected", () => {
@@ -407,9 +419,12 @@ export function emitState() {
   E.sala.extra = E.sala.qt && E.sala.ph !== "lobby" ? { [E.sala.qt]: aprendidas[E.sala.qt] || [] } : {};
   const m = { t: "st", s: E.sala, h: hostPriv() };
   E.priv = privadoDe(E.myPeer);
+  const mt = E.sala.ph === "jm" ? motor() : null,
+    suyo = (id: string) => (mt && E.sala.jg.f !== "recu" ? mt.privado(id) : null);
+  if (E.sala.jg?.f !== "recu") E.privJ = suyo(E.myPeer);
   E.conns.forEach((c, id) => {
     try {
-      c.open && c.send({ ...m, pr: privadoDe(id) });
+      c.open && c.send({ ...m, pr: privadoDe(id), pj: suyo(id) });
     } catch {}
   });
   render();

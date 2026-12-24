@@ -8,7 +8,8 @@ import { E, anfi } from "../estado";
 import { act, emitState } from "../red/conexion";
 import { launch, syncLobby } from "../reglas/partida";
 import { abandona, sigueSinAusentes } from "../reglas/romeria";
-import { ICONO_ROMERIA } from "../dibujos/personajes";
+import { ICONOS } from "../dibujos/juegos";
+import { motor, sigueSinAusentesJuego } from "../juegos/base";
 import { COLECCION, JUEGOS, fichaDe } from "../coleccion";
 import { MI } from "./sala";
 import { vistaVestidor } from "./vestidor";
@@ -22,7 +23,17 @@ export function cfg(d: CambioAjuste) {
 export function hostCfg(id: Id, d: CambioAjuste) {
   if (!E.sala) return;
   if (!(id === E.myPeer || (E.sala.tv && id === E.sala.ord[0]))) return;
-  if (d.k === "again" && (E.sala.ph === "over" || E.sala.rm?.f === "fin")) return abandona();
+  if (d.k === "again" && (E.sala.ph === "over" || E.sala.rm?.f === "fin" || motor()?.acabada()))
+    return abandona();
+  if (E.sala.ph === "jm") {
+    if (d.k === "fuera") abandona();
+    else if (d.k === "sinoff") sigueSinAusentesJuego();
+    else if (d.k === "sig" && E.sala.jg.f !== "recu") {
+      motor().sigue();
+      emitState();
+    }
+    return;
+  }
   if (E.sala.ph === "rm") {
     if (d.k === "fuera") abandona();
     if (d.k === "sinoff") sigueSinAusentes();
@@ -46,20 +57,23 @@ export function hostCfg(id: Id, d: CambioAjuste) {
   syncLobby();
   emitState();
 }
+/* las fichas de los juegos, iguales en la portada y en la sala */
+export const eligeJuego = (attr: string, sel: Juego, dis = "") =>
+  `<div class="eligej" role="group" aria-label="Juego">${JUEGOS.map((j) => `<button type="button" ${dis} ${attr}="${j.id}" class="${sel === j.id ? "sel" : ""}" aria-pressed="${sel === j.id}">${ICONOS[j.id] || MI.carrera}<b>${j.n}</b><small>${j.d}</small></button>`).join("")}</div>`;
 export function vistaPortada() {
   const ficha = fichaDe(ls.get<Juego>("mesa.juego", "guaguas")),
     jg = ficha.id;
   return `<section class="home">
   <div class="hero"><h1 class="title t8">${COLECCION}</h1>
-  <p class="ledline">${jg === "romeria" ? "La Romería" : `De ${esc(T1())} a ${esc(DEST())}`}</p>
+  <p class="ledline">${jg === "guaguas" ? `De ${esc(T1())} a ${esc(DEST())}` : ficha.n}</p>
   <p class="lead">${ficha.lema}</p>
   <div class="rdots" role="group" aria-label="Elige la ruta">${ROUTES.map((r) => `<button type="button" data-hr="${r.id}" class="th-${r.id} ${E.ruta.id === r.id ? "sel" : ""}" aria-pressed="${E.ruta.id === r.id}" aria-label="${esc(r.stops[0])} a ${esc(r.stops[5])}, ${r.isla}" title="${esc(r.stops[0])} a ${esc(r.stops[5])} (${r.isla})"></button>`).join("")}</div></div>
   <form class="join" id="hf">
     <p class="lead2">${ficha.lema}</p>
-    <p class="lbl">¿A qué jugamos? <span class="cnt">se puede cambiar luego</span></p><div class="eligej" role="group" aria-label="Juego">${JUEGOS.map((j) => `<button type="button" data-hj="${j.id}" class="${jg === j.id ? "sel" : ""}" aria-pressed="${jg === j.id}">${j.id === "romeria" ? ICONO_ROMERIA : MI.carrera}<span><b>${j.n}</b><small>${j.d}</small></span></button>`).join("")}</div>
+    <p class="lbl">¿A qué jugamos? <span class="cnt">se puede cambiar luego</span></p>${eligeJuego("data-hj", jg)}
     <label class="lbl" for="nm">Tu nombre</label>
     <input id="nm" maxlength="16" placeholder="Cómo te verán los demás" value="${esc(E.miNombre)}" autocomplete="off">
-    <button type="button" id="dressb" class="link dl">${E.dress ? "Cerrar vestidor" : ficha.vestir}</button>
+    <button type="button" id="dressb" class="link dl">${E.dress ? "Cerrar vestidor" : jg === "guaguas" ? "Tunear mi guagua" : "Elegir mi cara"}</button>
     ${E.dress ? vistaVestidor() : ""}
     ${E.joinErr ? `<p class="err" style="margin:12px 0 0">${esc(E.joinErr)}</p>` : ""}
     <button class="pri" id="mk" type="button">Crear sala</button>

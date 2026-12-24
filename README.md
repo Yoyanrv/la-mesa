@@ -9,18 +9,62 @@ No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y 
 | Juego | De qué va | Gente |
 |---|---|---|
 | 🚌 **Tunte** | Carrera de guaguas: cuanto más rara tu respuesta, más lejos llegas | 2 a 10 |
+| 🍹 **El Chiringuito** | El impostor: todos saben la palabra menos uno, que disimula | 3 a 10 |
+| 📻 **Radio Macuto** | Un dato raro pero cierto, escondido entre los bulos que inventáis | 3 a 10 |
+| ✏️ **El Recado** | Una frase que pasa de mano en mano, un rato escrita y otro dibujada | 3 a 10 |
+| ⛰️ **El Silbo** | Dos bandos: con una sola palabra tienes que hacer que acierten varias | 4 a 10 |
 | 🧺 **La Romería** | Papeles secretos: entre vosotros hay liantes que quieren aguar la fiesta | 5 a 10 |
+
+Las reglas de cada juego salen explicadas en la propia sala, por si hace tiempo que no jugáis.
 
 > [!IMPORTANT]
 > **Son versiones caseras de juegos que ya existen, no ideas originales mías.** Las hice para jugar con mis amigos.
 >
 > - **Tunte** copia la mecánica de [One in a Moon](https://oneinamoon.com/).
+> - **El Chiringuito** es el juego popular del impostor o la palabra secreta.
+> - **Radio Macuto** copia la mecánica de *Fibbage*, de Jackbox Games, que a su vez viene del juego del diccionario.
+> - **El Recado** es el teléfono escacharrado con dibujos, como *Telestrations* o *Gartic Phone*.
+> - **El Silbo** copia la mecánica de *Código Secreto* (*Codenames*), de Vlaada Chvátil.
 > - **La Romería** copia la mecánica de *The Resistance: Avalon*, un juego de mesa de Don Eskridge.
 > - Los nombres, los textos, los dibujos y el código son propios. No he usado sus marcas, logos ni ilustraciones.
 > - **No es oficial** ni tiene relación con sus autores, y **no tiene ánimo de lucro**: ni anuncios, ni pagos, ni recogida de datos.
 > - Si te gustan, **juega a los originales**. Si sus autores prefieren que esto no esté publicado, lo retiraré sin problema.
 
 ---
+
+## 🍹 El Chiringuito
+
+1. **Cada uno lee su comanda** en su móvil: sale la palabra, o que eres el impostor.
+2. **Por turnos, una pista de una palabra**, en voz alta o escrita.
+3. **Votáis.** Si pilláis al impostor, aún puede salvarse adivinando la palabra.
+
+El impostor suma 2 puntos si se escapa y 1 si adivina la palabra. Los demás suman 1 si cae, y otro más quien lo haya votado. Se puede jugar con dos impostores a partir de seis personas y elegir si ven de qué tema va. Hay 300 palabras de 9 temas.
+
+## 📻 Radio Macuto
+
+1. Sale **un dato cierto con un hueco** y cada uno se inventa un bulo para rellenarlo.
+2. **Salen todos mezclados con la verdad** y votáis cuál es la buena.
+3. Se descubre quién escribió cada cosa y quién ha picado.
+
+2 puntos por acertar y 1 por cada persona que pique en tu bulo. Si escribes la verdad sin querer, te avisa solo a ti. Hay 85 datos.
+
+## ✏️ El Recado
+
+1. Cada uno **escribe una frase** y la pasa.
+2. Quien la recibe **la dibuja** y pasa solo el dibujo.
+3. El siguiente **escribe lo que cree ver**, y así hasta el final.
+
+Al acabar se enseña cada recado paso a paso y se puede guardar como imagen. Los dibujos se guardan como trazos, no como fotos, así que pesan muy poco.
+
+## ⛰️ El Silbo
+
+Dos bandos, la Cumbre y la Costa, y 25 palabras. **Solo quien silba sabe de quién es cada una.**
+
+1. Quien silba dice **una palabra y un número**: «mar, 3».
+2. Su bando destapa palabras, hasta una más de las que dice el número.
+3. Si sale una que no es suya, pasa el turno.
+
+Gana el primero que encuentra todas las suyas. Quien destapa **el barranco** pierde en el acto.
 
 ## 🧺 La Romería
 
@@ -42,12 +86,14 @@ Hay que sacar adelante la romería del pueblo en **cinco encargos**, pero hay li
 | El Cuñado (opcional) | Liantes | La Abuela no lo descubre |
 | El Despistado (opcional) | Liantes | No conoce a los suyos, ni ellos a él |
 
-### Cómo se guardan los secretos
+---
 
-- **Cada móvil recibe solo su papel** y lo que ese papel puede saber. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
+## 🔒 Cómo se guardan los secretos
+
+- **Cada móvil recibe solo lo suyo:** su papel, su palabra, la página que le toca o la clave si silba. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
 - Al entrar, cada navegador da una **clave aleatoria**, para que nadie pueda volver a entrar haciéndose pasar por otro y ver su papel.
-- **Si quien lleva la sala se va**, otro la coge: cada móvil le dice su papel y el que falta sale por descarte, porque la lista de papeles en juego es pública.
-- **Límite conocido:** no hay servidor, así que el navegador que lleva la sala sí tiene todos los papeles en memoria. No los enseña, pero alguien con conocimientos podría mirarlos. Con la sala en la tele, ningún jugador los tiene.
+- **Si quien lleva la sala se va**, otro la coge: cada móvil le cuenta lo que sabe y con eso se recompone la partida.
+- **Límite conocido:** no hay servidor, así que el navegador que lleva la sala sí tiene todos los secretos en memoria. No los enseña, pero alguien con conocimientos podría mirarlos. Con la sala en la tele, ningún jugador los tiene.
 
 ---
 
@@ -268,9 +314,10 @@ la-mesa/
 │   ├── estado.ts         ← estado compartido de la partida
 │   ├── red/              ← conexión entre navegadores y relevo del anfitrión
 │   ├── coleccion.ts      ← nombre de la colección y lista de juegos
+│   ├── juegos/           ← reglas de El Chiringuito, Radio Macuto, El Recado y El Silbo
 │   ├── reglas/           ← La Romería y los tres modos de Tunte
 │   ├── respuestas/       ← listas, corrector, datos aparte y Wikipedia
-│   ├── datos/            ← preguntas.json y respuestas.json
+│   ├── datos/            ← preguntas, respuestas, palabras, bulos y recados, en JSON
 │   ├── vistas/           ← pantallas y eventos
 │   ├── rutas/ dibujos/   ← paisajes, guaguas y personajes en SVG
 │   ├── sonido/           ← efectos y música hechos con Web Audio
@@ -295,7 +342,17 @@ npm run build     # compila la web en docs/
 
 Cada vez que se suben cambios, GitHub Actions comprueba los tipos, pasa las pruebas y compila (`.github/workflows/comprobar.yml`).
 
-## Personalizar las preguntas
+## Añadir un juego
+
+Cada juego son dos archivos: las reglas en `src/juegos/` y la pantalla en `src/vistas/juegos/`. La sala, el código QR, el tiempo, los avisos de quien se va y el cambio de anfitrión son comunes (`src/juegos/base.ts` y `src/vistas/mesa.ts`). Después se añade su ficha en `src/coleccion.ts`.
+
+## Personalizar los contenidos
+
+- `src/datos/palabras.json`: palabras de El Chiringuito y El Silbo, por temas.
+- `src/datos/bulos.json`: datos de Radio Macuto. `q` es el dato con su hueco `____`, `v` la verdad, `a` otras formas de decirla y `m` dos bulos de reserva.
+- `src/datos/recados.json`: ideas de El Recado.
+
+### Preguntas de Tunte
 
 - `src/datos/preguntas.json`: las preguntas de cada categoría.
 - `src/datos/respuestas.json`: las respuestas de cada pregunta en cinco niveles, de la más común a la más rara:
@@ -307,6 +364,11 @@ Cada vez que se suben cambios, GitHub Actions comprueba los tipos, pasa las prue
 Una prueba avisa si una pregunta se queda sin sus cinco niveles. Después, `npm run build` y sube la carpeta `docs/`.
 
 ---
+
+## Próximos juegos
+
+- [ ] Hombres lobo
+- [ ] Un juego de tablero con recursos e intercambios
 
 ## Créditos
 
@@ -329,7 +391,7 @@ Las respuestas se han filtrado, se han pasado a niveles y se han unido los nombr
 
 ### Lo demás
 
-- **Idea y mecánica original:** [One in a Moon](https://oneinamoon.com/). Todo el mérito del concepto es suyo.
+- **Ideas y mecánicas originales:** las de los juegos citados al principio. Todo el mérito es de sus autores.
 - **Conexión:** [PeerJS](https://peerjs.com/) 1.5.4 (licencia MIT).
 - **Código QR:** [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), de Kazuhiko Arase (licencia MIT).
 - **Música:** «Viento de la Isla», creada con [Suno](https://suno.com) para este juego.
