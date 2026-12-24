@@ -2,7 +2,7 @@ import type { Id, Mensaje, Pagina, PrivadoRecado, Recado, Trazo } from "../tipos
 import RECADOS from "../datos/recados.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
-import { shuffle } from "../util";
+import { alAzar, shuffle } from "../util";
 import { MOTORES, base, limpio, reloj, sinReloj } from "./base";
 
 /* El Recado: una frase pasa de mano en mano, un rato escrita y otro dibujada */
@@ -17,7 +17,7 @@ const MAX_NUMEROS = 14000;
 
 /* frase, dibujo, frase… y siempre se acaba en frase */
 export const pasosDe = (n: number) => (n % 2 ? n : n - 1);
-export const idea = () => RECADOS[(Math.random() * RECADOS.length) | 0];
+export const idea = () => alAzar(RECADOS);
 /* en el paso p, el jugador i tiene el recado del que está p sitios antes */
 export const cadenaDe = (i: number, p: number, n: number) => (((i - p) % n) + n) % n;
 

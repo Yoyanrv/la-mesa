@@ -2,7 +2,7 @@ import type { Bulo, Id, Mapa, Mensaje, OpcionRadio, PrivadoRadio, Radio } from "
 import BULOS from "../datos/bulos.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
-import { shuffle } from "../util";
+import { alAzar, shuffle } from "../util";
 import { MOTORES, base, limpio, reloj, sinReloj, suma } from "./base";
 import { parecidas } from "./texto";
 
@@ -26,7 +26,7 @@ function pregunta() {
     usadas.clear();
     L = LISTA;
   }
-  secreto.bulo = L[(Math.random() * L.length) | 0];
+  secreto.bulo = alAzar(L);
   usadas.add(secreto.bulo.q);
   secreto.mias = {};
   secreto.aviso = {};

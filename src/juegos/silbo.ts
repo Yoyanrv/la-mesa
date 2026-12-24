@@ -2,7 +2,7 @@ import type { Casilla, Id, Mapa, Mensaje, PrivadoSilbo, Silbo } from "../tipos";
 import PALABRAS from "../datos/palabras.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
-import { shuffle } from "../util";
+import { azar, shuffle } from "../util";
 import { MOTORES, base, limpio, reloj, sinReloj } from "./base";
 import { raiz } from "./texto";
 
@@ -29,7 +29,7 @@ function tablero() {
     L = sueltas;
   }
   const pal = shuffle(L).slice(0, 25),
-    t = Math.random() < 0.5 ? 0 : 1;
+    t = azar(2);
   pal.forEach((x) => usadas.add(x));
   secreto.clave = shuffle<Casilla>([
     ...Array(9).fill(t),

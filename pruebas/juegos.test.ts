@@ -7,6 +7,7 @@ import { esVerdad } from "../src/juegos/radio";
 import { ALTO, ANCHO, cadenaDe, limpiaDibujo, pasosDe } from "../src/juegos/recado";
 import "../src/juegos/silbo";
 import { parecidas } from "../src/juegos/texto";
+import { azar } from "../src/util";
 import BULOS from "../src/datos/bulos.json";
 import PALABRAS from "../src/datos/palabras.json";
 import type {
@@ -70,6 +71,15 @@ afterEach(() => {
   E.sala = null;
   E.isHost = false;
   vi.useRealTimers();
+});
+
+describe("azar", () => {
+  it("reparte por igual y nunca se sale", () => {
+    const n = Array(7).fill(0);
+    for (let i = 0; i < 14000; i++) n[azar(7)]++;
+    expect(n.reduce((a, b) => a + b)).toBe(14000);
+    for (const x of n) expect(Math.abs(x - 2000)).toBeLessThan(300);
+  });
 });
 
 describe("contenidos", () => {

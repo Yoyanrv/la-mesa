@@ -2,7 +2,7 @@ import type { Ajustes, Id, Mapa, Mensaje, PrivadoRomeria, Rol, Romeria, Visto } 
 import { E, now, pname } from "../estado";
 import { emitState } from "../red/conexion";
 import { motor } from "../juegos/base";
-import { shuffle } from "../util";
+import { alAzar, shuffle } from "../util";
 import { lobbyState, syncLobby } from "./partida";
 
 /* La Romería: el pueblo prepara la fiesta en cinco encargos y los liantes, escondidos, quieren aguarla */
@@ -101,7 +101,7 @@ export function empiezaRomeria(papeles?: Rol[]) {
     n: 0,
     gente: GENTE[n],
     doble: n >= 7,
-    lider: ord[(Math.random() * n) | 0],
+    lider: alAzar(ord),
     eq: [],
     rech: 0,
     hist: [],

@@ -27,10 +27,21 @@ export const norm = (s: string): string => {
     )
     .join(" ");
 };
+/* entero al azar entre 0 y n - 1. Usa el generador criptográfico: con Math.random alguien podría llegar a
+   predecir quién es el impostor o el código de la sala. Se descartan los últimos valores para que todos
+   salgan con la misma probabilidad */
+export function azar(n: number): number {
+  const tope = 2 ** 32 - (2 ** 32 % n),
+    b = new Uint32Array(1);
+  do crypto.getRandomValues(b);
+  while (b[0] >= tope);
+  return b[0] % n;
+}
+export const alAzar = <T>(L: readonly T[]): T => L[azar(L.length)];
 export const shuffle = <T>(a: T[]): T[] => {
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = (Math.random() * (i + 1)) | 0;
+    const j = azar(i + 1);
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;

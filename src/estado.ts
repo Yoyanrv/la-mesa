@@ -14,7 +14,7 @@ import type {
 } from "./tipos";
 import { ACC, COLORES, DESIGN, MODEL, dibujaGuagua } from "./dibujos/guaguas";
 import { N_CARAS, persona } from "./dibujos/personajes";
-import { ls } from "./util";
+import { azar, ls } from "./util";
 import { ROUTES } from "./rutas/niveles";
 import type { Peer } from "peerjs";
 import { startMig } from "./red/conexion";
@@ -43,7 +43,7 @@ export const E = {
   shownKey: "",
   view: "home" as "home" | "joining" | "nohost" | "room",
   dress: false,
-  mySkin: (ls.get<Aspecto | null>("carrera.skin", null) || { c: (Math.random() * 10) | 0, a: "" }) as Aspecto,
+  mySkin: (ls.get<Aspecto | null>("carrera.skin", null) || { c: azar(10), a: "" }) as Aspecto,
   hostOff: 0,
   lastH: null as Partial<DatosAnfitrion> | null,
   mig: null as Relevo | null,

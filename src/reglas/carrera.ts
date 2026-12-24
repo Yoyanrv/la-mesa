@@ -1,6 +1,6 @@
 import type { Id, Mapa, Revelada, Revelado, Sorpresa, Suceso } from "../tipos";
 import { NIVELES } from "../rutas/niveles";
-import { norm } from "../util";
+import { alAzar, azar, norm } from "../util";
 import { T1, T5 } from "../rutas/rutas";
 import { E, alive, anfi, now } from "../estado";
 import { emitState } from "../red/conexion";
@@ -232,7 +232,7 @@ export const evtOf = (id: string) => {
 export function maybeEvt(kind: "q" | "cr") {
   E.sala.mod = null;
   E.sala.evt = null;
-  if (E.sala.set.sor === "no" || E.sala.qn < 2 || Math.random() > 0.45) return false;
+  if (E.sala.set.sor === "no" || E.sala.qn < 2 || azar(100) >= 45) return false;
   const a = alive(),
     tots = a.map((id) => E.sala.pl[id].tot),
     ms = a.map((id) => E.sala.pl[id].m),
@@ -241,7 +241,7 @@ export function maybeEvt(kind: "q" | "cr") {
     .filter((e) => e.id !== "taller" || (kind !== "cr" && dif(ms) && Math.min(...ms) < maxRuedas()))
     .filter((e) => e.id !== "cola" || (kind === "cr" ? E.sala.set.tcr || 25 : E.sala.set.time) > 10);
   if (!ok.length) return false;
-  const e = ok[(Math.random() * ok.length) | 0];
+  const e = alAzar(ok);
   let who: Id[] = [];
   if (e.id === "chorizo") {
     const m = Math.min(...tots);

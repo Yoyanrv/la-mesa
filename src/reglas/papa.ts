@@ -1,6 +1,6 @@
 import type { Ganada, Id, Quemada } from "../tipos";
 import { NIVELES } from "../rutas/niveles";
-import { norm } from "../util";
+import { azar, norm } from "../util";
 import { E, alive, anfi, now } from "../estado";
 import { emitState } from "../red/conexion";
 import { checkOver, eliminate, maxRuedas, nextQ, stat } from "./partida";
@@ -47,7 +47,7 @@ export function newFuse(w = 0) {
   E.sala.pt.st = t;
   E.sala.pt.en = t + f;
   E.sala.pt.sur = sur;
-  anfi.exAt = sur ? t + sf + Math.random() * (f - sf) : t + f;
+  anfi.exAt = sur ? t + sf + azar(f - sf) : t + f;
   emitState();
 }
 export function patataAnswer(id: string, text: string) {

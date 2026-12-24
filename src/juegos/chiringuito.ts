@@ -2,7 +2,7 @@ import type { Chiringuito, Id, Mapa, Mensaje, PrivadoChiringuito } from "../tipo
 import PALABRAS from "../datos/palabras.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
-import { shuffle } from "../util";
+import { alAzar, azar, shuffle } from "../util";
 import { MOTORES, base, limpio, reloj, sinReloj, suma } from "./base";
 import { parecidas } from "./texto";
 
@@ -21,14 +21,14 @@ function reparte() {
   }
   // primero la categoría, para que las cortas salgan tanto como las largas
   const cats = [...new Set(libres.map((x) => x[0]))],
-    cat = cats[(Math.random() * cats.length) | 0],
+    cat = alAzar(cats),
     L = libres.filter((x) => x[0] === cat);
   secreto.cat = cat;
-  secreto.pal = L[(Math.random() * L.length) | 0][1];
+  secreto.pal = alAzar(L)[1];
   usadas.add(secreto.pal);
   secreto.imp = shuffle(E.sala.ord).slice(0, cuantosImpostores(E.sala.ord.length));
   secreto.votos = {};
-  const ini = (Math.random() * E.sala.ord.length) | 0,
+  const ini = azar(E.sala.ord.length),
     pts = E.sala.jg?.pts || {};
   E.sala.jg = {
     ...base("carta"),

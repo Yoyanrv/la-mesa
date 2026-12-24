@@ -1,3 +1,4 @@
+import { azar } from "../util";
 import type { Mensaje, MensajeAnfitrion } from "../tipos";
 import { type DataConnection, Peer } from "peerjs";
 import { E, OPTS, PID, anfi, aspectos, cleanSk, now } from "../estado";
@@ -44,7 +45,7 @@ export function cleanup() {
 export function create(tries = 0, tv = false) {
   cleanup();
   let c = "";
-  for (let i = 0; i < 4; i++) c += CH[(Math.random() * CH.length) | 0];
+  for (let i = 0; i < 4; i++) c += CH[azar(CH.length)];
   E.view = "joining";
   render();
   E.peer = new Peer(PID(c), OPTS);
@@ -130,7 +131,9 @@ export const SS = {
 export function myUid() {
   let u = SS.get("tunte.uid");
   if (!u) {
-    u = Math.random().toString(36).slice(2, 10);
+    u = azar(36 ** 6)
+      .toString(36)
+      .padStart(6, "0");
     SS.set("tunte.uid", u);
   }
   return u;
