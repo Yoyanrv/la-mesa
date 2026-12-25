@@ -28,7 +28,7 @@ import { parecidas } from "../src/juegos/texto";
 import { alAzar, azar } from "../src/util";
 import BULOS from "../src/datos/bulos.json";
 import PALABRAS from "../src/datos/palabras.json";
-import PARECIDAS from "../src/datos/parecidas.json";
+import PISTAS from "../src/datos/parecidas.json";
 import type {
   Ajustes,
   Borondon,
@@ -124,8 +124,8 @@ describe("contenidos", () => {
     const L = Object.values(PALABRAS).flat();
     expect(new Set(L).size).toBe(L.length);
   });
-  it("cada palabra tiene dos parecidas que no la cantan", () => {
-    const M = PARECIDAS as Record<string, string[]>;
+  it("cada palabra tiene dos pistas que no la cantan", () => {
+    const M = PISTAS as Record<string, string[]>;
     expect(Object.keys(M).sort((a, b) => a.localeCompare(b))).toEqual(
       Object.values(PALABRAS)
         .flat()
@@ -166,13 +166,13 @@ describe("El Chiringuito", () => {
     }
     for (const m of enviado[imp[0]] || []) expect(JSON.stringify(m.pj)).not.toContain(`"${pal}"`);
   });
-  it("el impostor ve una palabra parecida, y nadie más sabe cuál", () => {
+  it("el impostor ve una pista, y nadie más sabe cuál", () => {
     const ids = sala("chiringuito", 5),
       imp = ids.find((id) => P(id).imp),
       otro = ids.find((id) => id !== imp),
       { pal } = P(otro),
       { pista } = P(imp);
-    expect((PARECIDAS as Record<string, string[]>)[pal]).toContain(pista);
+    expect((PISTAS as Record<string, string[]>)[pal]).toContain(pista);
     expect(P(imp)).toMatchObject({ pal: null, cat: null });
     ids.filter((id) => id !== imp).forEach((id) => expect(P(id).pista).toBeNull());
     hastaVoto(ids);

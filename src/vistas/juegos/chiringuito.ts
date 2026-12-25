@@ -41,7 +41,7 @@ function carta(grande: boolean) {
     arriba: p.imp ? "No sabes la palabra" : `La palabra. Va de ${esc(p.cat)}`,
     nombre: p.imp ? "Eres el impostor" : esc(p.pal),
     texto: p.imp
-      ? `<p><b>Disimula</b> y saca la palabra por las pistas de los demás.</p>${p.pista ? `<p class="sabe parecida"><small>Se parece a…</small><strong>${esc(p.pista)}</strong></p>` : ""}${p.cat ? `<p class="sabe">Una ayuda: va de <b>${esc(p.cat)}</b>.</p>` : ""}${p.comp.length ? `<p class="sabe">También es impostor: <b>${lista(p.comp)}</b>.</p>` : ""}`
+      ? `<p><b>Disimula</b> y saca la palabra por las pistas de los demás.</p>${p.pista ? `<p class="sabe parecida"><small>Tu pista</small><strong>${esc(p.pista)}</strong></p>` : ""}${p.cat ? `<p class="sabe">Una ayuda: va de <b>${esc(p.cat)}</b>.</p>` : ""}${p.comp.length ? `<p class="sabe">También es impostor: <b>${lista(p.comp)}</b>.</p>` : ""}`
       : "<p>Da pistas que demuestren que la sabes, pero <b>sin ponérselo fácil al impostor</b>.</p>",
   });
 }
@@ -241,7 +241,7 @@ PANTALLAS.chiringuito = {
       });
     }
   },
-  pasos: `<p>Se ha pedido algo en el chiringuito y <b>todos sabéis qué es menos uno</b>: el impostor.</p><ol class="pasos"><li><b>Cada uno lee su comanda.</b> Sale la palabra. Al impostor le sale <b>otra que se le parece</b>, para que pueda disimular.</li><li><b>Por turnos, una pista de una palabra.</b> Que se note que lo sabes, pero sin regalarlo.</li><li><b>Votáis.</b> Si pilláis al impostor, aún puede salvarse adivinando la palabra.</li></ol><p><b>Puntos:</b> 2 para el impostor si se escapa y 1 si adivina la palabra. Para los demás, 1 si cae y 1 a quien lo haya votado.</p>`,
+  pasos: `<p>Se ha pedido algo en el chiringuito y <b>todos sabéis qué es menos uno</b>: el impostor.</p><ol class="pasos"><li><b>Cada uno lee su comanda.</b> Sale la palabra. Al impostor solo le sale <b>una palabra de pista</b>, para que pueda disimular.</li><li><b>Por turnos, una pista de una palabra.</b> Que se note que lo sabes, pero sin regalarlo.</li><li><b>Votáis.</b> Si pilláis al impostor, aún puede salvarse adivinando la palabra.</li></ol><p><b>Puntos:</b> 2 para el impostor si se escapa y 1 si adivina la palabra. Para los demás, 1 si cae y 1 a quien lo haya votado.</p>`,
   ajustes: (segL) => {
     return `<p class="lbl">Vueltas de pistas</p>${segL(
       "iv",
@@ -261,7 +261,7 @@ PANTALLAS.chiringuito = {
     )}<p class="lbl">Qué ve el impostor</p>${segL(
       "ipista",
       [
-        ["parecida", "Una parecida"],
+        ["parecida", "Una pista"],
         ["si", "El tema"],
         ["no", "Nada"],
       ],

@@ -1,6 +1,6 @@
 import type { Chiringuito, Id, Mapa, Mensaje, PrivadoChiringuito } from "../tipos";
 import PALABRAS from "../datos/palabras.json";
-import PARECIDAS from "../datos/parecidas.json";
+import PISTAS from "../datos/parecidas.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
 import { alAzar, azar, shuffle } from "../util";
@@ -13,8 +13,8 @@ const secreto = { pal: "", cat: "", pista: "", imp: [] as Id[], votos: {} as Map
 const usadas = new Set<string>();
 export const cuantosImpostores = (n: number) => (E.sala.set.imp === "2" && n >= 6 ? 2 : 1);
 
-/* lo que ve el impostor en vez de la palabra: otra que se le parece */
-const pistaDe = (pal: string) => alAzar((PARECIDAS as Mapa<string[]>)[pal]);
+/* lo que ve el impostor en vez de la palabra: otra del mismo estilo, sin decirle que se parece */
+const pistaDe = (pal: string) => alAzar((PISTAS as Mapa<string[]>)[pal]);
 
 function reparte() {
   const todas = Object.entries(PALABRAS as Mapa<string[]>).flatMap(([c, L]) => L.map((p) => [c, p]));
