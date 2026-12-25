@@ -202,8 +202,9 @@ export function enlazaEventos() {
     document
       .querySelectorAll<HTMLElement>("[data-mode]")
       .forEach((b) => (b.onclick = () => cfg({ k: "mode", v: b.dataset.mode })));
+    // solo los botones: el propio body también lleva data-juego
     document
-      .querySelectorAll<HTMLElement>("[data-juego]")
+      .querySelectorAll<HTMLElement>("button[data-juego]")
       .forEach((b) => (b.onclick = () => cfg({ k: "juego", v: b.dataset.juego })));
     document.querySelectorAll<HTMLElement>("[data-set]").forEach(
       (b) =>

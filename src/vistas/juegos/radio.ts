@@ -1,85 +1,105 @@
-import type { PrivadoRadio, Radio } from "../../tipos";
+import type { Id, PrivadoRadio, Radio } from "../../tipos";
 import BULOS from "../../datos/bulos.json";
-import { E } from "../../estado";
+import { E, colorOf, personaDe } from "../../estado";
+import { ordenPuntos } from "../../juegos/base";
 import { cartel } from "../../juegos/radio";
 import { esc } from "../../util";
 import { pluck, sfx } from "../../sonido/audio";
 import { confetti } from "../reacciones";
-import {
-  PANTALLAS,
-  type Marco,
-  espera,
-  ganadores,
-  gente,
-  juego,
-  lista,
-  marcador,
-  plural,
-  textoGana,
-  tiempo,
-} from "../mesa";
+import { avisa } from "../aviso";
+import { type Ficha, escena, fila, hasta, luego, podio, tarda } from "../escena";
+import { PANTALLAS, type Marco, ganadores, juego, lista, marcador, plural, quien, textoGana } from "../mesa";
 
 const J = () => E.sala.jg as Radio;
 const P = () => E.privJ as PrivadoRadio | null;
-const hueco = (q: string, r?: string) =>
-  `<p class="dato">${esc(q).replace("____", r ? `<mark>${esc(r)}</mark>` : '<span class="hueco">¿…?</span>')}</p>`;
+/* el dato sale en el dial de la radio; el hueco se rellena al descubrirse */
+const dial = (q: string, r = "") => {
+  const [a, b = ""] = esc(q).split("____");
+  return `<div class="aparato"><i class="altavoz"></i><p class="dato ${q.length > 110 ? "largo" : ""}">${a}${r || '<span class="hueco">¿…?</span>'}${b}</p><i class="altavoz"></i></div>`;
+};
+const puntos = (f: (id: Id) => Ficha = () => ({})) =>
+  fila((id) => ({ num: J().pts[id] || 0, ...f(id) }), ordenPuntos(J().pts));
+/* al destapar: primero los bulos, uno a uno, y al final la verdad */
+const EMPIEZA = 0.9,
+  PASO = 0.75;
+const mentiras = () =>
+  J()
+    .res.map((o, i) => ({ ...o, i }))
+    .filter((o) => !o.v)
+    // los que más han colado, para el final
+    .sort((a, b) => a.caen.length - b.caen.length || a.de.length - b.de.length);
+const caritas = (ids: Id[]) =>
+  `<span class="caritas">${ids.map((id) => `<span style="--c:${colorOf(id)}" title="${quien(id)}">${personaDe(id)}</span>`).join("")}</span>`;
 
 function vista(): Marco {
   const j = J(),
     p = P(),
     cifras = j.pide === "un año" || j.pide === "un número",
     hecho = j.listos.includes(E.myPeer),
-    meta = j.f === "fin" ? "Fin de la emisión" : `Noticia ${j.qn} de ${j.N}`;
+    pinta = (x: Parameters<typeof escena>[0], sigue?: string): Marco => ({
+      meta: "",
+      titulo: "",
+      entera: true,
+      sigue,
+      cuerpo: escena({ sub: `Noticia ${j.qn} de ${j.N}`, ...x }),
+      panel: marcador(),
+    });
   if (j.f === "escribe")
-    return {
-      meta,
+    return pinta({
       titulo: "Suelta un bulo",
-      cuerpo: `${hueco(j.q)}${tiempo()}${
+      centro: `<div class="emision">${dial(j.q)}${
         !juego()
-          ? espera("Cada uno está inventando su bulo.")
+          ? '<p class="cinta">Cada uno está inventando su bulo.</p>'
           : hecho
-            ? espera(`Tu bulo: «${esc(p?.mia)}».`)
-            : `<p class="pide">Escribe <b>${esc(j.pide)}</b>${cifras ? ", con cifras" : ""}. Que sea mentira, pero que cuele.</p><form class="ansrow" data-jf="bulo"><input data-keep="b${j.qn}" maxlength="50" autocomplete="off" aria-label="Tu bulo: ${esc(j.pide)}" ${j.pide === "un año" ? 'inputmode="numeric" pattern="[12][0-9]{3}" title="Un año de cuatro cifras" placeholder="Por ejemplo, 1950"' : cifras ? 'inputmode="numeric" pattern="[0-9.]{1,6}" title="Un número, con cifras" placeholder="Solo cifras"' : `placeholder="${esc(j.pide.replace(/^./, (c) => c.toUpperCase()))}"`}><button class="pri">Emitir</button></form><p class="avisoc" role="status">${p?.aviso ? "¡Esa es la verdad! No se lo digas a nadie e invéntate otra cosa." : ""}</p>`
-      }`,
-      panel: gente((id) => ({ nota: j.listos.includes(id) ? "Listo" : "Inventando…" })),
-    };
+            ? `<div class="casete mia"><b>${esc(p?.mia)}</b><small>Tu bulo, listo para salir en antena</small></div>`
+            : `<div class="nota-papel"><p>Escribe <b>${esc(j.pide)}</b>${cifras ? ", con cifras" : ""}. Que sea mentira, pero que cuele.</p><form class="ansrow" data-jf="bulo"><input data-keep="b${j.qn}" maxlength="50" autocomplete="off" aria-label="Tu bulo: ${esc(j.pide)}" ${j.pide === "un año" ? 'inputmode="numeric" pattern="[12][0-9]{3}" title="Un año de cuatro cifras" placeholder="Por ejemplo, 1950"' : cifras ? 'inputmode="numeric" pattern="[0-9.]{1,6}" title="Un número, con cifras" placeholder="Solo cifras"' : `placeholder="${esc(j.pide.replace(/^./, (c) => c.toUpperCase()))}"`}><button class="pri">Emitir</button></form><p class="avisoc" role="status">${p?.aviso ? "¡Esa es la verdad! No se lo digas a nadie e invéntate otra cosa." : ""}</p></div>`
+      }</div>`,
+      pie: puntos((id) => ({ lista: j.listos.includes(id) })),
+    });
   if (j.f === "vota")
-    return {
-      meta,
+    return pinta({
       titulo: "¿Cuál es la verdad?",
-      cuerpo: `${hueco(j.q)}${tiempo()}<div class="ops">${j.ops
+      centro: `<div class="emision">${dial(j.q)}<div class="casetes ${j.ops.length > 8 ? "muchas" : ""}">${j.ops
         .map((o, i) => {
           const mia = p?.no === i,
-            mi = p?.voto === i;
+            mi = p?.voto === i,
+            st = `style="--t:${(0.15 + i * 0.09).toFixed(2)}s"`;
           return juego() && !hecho && !mia
-            ? `<button data-ja="voto" data-v="${i}">${esc(o)}</button>`
-            : `<div class="${mi ? "mi" : ""} ${mia ? "mia" : ""}">${esc(o)}${mia ? "<small>tu bulo</small>" : mi ? "<small>tu voto</small>" : ""}</div>`;
+            ? `<button type="button" class="casete" ${st} data-ja="voto" data-v="${i}"><b>${esc(o)}</b></button>`
+            : `<div class="casete ${mi ? "mi" : ""} ${mia ? "mia" : ""}" ${st}><b>${esc(o)}</b>${mia ? "<small>Tu bulo</small>" : mi ? "<small>Tu voto</small>" : ""}</div>`;
         })
-        .join("")}</div>${hecho || !juego() ? espera(hecho ? "Has votado." : "Votando.") : ""}`,
-      panel: marcador(),
-    };
+        .join("")}</div></div>`,
+      pie: puntos((id) => ({ lista: j.listos.includes(id) })),
+    });
   if (j.f === "res") {
-    const L = j.res
-        .filter((o) => !o.v)
-        .sort((a, b) => b.caen.length - a.caen.length || b.de.length - a.de.length),
-      v = j.res.find((o) => o.v);
-    return {
-      meta,
-      titulo: "La verdad era…",
-      cuerpo: `${hueco(j.q, v.t)}<p class="verdad">${v.caen.length ? `Aciertan: <b>${lista(v.caen)}</b> (+2)` : "No ha acertado nadie."}</p><ul class="bulos">${L.map(
-        (o) =>
-          `<li class="${o.caen.length ? "cuela" : ""}"><b>${esc(cartel(o.t))}</b><small>${o.de.length ? "Autor: " + lista(o.de) : "Bulo de la casa"}. ${o.caen.length ? `Pican: ${lista(o.caen)}.` : "No ha picado nadie."}</small></li>`,
-      ).join("")}</ul>`,
-      panel: marcador(),
-      sigue: j.qn >= j.N ? "Ver el final" : "Siguiente noticia",
-    };
+    const M = mentiras(),
+      fin = EMPIEZA + M.length * PASO + 0.5,
+      v = j.res.find((o) => o.v),
+      cuando = (i: number) => EMPIEZA + M.findIndex((o) => o.i === i) * PASO;
+    return pinta(
+      {
+        titulo: `${hasta("La verdad era…", fin)}${tarda(v.caen.includes(E.myPeer) ? "¡La has pillado!" : v.caen.length ? "Esa era la verdad" : "No ha acertado nadie", fin)}`,
+        centro: `<div class="emision">${dial(j.q, `<span class="cambia">${hasta('<span class="hueco">¿…?</span>', fin)}${tarda(`<mark>${esc(v.t)}</mark>`, fin)}</span>`)}<div class="casetes ya ${j.res.length > 8 ? "muchas" : ""}">${j.res
+          .map((o, i) =>
+            o.v
+              ? `<div class="casete cierta" style="--t:${fin}s"><b>${esc(cartel(o.t))}</b><small>${tarda("¡Verdad!" + (o.caen.length ? " +2" : ""), fin)}</small>${tarda(caritas(o.caen), fin, "esquina")}</div>`
+              : `<div class="casete falsa ${o.caen.length ? "cuela" : ""}" style="--t:${cuando(i)}s"><b>${esc(cartel(o.t))}</b><small>${tarda(!o.de.length ? "Bulo de la casa" : o.de.length === 1 && o.de[0] === E.myPeer ? "Tu bulo" : `Bulo de ${lista(o.de)}`, cuando(i))}</small>${tarda(caritas(o.caen), cuando(i) + 0.2, "esquina")}</div>`,
+          )
+          .join("")}</div></div>`,
+        pie: tarda(
+          puntos((id) => ({ mas: j.delta[id] ? "+" + j.delta[id] : "" })),
+          fin + 0.5,
+          "ancho",
+        ),
+      },
+      j.qn >= j.N ? "Ver el final" : "Siguiente noticia",
+    );
   }
-  return {
-    meta,
-    titulo: textoGana(ganadores()),
-    cuerpo: `<p>${ganadores().length > 1 ? "Quienes mejor mienten y mejor detectan bulos" : "Quien mejor miente y mejor detecta bulos"} de la noche.</p>`,
-    panel: marcador("Clasificación"),
-  };
+  return pinta({
+    sub: "Fin de la emisión",
+    titulo: esc(textoGana(ganadores())),
+    centro: podio(ordenPuntos(j.pts), j.pts),
+  });
 }
 
 PANTALLAS.radio = {
@@ -87,8 +107,24 @@ PANTALLAS.radio = {
   vista,
   suena(f) {
     if (f === "escribe") [523, 659, 784].forEach((x, i) => pluck(x, i * 0.13, 0.12));
-    if (f === "vota") sfx.evt();
-    if (f === "res") sfx.reveal();
+    if (f === "vota") avisa("¡A votar!", juego() ? "¿Cuál es la verdad?" : "");
+    if (f === "res") {
+      const M = mentiras(),
+        yo = E.myPeer,
+        acierta = J().res.some((o) => o.v && o.caen.includes(yo));
+      M.forEach((o, i) =>
+        luego(EMPIEZA + i * PASO, () => {
+          if (o.caen.includes(yo)) sfx.no();
+          else pluck([392, 440, 494, 523, 587, 659, 698, 784][Math.min(7, i)], 0, 0.13);
+        }),
+      );
+      luego(EMPIEZA + M.length * PASO + 0.5, () => {
+        if (acierta) {
+          sfx.win();
+          confetti();
+        } else sfx.reveal();
+      });
+    }
     if (f === "fin") {
       sfx.win();
       confetti();

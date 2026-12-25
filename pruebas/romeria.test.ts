@@ -48,7 +48,7 @@ function mesa(...roles: Rol[]) {
 const CINCO: Rol[] = ["abuela", "nieto", "vecino", "chivato", "suegra"];
 const m = () => E.sala.rm;
 const espera = () => {
-  vi.setSystemTime(Date.now() + 10_000);
+  vi.setSystemTime(Date.now() + 11_000);
   relojRomeria(Date.now());
 };
 /* se propone un grupo y votan que sí los indicados */

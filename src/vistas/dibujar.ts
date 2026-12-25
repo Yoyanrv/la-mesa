@@ -7,7 +7,8 @@ import { endFin } from "./final";
 import { applyRoute, homeBus } from "../rutas/fondo";
 import { E, hostNow, jugador } from "../estado";
 import { cargaDatos } from "../respuestas/datos";
-import { efectosDeFase } from "./efectos";
+import { claveFase, efectosDeFase } from "./efectos";
+import { estrena, montaEscenario } from "./escena";
 import { vistaEntrando, vistaPortada, vistaSinAnfitrion } from "./portada";
 import { vistaSala } from "./sala";
 import { actualizaPapa, mueveCorro, recuerdaPapa } from "./papa";
@@ -22,12 +23,14 @@ export function render() {
   if (E.sala?.ph !== "over" && document.body.classList.contains("fin")) endFin();
   document.body.dataset.view = E.view === "room" && E.sala ? "room" : "home";
   document.body.dataset.juego = (E.view === "room" && E.sala?.juego) || ls.get("mesa.juego", "guaguas");
-  if (E.view !== "room" || E.sala?.ph !== "jm") document.body.classList.remove("entera", "menua");
+  if (E.view !== "room" || !["jm", "rm"].includes(E.sala?.ph))
+    document.body.classList.remove("entera", "menua");
   document.body.classList.toggle("tv", !!(E.view === "room" && E.isHost && E.sala?.tv));
   document.body.classList.toggle(
     "mando",
     !!(E.view === "room" && !E.isHost && E.sala?.tv && jugador(E.myPeer)),
   );
+  montaEscenario();
   applyRoute((E.view === "room" && E.sala?.set?.ruta) || ls.get("tunte.ruta", "tunte"));
   if (E.view === "room" && E.sala?.set?.ruta && ls.get("tunte.ruta", "") !== E.sala.set.ruta)
     ls.set("tunte.ruta", E.sala.set.ruta);
@@ -56,6 +59,7 @@ export function render() {
     campos = guardaCampos();
     app.innerHTML = html;
     colocaCharla(charla);
+    if (mesa) estrena(claveFase());
     efectosDeFase();
   } else {
     pintado = "";

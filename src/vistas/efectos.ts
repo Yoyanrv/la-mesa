@@ -1,11 +1,12 @@
 import type { Borondon, Chiringuito, Radio, Recado, Silbo } from "../tipos";
 import { pantalla } from "./mesa";
+import { sonidoRomeria } from "./romeria";
 import { esc } from "../util";
 import { finale } from "./final";
 import { T5 } from "../rutas/rutas";
 import { E, guaguaDe, hostNow, pname } from "../estado";
 import { revAt } from "../reglas/carrera";
-import { confetti } from "./reacciones";
+
 import { pluck, sfx } from "../sonido/audio";
 
 /* efectos al cambiar de fase */
@@ -60,6 +61,17 @@ export function zoomBus(id: string, ans: unknown, k: string | number) {
   document.body.append(e);
   setTimeout(() => e.remove(), 2300);
 }
+/* cambia cuando pasa algo nuevo, no con cada voto o cada mensaje */
+export const claveFase = () =>
+  [
+    E.sala.ph,
+    E.sala.qn,
+    E.sala.q?.r || "",
+    E.sala.pt?.said?.length || 0,
+    E.sala.pt?.ex || 0,
+    E.sala.rm ? E.sala.rm.f + E.sala.rm.hist.length : "",
+    E.sala.jg ? claveJuego() : "",
+  ].join("|");
 export function efectosDeFase() {
   if (!E.sala || E.view !== "room") return;
   const me = E.myPeer;
@@ -67,25 +79,13 @@ export function efectosDeFase() {
     if (lobN && E.sala.ord.length > lobN) sfx.join();
     lobN = E.sala.ord.length;
   } else lobN = 0;
-  let k =
-    E.sala.ph +
-    "|" +
-    E.sala.qn +
-    "|" +
-    (E.sala.q?.r || "") +
-    "|" +
-    (E.sala.pt?.said?.length || 0) +
-    "|" +
-    (E.sala.pt?.ex || 0) +
-    (E.sala.rm ? "|" + E.sala.rm.f + E.sala.rm.hist.length : "") +
-    (E.sala.jg ? "|" + claveJuego() : "");
+  const k = claveFase();
   if (k === fxKey) return;
   const prev = fxKey;
   fxKey = k;
   if (!prev) return;
   if (E.sala.ph === "rm") sonidoRomeria();
   if (E.sala.ph === "jm") {
-    subeSiHaceFalta(".jm .qbox");
     pantalla()?.suena(E.sala.jg.f);
   }
   if (E.sala.ph === "evt") sfx.evt();
@@ -138,30 +138,6 @@ function claveJuego() {
     JSON.stringify(j.diario?.at(-1)),
     j.ver?.filter((v) => v != null).length,
   ].join();
-}
-/* en el móvil, lo nuevo que hay que hacer siempre a la vista */
-function subeSiHaceFalta(s: string) {
-  const q = document.querySelector(s);
-  if (q && q.getBoundingClientRect().top < 0)
-    q.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" });
-}
-function sonidoRomeria() {
-  const m = E.sala.rm;
-  subeSiHaceFalta(".rom .qbox");
-  if (m.f === "rol") sfx.go();
-  if (m.f === "prop") sfx.pass();
-  if (m.f === "voto" || m.f === "caza") sfx.evt();
-  if (m.f === "recuento") sfx.reveal();
-  if (m.f === "saca") {
-    if (m.res[m.res.length - 1].ok) sfx.luna();
-    else burn();
-  }
-  if (m.f === "fin") {
-    if (m.fin.gana === "pueblo") {
-      sfx.win();
-      confetti();
-    } else sfx.out();
-  }
 }
 export const burn = () => {
   sfx.boom();

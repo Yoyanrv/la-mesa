@@ -102,7 +102,7 @@ export function vistaLobby() {
       juegos +
       (pj
         ? `<p class="lemaj">${ficha.lema}</p>${pj.antes?.(dis) || ""}<details data-d="com" ${abiertos.com === undefined ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc">${pj.pasos}</div></details>
-  <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>tiempo, partida y paisaje</small></span></summary>${pj.ajustes(segL)}
+  <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>tiempo y partida</small></span></summary>${pj.ajustes(segL)}
   <p class="lbl">Tiempo</p>${segL(
     "jt",
     [
@@ -111,9 +111,9 @@ export function vistaLobby() {
       ["no", "Sin límite"],
     ],
     "Tiempo",
-  )}<p class="lbl">Paisaje</p>${rutas}</details>`
+  )}</details>`
         : mesa
-          ? ajustesRomeria(segL, rutas)
+          ? ajustesRomeria(segL)
           : `    <p class="lbl">Ruta</p>${rutas}
     <p class="lbl">Modo</p>
     <div class="modes"><button ${dis} data-mode="carrera" class="${E.sala.mode === "carrera" ? "sel" : ""}">${MI.carrera}<b>Carrera</b><span>Una respuesta por ronda</span></button><button ${dis} data-mode="crono" class="${E.sala.mode === "crono" ? "sel" : ""}">${MI.crono}<b>Contrarreloj</b><span>Todas las que puedas</span></button><button ${dis} data-mode="patata" class="${E.sala.mode === "patata" ? "sel" : ""}">${MI.patata}<b>Papa caliente</b><span>Por turnos, que no se te queme</span></button></div>

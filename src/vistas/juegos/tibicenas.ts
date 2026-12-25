@@ -5,8 +5,9 @@ import { PERSONAJES, nocheTranquila, papelesNoche } from "../../juegos/tibicenas
 import { nombres } from "../../reglas/romeria";
 import { esc } from "../../util";
 import { sfx, tone } from "../../sonido/audio";
-import { HOGUERA, HUELLA, LUNA, NOMBRE_NOCHE, PAPEL_NOCHE, plaza } from "../../dibujos/noche";
+import { HOGUERA, HUELLA, LUNA, NOMBRE_NOCHE, PAPEL_NOCHE } from "../../dibujos/noche";
 import { avisa } from "../aviso";
+import { luego, tarda, volteo } from "../escena";
 import { confetti } from "../reacciones";
 import { render } from "../dibujar";
 import { PANTALLAS, type Marco, botonMenu, juego, lista, quien } from "../mesa";
@@ -200,14 +201,34 @@ function noche(): Fase {
       : `${confirma({ tibicena: tranquila ? "Tocar a" : "Llevarnos a", zahori: "Descubrir", santiguadora: "Proteger", cabrero: "Sospecho de", vecino: "Sospecho de", guanarteme: "Sospecho de", comadre: "Sospecho de", yerbera: hierba ? "Echar a" : "Sospecho de" }[p.rol], ya ? "Toca para cambiar" : "Toca a alguien")}${hierba ? '<button type="button" data-nada="noche">Hoy no</button>' : ""}`,
   };
 }
-/* quién ha salido, con su cara y su papel */
+/* quién ha salido: su cara, y luego la carta se da la vuelta y se ve qué era */
+const SALE = 1.1;
 function salen(ids: Id[]) {
   return `<div class="salen ${ids.length > 1 ? "varios" : ""}">${ids
-    .map((id) => {
-      const r = J().fuera.find((x) => x.id === id)?.rol;
-      return `<div><span class="av" style="--c:${colorOf(id)}">${personaDe(id)}${r ? cara(r) : ""}</span><b>${quien(id)}</b>${r ? `<small>${id === E.myPeer ? "Eras" : "Era"} ${minus(r)}</small>` : ""}</div>`;
+    .map((id, i) => {
+      const r = J().fuera.find((x) => x.id === id)?.rol,
+        t = SALE + i * 0.9,
+        foto = `<span class="quienes">${personaDe(id)}<b>${quien(id)}</b></span>`;
+      return r
+        ? volteo(
+            foto,
+            `<span class="quienes ${r === "tibicena" ? "malo" : "bueno"}">${PAPEL_NOCHE[r]}<b>${NOMBRE_NOCHE[r]}</b></span>`,
+            t,
+            "gorda",
+          )
+        : `<span class="volteo gorda fija"><span class="vd">${foto}</span></span>`;
     })
-    .join("")}</div>`;
+    .join("")}</div>${tarda(
+    `<p>${ids
+      .map((id) => {
+        const r = J().fuera.find((x) => x.id === id)?.rol;
+        return r
+          ? `<b>${quien(id)}</b> ${id === E.myPeer ? "eras" : "era"} ${minus(r)}`
+          : `<b>${quien(id)}</b> ${id === E.myPeer ? "te vas" : "se va"}`;
+      })
+      .join(". ")}</p>`,
+    SALE + ids.length * 0.9 - 0.3,
+  )}`;
 }
 const cae = (id: Id) => (J().ult?.ids.includes(id) ? "cae" : "");
 function fase(): Fase {
@@ -324,7 +345,7 @@ function vista(): Marco {
     titulo: "",
     entera: true,
     sigue: x.sigue,
-    cuerpo: `<div class="pueblo ${oscuro ? "oscuro" : ""} n${E.sala.ord.length}">${plaza(oscuro)}<div class="arriba"><div class="letrero"><b>${esc(x.titulo)}</b>${j.en ? `<div class="bar" data-st="${j.st}" data-en="${j.en}"><b></b></div>` : ""}</div><!--falta--></div><div class="ruedo">${x.gente}<div class="centro">${x.centro}</div></div><div class="abajoT">${mia}<div class="hacer">${x.pie || ""}${x.sigue ? "<!--mandos-->" : ""}</div></div>${botonMenu()}</div>`,
+    cuerpo: `<div class="pueblo escena ${oscuro ? "oscuro" : ""} n${E.sala.ord.length}"><div class="arriba"><div class="letrero"><b>${esc(x.titulo)}</b>${j.en ? `<div class="bar" data-st="${j.st}" data-en="${j.en}"><b></b></div>` : ""}</div><!--falta--></div><div class="ruedo">${x.gente}<div class="centro">${x.centro}</div></div><div class="abajoT">${mia}<div class="hacer">${x.pie || ""}${x.sigue ? "<!--mandos-->" : ""}</div></div>${botonMenu()}</div>`,
     panel: `<p class="lbl">En esta partida</p>${reparto(j.papeles)}${cronica()}`,
   };
 }
@@ -397,9 +418,11 @@ PANTALLAS.tibicenas = {
       aullido();
     }
     if (f === "amanecer" || f === "recuento" || f === "disparo") {
-      if (j.ult.ids.includes(E.myPeer)) sfx.out();
-      else if (j.ult.ids.length) sfx.lose();
-      else sfx.reveal();
+      if (!j.ult.ids.length) sfx.reveal();
+      else {
+        sfx.lose();
+        luego(SALE + 0.3, j.ult.ids.includes(E.myPeer) ? sfx.out : sfx.reveal);
+      }
     }
     if (f === "voto") avisa("¡A votar!", vivo() ? "¿A quién echáis?" : "");
     if (f === "cabrero") {

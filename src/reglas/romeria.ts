@@ -146,7 +146,8 @@ function abreSaca() {
   m.res.push({ ok, fallos });
   m.hist[m.hist.length - 1].fallos = fallos;
   m.f = "saca";
-  m.nx = now() + 7500;
+  // deja tiempo para destapar las cartas una a una
+  m.nx = now() + 10500;
 }
 /* lo que avanza solo, tras enseñar un resultado */
 export function relojRomeria(t: number) {

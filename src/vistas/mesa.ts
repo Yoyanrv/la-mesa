@@ -41,36 +41,6 @@ export const lista = (ids: Id[]) => esc(nombres(ids));
 export const juego = () => !!jugador(E.myPeer);
 export const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
-/* quién falta se saca de lo que es público, así que vale para todos los móviles */
-export function espera(hecho: string) {
-  const L = motor()
-    .pendientes()
-    .filter((id) => id !== E.myPeer);
-  return `<p class="sent">${hecho}${L.length ? ` Falta${L.length > 1 ? "n" : ""} ${lista(L)}.` : ""}</p>`;
-}
-
-export const tiempo = () => {
-  const j = E.sala.jg;
-  return j.en
-    ? `<div class="bar" data-st="${j.st}" data-en="${j.en}"><b></b></div><p class="secs"><span data-st="${j.st}" data-en="${j.en}"></span> s</p>`
-    : "";
-};
-/* la gente, en tarjetas; con acción, se pueden tocar */
-export function gente(
-  f: (id: Id) => { nota?: string; cls?: string; toca?: string } = () => ({}),
-  ids: Id[] = E.sala.ord,
-) {
-  return `<div class="gente">${ids
-    .map((id) => {
-      const x = f(id),
-        cls = `per ${x.cls || ""} ${id === E.myPeer ? "yo" : ""} ${E.sala.pl[id].off ? "ido" : ""}`,
-        dentro = `<span class="fig">${personaDe(id)}</span><b>${quien(id)}</b><small>${E.sala.pl[id].off ? "Se ha ido" : x.nota || ""}</small>`;
-      return x.toca
-        ? `<button type="button" class="${cls}" data-ja="${x.toca}" data-to="${esc(id)}">${dentro}</button>`
-        : `<div class="${cls}">${dentro}</div>`;
-    })
-    .join("")}</div>`;
-}
 export function marcador(titulo = "Puntos") {
   const { pts, delta } = E.sala.jg;
   let puesto = 0,
@@ -138,8 +108,7 @@ export function vistaMesa() {
     return `<section class="jgo jm entera j-${E.sala.juego} f-${j.f}">${m.cuerpo.replace("<!--mandos-->", boton + vuelve + (fin ? rxBar() : "")).replace("<!--falta-->", falta && `<div class="avisos">${falta}</div>`)}<div class="cajon">${m.panel || ""}${charla}${fuera}</div></section>`;
   return `<section class="jgo jm j-${E.sala.juego} f-${j.f}"><div class="game ${m.panel ? "" : "solo"}"><div class="qbox"><div class="meta"><span>${m.meta}</span></div><p class="q">${esc(m.titulo)}</p>${falta}${m.cuerpo}${boton}${vuelve}</div>${m.panel ? `<div class="panel mesa">${m.panel}</div>` : ""}</div><div class="abajo">${fin ? rxBar() : ""}${charla}${fuera}</div></section>`;
 }
-export function enlazaMesa() {
-  enlazaComunes();
+export function enlazaMenu() {
   document.body.classList.toggle("menua", menu);
   document.querySelectorAll<HTMLElement>("[data-menu]").forEach((b) => {
     b.onclick = () => {
@@ -148,6 +117,15 @@ export function enlazaMesa() {
       b.setAttribute("aria-expanded", String(menu));
     };
   });
+}
+/* tocar fuera del menú lo cierra */
+addEventListener("pointerdown", (e) => {
+  if (!menu || (e.target as Element).closest?.(".cajon, .rhead, .menub, #snd, dialog, .modal")) return;
+  document.querySelector<HTMLElement>("[data-menu]")?.click();
+});
+export function enlazaMesa() {
+  enlazaComunes();
+  enlazaMenu();
   document.querySelectorAll<HTMLElement>("[data-ja]").forEach((b) => {
     b.onclick = () => act({ t: "jg", a: b.dataset.ja, to: b.dataset.to, v: b.dataset.v });
   });

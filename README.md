@@ -19,6 +19,8 @@ No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y 
 
 Las reglas de cada juego salen explicadas en la propia sala, por si hace tiempo que no jugáis.
 
+Cada juego se juega a pantalla completa y en su sitio: la barra de un chiringuito al atardecer, un estudio de radio, un corcho lleno de papeles, un barranco, el camino de la romería, la plaza de un pueblo o una mesa de madera. Los resultados se destapan poco a poco, con cartas que se dan la vuelta.
+
 > [!IMPORTANT]
 > **Son versiones caseras de juegos que ya existen, no ideas originales mías.** Las hice para jugar con mis amigos.
 >
@@ -393,7 +395,7 @@ Cada vez que se suben cambios, GitHub Actions comprueba los tipos, pasa las prue
 
 ## Añadir un juego
 
-Cada juego son dos archivos: las reglas en `src/juegos/` y la pantalla en `src/vistas/juegos/`. La sala, el código QR, el tiempo, los avisos de quien se va y el cambio de anfitrión son comunes (`src/juegos/base.ts` y `src/vistas/mesa.ts`). Después se añade su ficha en `src/coleccion.ts`.
+Cada juego son dos archivos: las reglas en `src/juegos/` y la pantalla en `src/vistas/juegos/`. El fondo se dibuja en `src/dibujos/escenarios.ts`, y las piezas comunes (la gente, las cartas que se dan la vuelta) están en `src/vistas/escena.ts`. La sala, el código QR, el tiempo, los avisos de quien se va y el cambio de anfitrión son comunes (`src/juegos/base.ts` y `src/vistas/mesa.ts`). Después se añade su ficha en `src/coleccion.ts`.
 
 ## Personalizar los contenidos
 

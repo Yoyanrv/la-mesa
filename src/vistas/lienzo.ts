@@ -68,7 +68,7 @@ function marca() {
 function monta() {
   caja = document.createElement("div");
   caja.className = "lienzo";
-  caja.innerHTML = `${marco("")}<div class="tintas" role="group" aria-label="Color">${TINTAS.map((c, i) => `<button type="button" data-tin="${i}" style="--c:${c}" aria-label="${NOMBRES[i]}"></button>`).join("")}</div><div class="utiles"><div role="group" aria-label="Grosor">${GROSORES.map((g, i) => `<button type="button" data-gro="${i}" aria-label="Trazo ${["fino", "medio", "gordo"][i]}"><i style="--g:${6 + i * 7}px"></i></button>`).join("")}</div><button type="button" data-hoja>Pintar la hoja</button><button type="button" data-des="1">Deshacer</button><button type="button" data-des="todo">Borrar todo</button></div>`;
+  caja.innerHTML = `${marco("")}<div class="tintas" role="group" aria-label="Color">${TINTAS.map((c, i) => `<button type="button" data-tin="${i}" style="--c:${c}" aria-label="${NOMBRES[i]}"></button>`).join("")}</div><div class="utiles"><div role="group" aria-label="Grosor">${GROSORES.map((g, i) => `<button type="button" data-gro="${i}" aria-label="Trazo ${["fino", "medio", "gordo"][i]}"><i style="--g:${6 + i * 7}px"></i></button>`).join("")}</div><button type="button" data-hoja aria-label="Pintar toda la hoja">Fondo</button><button type="button" data-des="1">Deshacer</button><button type="button" data-des="todo">Borrar</button></div>`;
   const svg = caja.querySelector("svg"),
     punto = (e: PointerEvent) => {
       const r = svg.getBoundingClientRect(),
