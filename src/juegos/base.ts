@@ -17,6 +17,8 @@ export interface Motor {
   privado(id: Id): unknown;
   olvida(): void;
   acabada(): boolean;
+  /* quién no puede escribir en la charla ahora mismo */
+  mudo?(id: Id): boolean;
   /* relevo: con lo que recuerda cada uno, deja la partida lista para seguir */
   recupera(recuerdos: Map<Id, unknown>): void;
 }

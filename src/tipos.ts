@@ -2,7 +2,8 @@
 import type { DataConnection } from "peerjs";
 
 export type Id = string;
-export type Juego = "guaguas" | "romeria" | "chiringuito" | "radio" | "recado" | "silbo";
+export type Juego =
+  "guaguas" | "romeria" | "chiringuito" | "radio" | "recado" | "silbo" | "tibicenas" | "borondon";
 export type Modo = "carrera" | "crono" | "patata";
 /* lobby: sala · evt: sorpresa · q: pregunta · rev: respuestas · res: resultado
    cr y crr: contrarreloj y su final · pt y boom: papa caliente · over: fin · rm: La Romería (sus fases van en rm.f)
@@ -105,6 +106,12 @@ export interface Ajustes {
   ipista: SiNo;
   /* Radio Macuto: preguntas */
   rn: number;
+  /* Tibicenas: primera noche sin víctimas, enseñar el papel de quien se va y Cabrero */
+  tcal: SiNo;
+  tver: SiNo;
+  tcab: SiNo;
+  /* San Borondón: puntos para ganar */
+  smeta: number;
   ruta: string;
   cats: string[];
 }
@@ -336,6 +343,75 @@ export interface Silbo extends Partida {
 }
 export interface PrivadoSilbo {
   clave: Casilla[];
+}
+
+export type RolNoche = "tibicena" | "vecino" | "zahori" | "santiguadora" | "cabrero";
+export type Salida = "noche" | "voto" | "cabrero";
+/* carta · noche · amanecer · dia · voto · recuento · cabrero · disparo · fin */
+export interface Tibicenas extends Partida {
+  n: number;
+  papeles: RolNoche[];
+  vivos: Id[];
+  fuera: { id: Id; n: number; como: Salida; rol: RolNoche | null }[];
+  ult?: { id: Id | null; como: Salida };
+  /* a quién vota cada uno; vacío, a nadie */
+  votos?: Mapa<Id | "">;
+  vuelve?: "dia" | "noche";
+  gana?: "pueblo" | "tibicenas";
+  todos?: Mapa<RolNoche>;
+}
+export interface PrivadoTibicenas {
+  rol: RolNoche;
+  manada: Id[];
+  vistos: [Id, boolean][];
+  ultima: Id | "";
+  elige: Id | "" | null;
+  ellos: Mapa<Id | "">;
+  voto: Id | "" | null;
+  todos: Mapa<RolNoche> | null;
+}
+
+export type CartaIsla = "alisio" | "tesoro" | "caminos" | "cosecha" | "acaparar";
+/* fundar · tirar · descarte · calima · robo · juega · fin
+   las cantidades van siempre en este orden: madera, barro, queso, papas y piedra */
+export interface Borondon extends Partida {
+  hex: { t: number; n: number }[];
+  puertos: { e: number; t: number }[];
+  calima: number;
+  orden: Id[];
+  turno: number;
+  /* cuántas fundaciones van y el último cruce fundado, del que sale la pista */
+  fund: number;
+  ultima?: number;
+  meta: number;
+  casas: Record<number, [Id, 1 | 2]>;
+  pistas: Record<number, Id>;
+  dados: [number, number] | null;
+  tiradas: number;
+  cobra: Mapa<number[]>;
+  /* cuántas cartas tiene cada uno, nunca cuáles */
+  nman: Mapa<number>;
+  ncar: Mapa<number>;
+  nali: Mapa<number>;
+  largo: Mapa<number>;
+  larga: Id | null;
+  vientos: Id | null;
+  banco: number[];
+  quedan: number;
+  usadas: CartaIsla[];
+  jugada: boolean;
+  gratis: number;
+  tira?: Mapa<number>;
+  robar?: Id[];
+  vuelve?: "tirar" | "juega";
+  oferta?: { da: number[]; pide: number[]; si: Id[]; no: Id[] };
+  diario: { id: Id | null; que: string; a?: Id; n?: number[] }[];
+  gana?: Id;
+  tesoros?: Mapa<number>;
+}
+export interface PrivadoBorondon {
+  mano: number[];
+  cartas: { t: CartaIsla; nueva: boolean }[];
 }
 
 /* todo lo que el anfitrión envía a los demás */

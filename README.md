@@ -14,6 +14,8 @@ No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y 
 | ✏️ **El Recado** | Una frase que pasa de mano en mano, un rato escrita y otro dibujada | 3 a 10 |
 | ⛰️ **El Silbo** | Dos bandos: con una sola palabra tienes que hacer que acierten varias | 4 a 10 |
 | 🧺 **La Romería** | Papeles secretos: entre vosotros hay liantes que quieren aguar la fiesta | 5 a 10 |
+| 🐺 **Tibicenas** | Hombres lobo: de noche se llevan a alguien, de día el pueblo busca quiénes son | 5 a 10 |
+| 🏝️ **San Borondón** | Un tablero para construir, comerciar y poblar la isla antes que nadie | 2 a 4 |
 
 Las reglas de cada juego salen explicadas en la propia sala, por si hace tiempo que no jugáis.
 
@@ -26,6 +28,8 @@ Las reglas de cada juego salen explicadas en la propia sala, por si hace tiempo 
 > - **El Recado** es el teléfono escacharrado con dibujos, como *Telestrations* o *Gartic Phone*.
 > - **El Silbo** copia la mecánica de *Código Secreto* (*Codenames*), de Vlaada Chvátil.
 > - **La Romería** copia la mecánica de *The Resistance: Avalon*, un juego de mesa de Don Eskridge.
+> - **Tibicenas** copia la mecánica de *Los hombres lobo* o *Mafia*, un juego creado por Dimitry Davidoff.
+> - **San Borondón** copia la mecánica de *Catan*, un juego de mesa de Klaus Teuber.
 > - Los nombres, los textos, los dibujos y el código son propios. No he usado sus marcas, logos ni ilustraciones.
 > - **No es oficial** ni tiene relación con sus autores, y **no tiene ánimo de lucro**: ni anuncios, ni pagos, ni recogida de datos.
 > - Si te gustan, **juega a los originales**. Si sus autores prefieren que esto no esté publicado, lo retiraré sin problema.
@@ -86,11 +90,49 @@ Hay que sacar adelante la romería del pueblo en **cinco encargos**, pero hay li
 | El Cuñado (opcional) | Liantes | La Abuela no lo descubre |
 | El Despistado (opcional) | Liantes | No conoce a los suyos, ni ellos a él |
 
+## 🐺 Tibicenas
+
+Los **tibicenas** son los perros demonio de las leyendas de Gran Canaria. Hay alguno entre vosotros y solo ellos saben quiénes son.
+
+1. **De noche**, todos tocan a alguien en su móvil, así nadie se delata. Los tibicenas eligen a quién se llevan.
+2. **De día**, se ve quién falta y se habla.
+3. **Se vota.** Quien más votos tenga se va; si hay empate, nadie. Y vuelve la noche.
+
+**Gana el pueblo** si echa a todos los tibicenas. **Ganan ellos** si llegan a ser tantos como los demás. Hay un tibicena de 5 a 6 personas, dos de 7 a 9 y tres con 10.
+
+| Papel | Qué tiene de especial |
+|---|---|
+| El Zahorí | Cada noche descubre si una persona es tibicena |
+| La Santiguadora | Cada noche protege a alguien, nunca a la misma persona dos noches seguidas |
+| El Cabrero (opcional) | Si se va, puede llevarse a alguien |
+| Vecinos | Solo su voto |
+
+Se puede elegir si la primera noche es tranquila y si se enseña el papel de quien se va. Quien ya está fuera lo ve todo, pero no puede escribir en la charla.
+
+## 🏝️ San Borondón
+
+La octava isla, la que aparece y desaparece. El tablero cambia en cada partida.
+
+1. **Tiras los dados.** Cada terreno con ese número da una carta a quien tenga una casa en sus esquinas, y dos si es un pueblo.
+2. **Cambias** lo que te sobre con los demás o con el banco (4 por 1, o 3 y 2 por 1 con puerto).
+3. **Construyes.** Entre dos casas tiene que haber al menos dos tramos.
+
+| Se construye | Cuesta | Da |
+|---|---|---|
+| Pista | madera y barro | Llegar más lejos |
+| Casa | madera, barro, queso y papas | 1 punto |
+| Pueblo | 2 de papas y 3 de piedra | 2 puntos, y cobra doble |
+| Carta sorpresa | queso, papas y piedra | Alisios, Tesoro, Caminos reales, Buena cosecha o Acaparador |
+
+La pista más larga (desde 5 tramos) y quien más Alisios haya jugado (desde 3) suman 2 puntos cada uno. **Con un 7 llega la calima**: quien tenga más de 7 cartas suelta la mitad, y quien ha tirado tapa un terreno y roba una carta. Gana el primero que llega a 10 puntos, o a 7 u 8 si queréis una partida más corta.
+
+Juegan los cuatro primeros de la sala y los demás miran.
+
 ---
 
 ## 🔒 Cómo se guardan los secretos
 
-- **Cada móvil recibe solo lo suyo:** su papel, su palabra, la página que le toca o la clave si silba. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
+- **Cada móvil recibe solo lo suyo:** su papel, su palabra, sus cartas, la página que le toca o la clave si silba. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
 - Al entrar, cada navegador da una **clave aleatoria**, para que nadie pueda volver a entrar haciéndose pasar por otro y ver su papel.
 - **Si quien lleva la sala se va**, otro la coge: cada móvil le cuenta lo que sabe y con eso se recompone la partida.
 - **Límite conocido:** no hay servidor, así que el navegador que lleva la sala sí tiene todos los secretos en memoria. No los enseña, pero alguien con conocimientos podría mirarlos. Con la sala en la tele, ningún jugador los tiene.
@@ -314,7 +356,7 @@ la-mesa/
 │   ├── estado.ts         ← estado compartido de la partida
 │   ├── red/              ← conexión entre navegadores y relevo del anfitrión
 │   ├── coleccion.ts      ← nombre de la colección y lista de juegos
-│   ├── juegos/           ← reglas de El Chiringuito, Radio Macuto, El Recado y El Silbo
+│   ├── juegos/           ← reglas de El Chiringuito, Radio Macuto, El Recado, El Silbo, Tibicenas y San Borondón
 │   ├── reglas/           ← La Romería y los tres modos de Tunte
 │   ├── respuestas/       ← listas, corrector, datos aparte y Wikipedia
 │   ├── datos/            ← preguntas, respuestas, palabras, bulos y recados, en JSON
@@ -364,11 +406,6 @@ Cada juego son dos archivos: las reglas en `src/juegos/` y la pantalla en `src/v
 Una prueba avisa si una pregunta se queda sin sus cinco niveles. Después, `npm run build` y sube la carpeta `docs/`.
 
 ---
-
-## Próximos juegos
-
-- [ ] Hombres lobo
-- [ ] Un juego de tablero con recursos e intercambios
 
 ## Créditos
 

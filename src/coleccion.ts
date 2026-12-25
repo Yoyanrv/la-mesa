@@ -9,6 +9,7 @@ export interface FichaJuego {
   /* a qué se parece, para reconocerlo a la primera */
   d: string;
   min: number;
+  max?: number;
   /* de qué va, en una frase */
   lema: string;
   empezar: string;
@@ -61,6 +62,23 @@ export const JUEGOS: FichaJuego[] = [
     min: 5,
     lema: "Entre vosotros hay liantes que quieren aguar la fiesta. Descubridlos antes de que sea tarde.",
     empezar: "Repartir papeles",
+  },
+  {
+    id: "tibicenas",
+    n: "Tibicenas",
+    d: "Hombres lobo",
+    min: 5,
+    lema: "De noche, los perros demonio se llevan a alguien. De día, el pueblo busca quiénes son.",
+    empezar: "Repartir papeles",
+  },
+  {
+    id: "borondon",
+    n: "San Borondón",
+    d: "Poblar la isla",
+    min: 2,
+    max: 4,
+    lema: "Ha aparecido la octava isla: construye, comercia y puéblala antes que nadie.",
+    empezar: "Desembarcar",
   },
 ];
 export const fichaDe = (j: Juego | undefined) => JUEGOS.find((x) => x.id === j) || JUEGOS[0];

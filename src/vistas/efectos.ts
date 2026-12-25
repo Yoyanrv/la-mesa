@@ -1,4 +1,4 @@
-import type { Chiringuito, Radio, Recado, Silbo } from "../tipos";
+import type { Borondon, Chiringuito, Radio, Recado, Silbo } from "../tipos";
 import { pantalla } from "./mesa";
 import { esc } from "../util";
 import { finale } from "./final";
@@ -122,7 +122,7 @@ export function efectosDeFase() {
 }
 /* cuándo ha pasado algo nuevo en un juego de mesa */
 function claveJuego() {
-  const j = E.sala.jg as Partial<Chiringuito & Radio & Recado & Silbo>;
+  const j = E.sala.jg as Partial<Omit<Borondon, "f">> & Partial<Chiringuito & Radio & Recado & Silbo>;
   return [
     j.f,
     j.ron,
@@ -132,6 +132,10 @@ function claveJuego() {
     j.c,
     j.pags?.length,
     j.hist?.length,
+    j.tiradas,
+    j.fund,
+    !!j.oferta,
+    JSON.stringify(j.diario?.at(-1)),
     j.ver?.filter((v) => v != null).length,
   ].join();
 }

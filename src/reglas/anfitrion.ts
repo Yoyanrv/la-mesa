@@ -8,7 +8,7 @@ import { indiceDatos } from "../respuestas/datos";
 import { advance2, endRound, finish, score, startRound } from "./carrera";
 import { afterBoom, explode, patataAnswer, patataVeto } from "./papa";
 import { relojRomeria, romAct } from "./romeria";
-import { actJuego, relojJuego } from "../juegos/base";
+import { actJuego, motor, relojJuego } from "../juegos/base";
 import { beginCR, crAnswer, endCR, startCR } from "./contrarreloj";
 import { RX, showRx } from "../vistas/reacciones";
 import { tickSound } from "../vistas/efectos";
@@ -41,6 +41,7 @@ export function hostAct(id: Id, d: Mensaje) {
       .trim()
       .slice(0, 160);
     if (!v || !E.sala.pl[id] || (E.sala.ph !== "rm" && E.sala.ph !== "jm")) return;
+    if (E.sala.ph === "jm" && motor()?.mudo?.(id)) return;
     E.sala.charla = [...(E.sala.charla || []), [id, v] as [Id, string]].slice(-40);
     emitState();
     return;

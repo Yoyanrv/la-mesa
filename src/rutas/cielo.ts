@@ -1,4 +1,4 @@
-import type { Mapa } from "../tipos";
+import type { Mapa, Tibicenas } from "../tipos";
 import { $ } from "../util";
 import { starG } from "../dibujos/paisajes";
 import { E } from "../estado";
@@ -62,7 +62,14 @@ export function skyTime() {
   }
   let p = 0;
   if (E.view === "room" && E.sala && E.sala.ph !== "lobby" && E.sala.ord.length) {
-    if (E.sala.ph === "over") p = 1;
+    if (E.sala.juego === "tibicenas") {
+      // aquí la noche va y viene
+      skyMax = 0;
+      p =
+        { noche: 1, amanecer: 0.12, fin: (E.sala.jg as Tibicenas).gana === "pueblo" ? 0.05 : 1 }[
+          E.sala.jg?.f
+        ] ?? 0.05;
+    } else if (E.sala.ph === "over") p = 1;
     else if (E.sala.rm) p = E.sala.rm.f === "fin" ? 1 : Math.min(0.8, E.sala.rm.res.length * 0.18);
     else {
       const n = E.sala.ord.length,

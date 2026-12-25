@@ -115,7 +115,7 @@ export function vistaMesa() {
         ? `<button class="${boton ? "seg2" : "pri big"}" data-cfg="again">Volver a la sala</button>`
         : `<p class="note">Quien lleva la sala decide si se juega otra.</p>`
       : "";
-  return `<section class="jgo jm j-${E.sala.juego} f-${j.f}"><div class="game ${m.panel ? "" : "solo"}"><div class="qbox"><div class="meta"><span>${m.meta}</span></div><p class="q">${esc(m.titulo)}</p>${falta}${m.cuerpo}${boton}${vuelve}</div>${m.panel ? `<div class="panel mesa">${m.panel}</div>` : ""}</div><div class="abajo">${fin ? rxBar() : ""}${p.charla ? '<div id="charla"></div>' : ""}${canEdit() && !fin ? `<button class="link acabar" data-cfg="fuera">Dejar la partida a medias</button>` : ""}</div></section>`;
+  return `<section class="jgo jm j-${E.sala.juego} f-${j.f}"><div class="game ${m.panel ? "" : "solo"}"><div class="qbox"><div class="meta"><span>${m.meta}</span></div><p class="q">${esc(m.titulo)}</p>${falta}${m.cuerpo}${boton}${vuelve}</div>${m.panel ? `<div class="panel mesa">${m.panel}</div>` : ""}</div><div class="abajo">${fin ? rxBar() : ""}${p.charla && !motor().mudo?.(E.myPeer) ? '<div id="charla"></div>' : ""}${canEdit() && !fin ? `<button class="link acabar" data-cfg="fuera">Dejar la partida a medias</button>` : ""}</div></section>`;
 }
 export function enlazaMesa() {
   enlazaComunes();

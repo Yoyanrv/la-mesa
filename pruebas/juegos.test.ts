@@ -6,12 +6,36 @@ import "../src/juegos/chiringuito";
 import { esVerdad } from "../src/juegos/radio";
 import { ALTO, ANCHO, cadenaDe, limpiaDibujo, pasosDe } from "../src/juegos/recado";
 import "../src/juegos/silbo";
+import { cuantosTibicenas, papelesNoche } from "../src/juegos/tibicenas";
+import { HAY, puntos, recuento, turnoDe } from "../src/juegos/borondon";
+import {
+  CAMINOS,
+  COSTE,
+  CRUCES,
+  HEX,
+  VOLCAN,
+  cambios,
+  caminos,
+  cruces,
+  cuantas,
+  llega,
+  pistaLarga,
+  reparteIsla,
+  valeCasa,
+  valePista,
+  valePueblo,
+} from "../src/juegos/isla";
 import { parecidas } from "../src/juegos/texto";
-import { azar } from "../src/util";
+import { alAzar, azar } from "../src/util";
 import BULOS from "../src/datos/bulos.json";
 import PALABRAS from "../src/datos/palabras.json";
 import type {
   Ajustes,
+  Borondon,
+  PrivadoBorondon,
+  PrivadoTibicenas,
+  RolNoche,
+  Tibicenas,
   Chiringuito,
   Conexion,
   Id,
@@ -363,5 +387,369 @@ describe("El Silbo", () => {
     ids.filter((id) => id !== a && id !== b).forEach((id) => hace(id, "rec", { d: { clave: buena } }));
     expect(j().f).toBe("toca");
     expect(priv<PrivadoSilbo>(b).clave).toEqual(buena);
+  });
+});
+
+describe("Tibicenas", () => {
+  const j = () => E.sala.jg as Tibicenas;
+  const P = (id: Id) => priv<PrivadoTibicenas>(id);
+  const con = (rol: RolNoche) => E.sala.ord.filter((id) => P(id).rol === rol);
+  function empieza(n: number, set: Partial<Ajustes> = {}) {
+    const ids = sala("tibicenas", n, { tcal: "no", ...set });
+    ids.forEach((id) => hace(id, "visto"));
+    expect(j().f).toBe("noche");
+    return ids;
+  }
+  /* todos tocan a alguien; los tibicenas, a la presa */
+  function noche(presa: Id, cura?: Id) {
+    for (const id of j().vivos.slice()) {
+      const r = P(id).rol,
+        otro = j().vivos.find((x) => x !== id && P(x).rol !== "tibicena");
+      hace(id, "noche", {
+        to:
+          r === "tibicena"
+            ? presa
+            : r === "santiguadora"
+              ? cura || (P(id).ultima === id ? con("tibicena")[0] : id)
+              : otro,
+      });
+    }
+  }
+  const votan = (to: Id | "") =>
+    j()
+      .vivos.slice()
+      .forEach((id) => hace(id, "voto", { to: to === id ? "" : to }));
+  const pasa = () => tarde(10);
+
+  it("salen los papeles que tocan", () => {
+    for (let n = 5; n <= 10; n++) {
+      const L = papelesNoche(n, { tcab: "si" });
+      expect(L).toHaveLength(n);
+      expect(L.filter((x) => x === "tibicena")).toHaveLength(cuantosTibicenas(n));
+      expect(cuantosTibicenas(n) * 2).toBeLessThan(n);
+    }
+  });
+  it("a nadie le llega nada de los demás", () => {
+    empieza(8);
+    const [a, b] = con("tibicena"),
+      z = con("zahori")[0];
+    expect(P(a).manada).toEqual([b]);
+    hace(z, "noche", { to: a });
+    hace(a, "noche", { to: z });
+    expect(P(z).vistos).toEqual([[a, true]]);
+    expect(P(b).ellos[a]).toBe(z);
+    for (const id of E.sala.ord) {
+      const p = P(id);
+      if (p.rol !== "tibicena") expect([p.manada, p.ellos]).toEqual([[], {}]);
+      if (id !== z) expect(p.vistos).toEqual([]);
+      expect(p.todos).toBeNull();
+    }
+    for (const s of publico()) {
+      const jg = JSON.parse(s).jg;
+      delete jg.papeles;
+      expect(JSON.stringify(jg)).not.toMatch(/tibicena|zahori|santiguadora|cabrero|vistos|elige/);
+    }
+  });
+  it("la lista pública de papeles va siempre en el mismo orden", () => {
+    empieza(7);
+    expect(j().papeles).toEqual(papelesNoche(7, { tcab: "si" }));
+  });
+  it("quien atacan se va, y desde fuera lo ve todo", () => {
+    empieza(6, { tcab: "no" });
+    const v = con("vecino")[0];
+    noche(v);
+    expect(j()).toMatchObject({ f: "amanecer", ult: { id: v, como: "noche" } });
+    expect(P(v).todos[con("tibicena")[0]]).toBe("tibicena");
+    pasa();
+    expect(j().f).toBe("dia");
+    hace(v, "voto", { to: con("zahori")[0] });
+    expect(j().listos).toEqual([]);
+  });
+  it("la Santiguadora salva, pero no dos noches seguidas a la misma persona", () => {
+    empieza(7, { tcab: "no" });
+    const v = con("vecino")[0],
+      s = con("santiguadora")[0];
+    noche(v, v);
+    expect(j().ult.id).toBeNull();
+    expect(j().vivos).toHaveLength(7);
+    pasa();
+    motor().sigue();
+    votan("");
+    expect(j()).toMatchObject({ f: "recuento", ult: { id: null } });
+    pasa();
+    expect(j()).toMatchObject({ f: "noche", n: 2 });
+    hace(s, "noche", { to: v });
+    expect(P(s).elige).toBeNull();
+  });
+  it("los tibicenas tienen que coincidir, y pueden cambiar hasta entonces", () => {
+    empieza(8);
+    const [a, b] = con("tibicena"),
+      [x, y] = con("vecino");
+    j().vivos.forEach((id) => {
+      if (P(id).rol !== "tibicena") hace(id, "noche", { to: id === x ? y : x });
+    });
+    hace(a, "noche", { to: x });
+    hace(b, "noche", { to: y });
+    expect(j().f).toBe("noche");
+    hace(b, "noche", { to: a });
+    expect(P(b).elige).toBe(y);
+    hace(b, "noche", { to: x });
+    expect(j().f).toBe("amanecer");
+  });
+  it("la primera noche tranquila no cae nadie", () => {
+    empieza(7, { tcal: "si" });
+    noche(con("vecino")[0]);
+    expect(j()).toMatchObject({ f: "amanecer", ult: { id: null } });
+    expect(j().vivos).toHaveLength(7);
+  });
+  it("el Cabrero se lleva a alguien por delante", () => {
+    empieza(7);
+    const c = con("cabrero")[0],
+      [t] = con("tibicena");
+    noche(c);
+    pasa();
+    expect(j().f).toBe("cabrero");
+    hace(t, "lleva", { to: con("vecino")[0] }); // solo elige el Cabrero
+    expect(j().f).toBe("cabrero");
+    hace(c, "lleva", { to: t });
+    expect(j()).toMatchObject({ f: "disparo", ult: { id: t, como: "cabrero" } });
+    pasa();
+    expect(j().f).toBe("dia");
+  });
+  it("gana el pueblo al echar al último, y los tibicenas al igualarse", () => {
+    empieza(5, { tcab: "no" });
+    noche(con("vecino")[0]);
+    pasa();
+    motor().sigue();
+    votan(con("tibicena")[0]);
+    pasa();
+    expect(j()).toMatchObject({ f: "fin", gana: "pueblo" });
+    empieza(5, { tcab: "no" });
+    noche(con("vecino")[0]);
+    pasa();
+    motor().sigue();
+    votan(con("zahori")[0]);
+    pasa();
+    noche(con("vecino").find((x) => j().vivos.includes(x)));
+    pasa();
+    expect(j()).toMatchObject({ f: "fin", gana: "tibicenas" });
+  });
+  it("si no se enseña el papel, tampoco viaja", () => {
+    empieza(6, { tcab: "no", tver: "no" });
+    noche(con("vecino")[0]);
+    expect(j().fuera[0].rol).toBeNull();
+  });
+  it("tras un relevo cada uno conserva su papel y el que falta se deduce", () => {
+    const ids = empieza(7),
+      antes = Object.fromEntries(ids.map((id) => [id, structuredClone(P(id))]));
+    E.sala.pl.ana.off = true;
+    E.myPeer = "leo";
+    empiezaRelevo(antes.leo);
+    ids.slice(2).forEach((id) => hace(id, "rec", { d: antes[id] }));
+    expect(j().f).toBe("noche");
+    ids.forEach((id) => expect(P(id).rol).toBe(antes[id].rol));
+  });
+});
+
+describe("San Borondón", () => {
+  const j = () => E.sala.jg as Borondon;
+  const P = (id: Id) => priv<PrivadoBorondon>(id);
+  const yo = () => turnoDe(j());
+  const suma5 = (m: number[]) => m.reduce((a, b) => a + b, 0);
+  const uno = (r: number, n = 1) => [0, 0, 0, 0, 0].map((_, i) => (i === r ? n : 0));
+  function funda() {
+    while (j().f === "fundar") {
+      const id = yo();
+      if (j().ultima == null)
+        hace(id, "casa", { v: String(alAzar(cruces((v) => valeCasa(j(), id, v, true)))) });
+      else hace(id, "pista", { v: String(alAzar(caminos((e) => valePista(j(), id, e, j().ultima)))) });
+    }
+  }
+  /* un jugador de prueba: hace algo legal al azar y, cuando no puede, pasa */
+  function mueve() {
+    const s = j(),
+      id = yo(),
+      m = P(id).mano;
+    if (s.f === "tirar") return hace(id, "tira");
+    if (s.f === "descarte") {
+      for (const x of Object.keys(s.tira)) {
+        if (j().f !== "descarte" || j().listos.includes(x)) continue;
+        const c = [0, 0, 0, 0, 0],
+          mm = P(x).mano;
+        while (suma5(c) < s.tira[x]) {
+          const r = azar(5);
+          if (c[r] < mm[r]) c[r]++;
+        }
+        hace(x, "descarta", { d: c });
+      }
+      return;
+    }
+    if (s.f === "calima") return hace(id, "calima", { v: String((s.calima + 1 + azar(18)) % 19) });
+    if (s.f === "robo") return hace(id, "roba", { to: alAzar(s.robar) });
+    const hay = cuantas(s, id),
+      pu = hay.pueblo < 4 ? cruces((v) => valePueblo(s, id, v)) : [],
+      ca = hay.casa < 5 ? cruces((v) => valeCasa(s, id, v, false)) : [],
+      pi = hay.pista < 15 ? caminos((e) => valePista(s, id, e)) : [],
+      carta = P(id).cartas.find((c) => !c.nueva && c.t !== "tesoro");
+    if (carta && !s.jugada) {
+      const d = carta.t === "cosecha" ? uno(azar(5), 2) : uno(azar(5));
+      hace(id, "usa", { v: carta.t, d });
+      if (j().jugada) return;
+    }
+    if (s.gratis && pi.length) return hace(id, "pista", { v: String(alAzar(pi)) });
+    if (pu.length && llega(m, COSTE.pueblo)) return hace(id, "pueblo", { v: String(pu[0]) });
+    if (ca.length && llega(m, COSTE.casa)) return hace(id, "casa", { v: String(alAzar(ca)) });
+    if (llega(m, COSTE.carta) && s.quedan && azar(2)) return hace(id, "compra");
+    if (pi.length && !ca.length && llega(m, COSTE.pista)) return hace(id, "pista", { v: String(alAzar(pi)) });
+    const k = cambios(s, id),
+      sobra = m.findIndex((n, r) => n >= k[r] + 1),
+      falta = m.indexOf(0);
+    if (sobra >= 0 && falta >= 0)
+      return hace(id, "banca", { d: { da: uno(sobra, k[sobra]), pide: uno(falta) } });
+    hace(id, "pasa");
+  }
+
+  it("la isla tiene la forma que debe", () => {
+    expect([HEX.length, CRUCES.length, CAMINOS.length]).toEqual([19, 54, 72]);
+    expect(CAMINOS.filter((c) => c.hex.length === 1)).toHaveLength(30);
+    CRUCES.forEach((c) => {
+      expect(c.vec.length).toBe(c.cam.length);
+      expect(c.vec.length).toBeGreaterThanOrEqual(2);
+    });
+    for (let i = 0; i < 40; i++) {
+      const s = reparteIsla();
+      expect(s.hex.filter((h) => h.t === VOLCAN && h.n === 0)).toHaveLength(1);
+      expect(new Set(s.puertos.flatMap((p) => [CAMINOS[p.e].a, CAMINOS[p.e].b])).size).toBe(18);
+      CAMINOS.forEach((c) => {
+        const alto = c.hex.filter((h) => [6, 8].includes(s.hex[h].n));
+        expect(alto.length).toBeLessThan(2);
+      });
+    }
+  });
+  it("al fundar va y vuelve, y la segunda casa cobra", () => {
+    const ids = sala("borondon", 3),
+      orden: Id[] = [];
+    while (j().f === "fundar") {
+      const id = yo();
+      orden.push(id);
+      const v = alAzar(cruces((x) => valeCasa(j(), id, x, true)));
+      hace(
+        ids.find((x) => x !== id),
+        "casa",
+        { v: String(v) },
+      ); // no es su turno
+      expect(j().casas[v]).toBeUndefined();
+      hace(id, "casa", { v: String(v) });
+      hace(id, "casa", { v: String(alAzar(cruces((x) => valeCasa(j(), id, x, true)))) }); // toca pista
+      hace(id, "pista", { v: String(alAzar(caminos((e) => valePista(j(), id, e, v)))) });
+    }
+    const [a, b, c] = j().orden;
+    expect(orden).toEqual([a, b, c, c, b, a]);
+    expect(Object.keys(j().casas)).toHaveLength(6);
+    expect(j().f).toBe("tirar");
+    expect(suma5(ids.map((id) => suma5(P(id).mano)))).toBe(suma5(j().banco.map((n) => HAY - n)));
+  });
+  it("las partidas enteras acaban, no se crea ni se pierde nada y no se filtra ninguna mano", () => {
+    for (let k = 0; k < 6; k++) {
+      sala("borondon", 2 + (k % 3), { jt: "no" });
+      funda();
+      let n = 0;
+      while (j().f !== "fin" && n++ < 6000) {
+        mueve();
+        expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
+        j().orden.forEach((id) => {
+          expect(P(id).mano.every((x) => x >= 0)).toBe(true);
+          expect(j().nman[id]).toBe(suma5(P(id).mano));
+        });
+      }
+      expect(j().f).toBe("fin");
+      expect(puntos(j(), j().gana) + j().tesoros[j().gana]).toBeGreaterThanOrEqual(10);
+      expect(publico().some((s) => /"mano"|"cartas"|"mazo"/.test(s))).toBe(false);
+    }
+  }, 60000);
+  it("no deja construir sin pagar ni pegado a otra casa", () => {
+    sala("borondon", 2, { jt: "no" });
+    funda();
+    const id = yo();
+    j().f = "juega";
+    hace(id, "pueblo", { v: Object.keys(j().casas).find((v) => j().casas[+v][0] === id) });
+    expect(Object.values(j().casas).every((c) => c[1] === 1)).toBe(true);
+    const v = +Object.keys(j().casas)[0];
+    CRUCES[v].vec.forEach((x) => expect(valeCasa(j(), id, x, true)).toBe(false));
+  });
+  it("una oferta solo se cierra con quien la acepta y puede pagarla", () => {
+    sala("borondon", 3, { jt: "no" });
+    funda();
+    let n = 0;
+    // se juega hasta que alguien tenga algo que cambiar por algo distinto de otro
+    const trato = () => {
+      if (j().f !== "juega") return null;
+      const a = yo(),
+        r = P(a).mano.findIndex((x) => x > 0);
+      for (const b of j().orden)
+        if (b !== a) {
+          const s = P(b).mano.findIndex((x, i) => x > 0 && i !== r);
+          if (r >= 0 && s >= 0) return { a, b, r, s };
+        }
+      return null;
+    };
+    while (!trato() && n++ < 500) mueve();
+    const { a, b, r, s } = trato(),
+      c = j().orden.find((x) => x !== a && x !== b),
+      antes = [P(a).mano, P(b).mano];
+    hace(a, "ofrece", { d: { da: uno(r), pide: uno(r) } });
+    expect(j().oferta).toBeUndefined();
+    hace(a, "ofrece", { d: { da: uno(r, 19), pide: uno(s) } });
+    expect(j().oferta).toBeUndefined();
+    hace(a, "ofrece", { d: { da: uno(r), pide: uno(s) } });
+    hace(a, "cierra", { to: b });
+    expect(P(a).mano).toEqual(antes[0]);
+    hace(b, "acepta");
+    hace(c, "no");
+    hace(a, "cierra", { to: c });
+    expect(P(a).mano).toEqual(antes[0]);
+    hace(a, "cierra", { to: b });
+    expect(P(a).mano).toEqual(antes[0].map((x, i) => x - +(i === r) + +(i === s)));
+    expect(P(b).mano).toEqual(antes[1].map((x, i) => x + +(i === r) - +(i === s)));
+  });
+  it("la pista larga no repite tramos y la corta la casa de otro", () => {
+    sala("borondon", 2);
+    const [a, b] = j().orden,
+      v = HEX[9].v;
+    const lado = (i: number) =>
+      CAMINOS.findIndex(
+        (c) => (c.a === v[i] && c.b === v[(i + 1) % 6]) || (c.b === v[i] && c.a === v[(i + 1) % 6]),
+      );
+    for (let i = 0; i < 6; i++) j().pistas[lado(i)] = a;
+    expect(pistaLarga(j(), a)).toBe(6);
+    delete j().pistas[lado(5)];
+    expect(pistaLarga(j(), a)).toBe(5);
+    j().casas[v[2]] = [b, 1];
+    expect(pistaLarga(j(), a)).toBe(3);
+    expect(pistaLarga(j(), b)).toBe(0);
+  });
+  it("si se acaba el tiempo o alguien se va, la partida sigue", () => {
+    sala("borondon", 3);
+    for (let i = 0; i < 20; i++) tarde(155);
+    expect(j().tiradas).toBeGreaterThan(1);
+    const id = yo();
+    E.sala.pl[id].off = true;
+    motor().sinEllos([id]);
+    if (j().f !== "descarte") expect(yo()).not.toBe(id);
+    expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
+  });
+  it("tras un relevo, la mano de quien se fue sale por descarte", () => {
+    const ids = sala("borondon", 4, { jt: "no" });
+    funda();
+    for (let i = 0; i < 60 && j().f !== "fin"; i++) mueve();
+    const antes = Object.fromEntries(ids.map((id) => [id, structuredClone(P(id))]));
+    E.sala.pl.ana.off = true;
+    E.myPeer = "leo";
+    empiezaRelevo(antes.leo);
+    hace("eva", "rec", { d: antes.eva });
+    hace("dani", "rec", { d: antes.dani });
+    ids.forEach((id) => expect(P(id).mano).toEqual(antes[id].mano));
+    ["leo", "eva", "dani"].forEach((id) => expect(P(id).cartas).toEqual(antes[id].cartas));
+    expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
   });
 });

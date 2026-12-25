@@ -3439,7 +3439,7 @@ body.fin #tod .nt {
 }
 .eligej {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0 0 16px;
 }
@@ -4299,6 +4299,16 @@ body[data-juego="silbo"] {
   --js: #cdeedb;
   --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='17'%3E%3Cpath d='M0 17V12l18-8 14 6L54 1l20 10 16-5 22 8 20-9 18 7v5z' fill='%232f8a57'/%3E%3Cpath d='M0 17v-2l26-5 24 4 30-6 28 7 22-4 20 4v2z' fill='%23fff'/%3E%3C/svg%3E");
 }
+body[data-juego="tibicenas"] {
+  --jb: #1b2140;
+  --js: #cfd5f2;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='130' height='17'%3E%3Cpath d='M0 17V13l14-7 9 5 12-9 9 10 13-4 6-7 4 6 8-6 1 8 14 5 14-9 12 7 14-4v9z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body[data-juego="borondon"] {
+  --jb: #0f5c8c;
+  --js: #cbe6f6;
+  --tira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='17'%3E%3Cpath d='M0 17V9q10-9 20 0t20 0v8z' fill='%2328bdb4'/%3E%3Cpath d='M0 17v-3q10-8 20 0t20 0v3z' fill='%23fff'/%3E%3C/svg%3E");
+}
 .jgo .qbox .meta {
   border-radius: var(--r) var(--r) 0 0;
 }
@@ -4933,4 +4943,401 @@ body.tv .hojas {
 .tablero .larga span {
   font-size: 0.84em;
   letter-spacing: -0.02em;
+}
+
+@media (max-width: 480px) {
+  .eligej {
+    gap: 6px;
+  }
+  .eligej button {
+    padding: 8px 2px 7px;
+  }
+  .eligej b {
+    font-size: 13px;
+    letter-spacing: -0.01em;
+  }
+  .eligej small {
+    font-size: 11.5px;
+  }
+}
+
+/* Tibicenas */
+.per.apagado {
+  opacity: 0.72;
+}
+.per.apagado .fig {
+  filter: grayscale(1);
+}
+.per.apagado b {
+  text-decoration: line-through;
+}
+.enjuego {
+  margin-top: 14px;
+}
+.cronica {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+}
+.cronica li {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+
+/* San Borondón */
+.cosa {
+  width: 22px;
+  height: 22px;
+  vertical-align: -5px;
+}
+.isla {
+  margin: 8px 0 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #2b8fd0;
+}
+.isla > svg {
+  display: block;
+  width: 100%;
+  max-height: 68vh;
+}
+.isla text {
+  font-family: inherit;
+}
+.isla .sitio {
+  cursor: pointer;
+}
+.isla .pt {
+  fill: #fff;
+  fill-opacity: 0.88;
+  stroke: #17253f;
+  stroke-width: 0.05;
+}
+.isla .s-calima .pt {
+  fill-opacity: 0.12;
+  stroke: #fff;
+  stroke-width: 0.07;
+  stroke-dasharray: 0.2 0.12;
+}
+.isla .s-pueblo .pt {
+  fill-opacity: 0.25;
+}
+.isla .s-calima.sel .pt {
+  fill: #e6b872;
+  fill-opacity: 0.6;
+  stroke: #17253f;
+}
+.isla .sitio.sel:not(.s-calima) .pt {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.07;
+  r: 0.42px;
+}
+.isla .sitio:hover:not(.sel) .pt {
+  fill: #ffe08a;
+  fill-opacity: 0.9;
+}
+.isla .sitio:focus {
+  outline: none;
+}
+.isla .sitio:focus-visible .pt {
+  stroke: #ffc629;
+  stroke-width: 0.12;
+}
+.isla .calima,
+.isla .fant,
+.isla .sale {
+  pointer-events: none;
+}
+.isla .sale circle:first-child {
+  animation: sale 0.9s 2;
+}
+@keyframes sale {
+  50% {
+    stroke: #ffc629;
+    stroke-opacity: 1;
+    stroke-width: 0.16;
+  }
+}
+.dicho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.dicho p {
+  margin: 0;
+}
+.dados {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+.dado {
+  width: 42px;
+  height: 42px;
+}
+.par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.par button {
+  min-height: 52px;
+  padding: 8px;
+}
+.par.turno {
+  margin-top: 12px;
+}
+.mano,
+.pasitos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.mano > div {
+  display: grid;
+  justify-items: center;
+  background: #fff8e6;
+  border: 2px solid #eadbb6;
+  border-radius: 12px;
+  padding: 6px 2px 5px;
+  line-height: 1.1;
+}
+.mano .cosa {
+  width: 32px;
+  height: 32px;
+}
+.mano b {
+  font-size: 21px;
+  font-weight: 800;
+}
+.mano small {
+  font-size: 13px;
+  color: #6a5a34;
+}
+.mano .cero {
+  background: var(--soft);
+  border-color: transparent;
+}
+.mano .cero .cosa {
+  opacity: 0.45;
+}
+.mano .cero b,
+.mano .cero small {
+  color: var(--mu);
+}
+.obras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.obra {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  text-align: left;
+  padding: 8px 11px;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.obra small {
+  color: var(--mu);
+  font-weight: 500;
+  font-size: 13.5px;
+}
+.obra.sel {
+  border-color: var(--blue);
+  background: #e3f0fc;
+}
+.obra:disabled {
+  opacity: 1;
+  background: var(--soft);
+}
+.obra:disabled b,
+.obra:disabled .precio {
+  opacity: 0.55;
+}
+.precio .cosa {
+  width: 19px;
+  height: 19px;
+  margin-right: 1px;
+}
+.trato {
+  margin-top: 12px;
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 4px 12px 10px;
+}
+.pasitos > div {
+  display: grid;
+  gap: 4px;
+}
+.pasitos button {
+  color: var(--ink);
+  min-height: 0;
+  padding: 5px 0;
+  width: 100%;
+  line-height: 1.1;
+}
+.pasitos [data-mas] {
+  display: grid;
+  justify-items: center;
+  background: #fff;
+}
+.pasitos [data-mas] .cosa {
+  width: 30px;
+  height: 30px;
+}
+.pasitos [data-menos] {
+  min-height: 34px;
+  font-size: 20px;
+}
+.pasitos .hay [data-mas] {
+  background: #fff3c4;
+  border-color: var(--sun);
+  opacity: 1;
+}
+.oferta {
+  background: #fff3c4;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+.oferta p {
+  margin: 0 0 8px;
+}
+.oferta .pri + .pri {
+  margin-top: 6px;
+}
+.ncosa {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ncosa + .ncosa {
+  margin-left: 6px;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.cartas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.cartas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 6px 8px 6px 11px;
+  line-height: 1.2;
+}
+.cartas .cosa {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.cartas span {
+  flex: 1;
+}
+.cartas small {
+  display: block;
+  color: var(--mu);
+  font-size: 13.5px;
+}
+.cartas button {
+  min-height: 40px;
+  padding: 4px 14px;
+}
+.colonos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.colonos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--soft);
+  border: 3px solid transparent;
+  border-radius: 14px;
+  padding: 5px 12px 5px 7px;
+  line-height: 1.25;
+}
+.colonos .toca {
+  border-color: var(--sun);
+  background: #fff8e0;
+}
+.colonos .pj-r {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex: none;
+  box-shadow: 0 0 0 2px #17253f;
+}
+.colonos div {
+  flex: 1;
+  min-width: 0;
+}
+.colonos .yo b {
+  color: var(--blue);
+}
+.colonos div > span {
+  display: block;
+  color: var(--mu);
+  font-size: 14px;
+}
+.colonos div > .cobra {
+  color: #0e5a37;
+}
+.colonos i {
+  display: inline-block;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  background: #ffe08a;
+  color: #4d3a00;
+  border-radius: 7px;
+  padding: 0 7px;
+  margin: 2px 4px 0 0;
+}
+.colonos em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 25px;
+}
+.diario {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-size: 15px;
+  color: #44536b;
+}
+@media (min-width: 861px) {
+  .j-borondon .game {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isla .sale circle:first-child {
+    animation: none;
+  }
+}
+body.tv .isla > svg {
+  max-height: 44vh;
 }

@@ -1,7 +1,7 @@
 import type { Mapa, Rol } from "../tipos";
 
 /* Los personajes de La Romería: bustos planos sobre un mismo cuerpo */
-interface Cara {
+export interface Cara {
   /* fondo, piel y ropa */
   f: string;
   p: string;
@@ -12,11 +12,11 @@ interface Cara {
   boca?: string;
   encima?: string;
 }
-const OJOS =
+export const OJOS =
   '<circle cx="50.500" cy="56" r="2.700" fill="#23180f"/><circle cx="69.500" cy="56" r="2.700" fill="#23180f"/>';
-const cejas = (c: string, a = 0) =>
+export const cejas = (c: string, a = 0) =>
   `<path d="M45 ${49 + a}q5.500-3.500 11 0M64 ${49}q5.500-3.500 11 ${a}" stroke="${c}" stroke-width="2.600" fill="none" stroke-linecap="round"/>`;
-const sonrisa = (c = "#8c3b2c") =>
+export const sonrisa = (c = "#8c3b2c") =>
   `<path d="M51 68q9 8 18 0" stroke="${c}" stroke-width="2.800" fill="none" stroke-linecap="round"/>`;
 /* cachorro canario: el sombrero de fieltro negro */
 const cachorro = (t = "") =>
@@ -108,7 +108,7 @@ const CARAS: Record<Rol, Cara> = {
       '<path d="M35 42C33 20 50 16 60 16S87 20 85 42Z" fill="#3a3a48"/><path d="M34 36h52v8H34z" fill="#51515f"/>',
   },
 };
-function busto(c: Cara) {
+export function busto(c: Cara) {
   return `<svg class="pj-r" viewBox="0 0 120 120" aria-hidden="true"><path d="M0 0h120v120H0z" fill="${c.f}"/><circle cx="60" cy="66" r="50" fill="#fff" fill-opacity=".35"/>${c.detras || ""}<path d="M13 120C14 96 32 87 60 87S106 96 107 120Z" fill="${c.r}"/><path d="M50 74h20v13q-10 9-20 0Z" fill="${c.p}"/><path d="M50 80q10 6 20 0v4q-10 6-20 0Z" fill="#000" fill-opacity=".1"/>${c.ropa || ""}<circle cx="34.500" cy="58" r="5" fill="${c.p}"/><circle cx="85.500" cy="58" r="5" fill="${c.p}"/><path d="M35 52C35 34 46 29 60 29S85 34 85 52 76 85 60 85 35 70 35 52Z" fill="${c.p}"/>${c.ojos}<path d="M60 58l-2.500 6h4" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${c.boca}${c.encima || ""}</svg>`;
 }
 export const personaje = (rol: Rol) => busto(CARAS[rol]);

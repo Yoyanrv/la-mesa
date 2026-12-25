@@ -42,6 +42,10 @@ export function lobbyState(prev?: Sala): Sala {
       imp: "1",
       ipista: "si",
       rn: 7,
+      tcal: "si",
+      tver: "si",
+      tcab: "si",
+      smeta: 10,
       ruta: ls.get("tunte.ruta", "tunte"),
       cats: CATEGORIAS.slice(),
       ...prev?.set,
@@ -57,7 +61,8 @@ export const EQUIPOS = [
 export const equipoDe: Mapa<number> = {};
 export const teamsOn = () => E.sala?.juego === "guaguas" && E.sala.set.eq === "si";
 /* en los juegos de mesa caben siempre 10; en las guaguas lo decide un ajuste */
-export const sitios = () => (E.sala.juego === "guaguas" ? E.sala.set.max || 10 : 10);
+export const sitios = () =>
+  E.sala.juego === "guaguas" ? E.sala.set.max || 10 : fichaDe(E.sala.juego).max || 10;
 export function teamSums() {
   const t = [0, 0];
   E.sala.ord.forEach((id) => {
