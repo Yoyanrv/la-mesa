@@ -105,6 +105,8 @@ export function abrePuente(sala: string, llega: (cn: Conexion) => void) {
   const lineas = new Map<string, Mqtt>();
   const escucha = (url: string, espera = 2000) => {
     if (!vivo) return;
+    // si llega a conectar, la próxima espera vuelve a ser corta
+    let proxima = espera;
     const enlaces = new Map<string, { cn: Enlace; pub: Uint8Array }>(),
       saluda = async (cid: string, suya: Uint8Array) => {
         const antes = enlaces.get(cid),
@@ -125,7 +127,9 @@ export function abrePuente(sala: string, llega: (cn: Conexion) => void) {
     const m = mqtt(url, {
       id: "lm" + nombre(18),
       tema: tema(sala),
-      lista: () => (espera = 2000),
+      lista() {
+        proxima = 2000;
+      },
       mensaje(b) {
         const cid = new TextDecoder().decode(b.subarray(1, 1 + CID)),
           d = b.subarray(1 + CID);
@@ -141,7 +145,7 @@ export function abrePuente(sala: string, llega: (cn: Conexion) => void) {
         lineas.delete(url);
         enlaces.forEach((x) => x.cn.cae());
         enlaces.clear();
-        if (vivo) setTimeout(() => escucha(url, Math.min(30000, espera * 2)), espera);
+        if (vivo) setTimeout(() => escucha(url, Math.min(30000, proxima * 2)), proxima);
       },
     });
     lineas.set(url, m);

@@ -1,7 +1,7 @@
 import type { CambioAjuste, Id, Juego, Mapa, Mensaje, Modo } from "../tipos";
 import { CATEGORIAS } from "../datos/banco";
 import { ic } from "../dibujos/guaguas";
-import { esc, ls } from "../util";
+import { $, esc, ls } from "../util";
 import { DEST, T1 } from "../rutas/rutas";
 import { ROUTES } from "../rutas/niveles";
 import { E, anfi } from "../estado";
@@ -74,15 +74,22 @@ export function vistaPortada() {
     <p class="lead2">${ficha.lema}</p>
     <p class="lbl">¿A qué jugamos? <span class="cnt">se puede cambiar luego</span></p>${eligeJuego("data-hj", jg)}
     <label class="lbl" for="nm">Tu nombre</label>
-    <div class="quien"><input id="nm" maxlength="16" placeholder="${esMovil() ? "Tu nombre" : "Cómo te verán los demás"}" value="${esc(E.miNombre)}" autocomplete="off">
+    <div class="quien"><input id="nm" maxlength="16" placeholder="${esMovil() ? "Tu nombre" : "Cómo te verán los demás"}" autocomplete="off">
     <button type="button" id="dressb" class="link dl">${E.dress ? "Cerrar vestidor" : jg === "guaguas" ? "Tunear mi guagua" : "Elegir mi cara"}</button></div>
     ${E.dress ? vistaVestidor() : ""}
     ${E.joinErr ? `<p class="err" style="margin:12px 0 0">${esc(E.joinErr)}</p>` : ""}
     <button class="pri" id="mk" type="button">Crear sala</button>
     <label class="lbl" for="cd">¿Te han pasado un código?</label>
-    <div class="row"><input id="cd" maxlength="4" placeholder="${esMovil() ? "Código" : "4 letras"}" value="${esc(E.codigo)}" autocomplete="off" class="code"><button id="jn">Entrar</button></div>
+    <div class="row"><input id="cd" maxlength="4" placeholder="${esMovil() ? "Código" : "4 letras"}" autocomplete="off" class="code"><button id="jn">Entrar</button></div>
     <button type="button" id="tvb" class="tvb">${ic("tv")}Poner la sala en la tele</button>
   </form></section>`;
+}
+/* lo que ya se sabe se escribe en los campos como texto, no dentro del HTML */
+export function rellenaPortada() {
+  const n = $("#nm"),
+    c = $("#cd");
+  if (n) n.value = E.miNombre;
+  if (c) c.value = E.codigo;
 }
 export function vistaEntrando() {
   const c = esc(E.codigo),

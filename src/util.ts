@@ -46,6 +46,10 @@ export const shuffle = <T>(a: T[]): T[] => {
   }
   return a;
 };
+/* deja solo las letras de un código de sala */
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export const soloLetras = (s: string): string =>
+  Array.from(s.toUpperCase(), (c) => ABC[ABC.indexOf(c)] ?? "").join("");
 export const ls = {
   get<T>(k: string, d: T): T {
     try {

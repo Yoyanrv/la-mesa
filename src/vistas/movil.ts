@@ -47,7 +47,7 @@ export function enlazaPestanas() {
 export function subePaisaje() {
   const cielo = $<HTMLElement>("#sky"),
     f = $("#hf"),
-    c = parseFloat(document.documentElement.style.getPropertyValue("--road")) || 0;
+    c = Number.parseFloat(document.documentElement.style.getPropertyValue("--road")) || 0;
   if (!cielo) return;
   const y =
     f && c && document.body.classList.contains("movil")

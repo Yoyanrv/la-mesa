@@ -9,7 +9,7 @@ import { E, hostNow, jugador } from "../estado";
 import { cargaDatos } from "../respuestas/datos";
 import { claveFase, efectosDeFase } from "./efectos";
 import { estrena, montaEscenario } from "./escena";
-import { vistaEntrando, vistaPortada, vistaSinAnfitrion } from "./portada";
+import { vistaEntrando, rellenaPortada, vistaPortada, vistaSinAnfitrion } from "./portada";
 import { vistaSala } from "./sala";
 import { actualizaPapa, mueveCorro, recuerdaPapa } from "./papa";
 import { ambTick, ambiente } from "./ritmo";
@@ -72,6 +72,7 @@ export function render() {
       { home: vistaPortada, joining: vistaEntrando, nohost: vistaSinAnfitrion, room: vistaPortada }[
         E.view
       ]?.() || vistaPortada();
+    rellenaPortada();
   }
   enlazaEventos();
   campos?.();

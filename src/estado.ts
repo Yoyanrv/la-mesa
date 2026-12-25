@@ -14,7 +14,7 @@ import type {
 } from "./tipos";
 import { ACC, COLORES, DESIGN, MODEL, dibujaGuagua } from "./dibujos/guaguas";
 import { N_CARAS, persona } from "./dibujos/personajes";
-import { azar, ls } from "./util";
+import { azar, ls, soloLetras } from "./util";
 import { ROUTES } from "./rutas/niveles";
 import type { Peer, PeerOptions } from "peerjs";
 
@@ -41,8 +41,8 @@ export const E = {
   busca: "" as "" | "nadie" | "lento",
   joinErr: "",
   R: null as boolean | null,
-  miNombre: ls.get("carrera.name", ""),
-  codigo: (location.hash.match(/^#([a-z]{4})$/i) || [])[1]?.toUpperCase() || "",
+  miNombre: String(ls.get("carrera.name", "")).slice(0, 16),
+  codigo: soloLetras((/^#([a-z]{4})$/i.exec(location.hash) || [])[1] || ""),
   shownKey: "",
   view: "home" as "home" | "joining" | "nohost" | "room",
   dress: false,
@@ -66,7 +66,7 @@ export let myCr: Mapa<RespuestaCrono[]> = {};
 export const aspectos: Mapa<Aspecto> = {};
 export const cleanSk = (k: Partial<Aspecto> | undefined): Aspecto => ({
   c: Math.max(0, Math.min(9, +k?.c | 0)),
-  a: ACC.some((x) => x[0] === k?.a) ? k.a : "",
+  a: ACC.find((x) => x[0] === k?.a)?.[0] ?? "",
   m: Math.max(0, Math.min(MODEL.length - 1, +k?.m | 0)),
   d: Math.max(0, Math.min(DESIGN.length - 1, +k?.d | 0)),
   p: Math.max(0, Math.min(N_CARAS - 1, +(k?.p ?? k?.c) | 0)),

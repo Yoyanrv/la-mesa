@@ -1,7 +1,7 @@
 import type { Mapa } from "../tipos";
 import { CATEGORIAS } from "../datos/banco";
 import { NIVELES } from "../rutas/niveles";
-import { $, esc, ls, norm } from "../util";
+import { $, esc, ls, norm, soloLetras } from "../util";
 import { E, anfi, hostNow, jugador, myAns, myCr, myKeys } from "../estado";
 import { act, create, join, leave } from "../red/conexion";
 import { NOMBRES, addExtra, lookup, rejected } from "../respuestas/listas";
@@ -50,7 +50,7 @@ export function enlazaEventos() {
   });
   const jn = () => {
     if (!nm()) return;
-    const c = ($("#cd").value || "").toUpperCase().replace(/[^A-Z]/g, "");
+    const c = soloLetras($("#cd").value || "");
     if (c.length !== 4) {
       E.joinErr = "El código tiene 4 letras.";
       return render();
@@ -93,7 +93,7 @@ export function enlazaEventos() {
     const n = $("#nm"),
       c = $("#cd");
     if (n) E.miNombre = n.value;
-    if (c) E.codigo = c.value.toUpperCase();
+    if (c) E.codigo = soloLetras(c.value);
   }
   on("#dressb", "click", () => {
     keepH();
