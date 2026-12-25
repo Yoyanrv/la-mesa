@@ -3,17 +3,17 @@ import { E, aspectos } from "../src/estado";
 import { lobbyState, syncLobby } from "../src/reglas/partida";
 import { actJuego, empiezaJuego, empiezaRelevo, motor, relojJuego } from "../src/juegos/base";
 import "../src/juegos/chiringuito";
-import { esVerdad } from "../src/juegos/radio";
+import { cartel, esVerdad, valeBulo } from "../src/juegos/radio";
 import { ALTO, ANCHO, cadenaDe, limpiaDibujo, pasosDe } from "../src/juegos/recado";
 import "../src/juegos/silbo";
-import { cuantosTibicenas, papelesNoche } from "../src/juegos/tibicenas";
+import { type AjustesNoche, cuantosTibicenas, papelesNoche } from "../src/juegos/tibicenas";
 import { HAY, puntos, recuento, turnoDe } from "../src/juegos/borondon";
 import {
   CAMINOS,
   COSTE,
   CRUCES,
   HEX,
-  VOLCAN,
+  DESIERTO,
   cambios,
   caminos,
   cruces,
@@ -110,9 +110,13 @@ describe("contenidos", () => {
   it("cada dato tiene un hueco, y sus bulos de la casa no son verdad ni se repiten", () => {
     for (const b of BULOS) {
       expect(b.q.split("____")).toHaveLength(2);
-      expect(b.m).toHaveLength(2);
-      expect(parecidas(b.m[0], b.m[1])).toBe(false);
-      for (const m of b.m) expect(esVerdad(b, m), `${b.q} ${m}`).toBe(false);
+      expect(b.m.length).toBeGreaterThanOrEqual(4);
+      b.m.forEach((m, i) => {
+        expect(esVerdad(b, m), `${b.q} ${m}`).toBe(false);
+        b.m.slice(i + 1).forEach((x) => expect(parecidas(m, x), `${m} ${x}`).toBe(false));
+        expect(valeBulo(b.p, m)).toBe(m);
+      });
+      expect(valeBulo(b.p, b.v)).toBe(b.v);
     }
     expect(new Set(BULOS.map((b) => b.q)).size).toBe(BULOS.length);
   });
@@ -191,36 +195,53 @@ describe("El Chiringuito", () => {
 describe("Radio Macuto", () => {
   const j = () => E.sala.jg as Radio;
   const bulo = () => BULOS.find((b) => b.q === j().q);
+  /* una mentira distinta para cada uno, del tipo que se pida */
+  const falso = (id: Id) =>
+    j().pide.startsWith("un año") || j().pide === "un número"
+      ? String(1111 + E.sala.ord.indexOf(id))
+      : "zz" + id;
+  it("en la votación no se distingue cómo está escrita cada una", () => {
+    expect(["las patas", "PATAS.", "Patas"].map(cartel)).toEqual(["PATAS", "PATAS", "PATAS"]);
+    expect(cartel("un camión pequeño")).toBe("CAMION PEQUENO".replace("NO", "ÑO"));
+    expect(cartel("Mr. Potato")).toBe("MR POTATO");
+    expect(cartel("Los Ángeles")).toBe("ANGELES");
+  });
+  it("si se pide un año o un número, solo valen cifras", () => {
+    expect(valeBulo("un año", "1.950")).toBe("1950");
+    expect(["hace mucho", "95", "3000"].map((x) => valeBulo("un año", x))).toEqual(["", "", ""]);
+    expect(valeBulo("un número", "tres")).toBe("");
+    expect(valeBulo("un animal", "...")).toBe("");
+  });
   it("no se puede escribir la verdad, ni se cuenta cuál es", () => {
     const ids = sala("radio", 3);
     hace("leo", "bulo", { v: bulo().v });
     expect(priv<PrivadoRadio>("leo")).toMatchObject({ mia: null, aviso: true });
     expect(j().listos).toEqual([]);
-    ids.forEach((id) => hace(id, "bulo", { v: "zz" + id }));
+    ids.forEach((id) => hace(id, "bulo", { v: falso(id) }));
     expect(j().f).toBe("vota");
-    expect(j().ops).toHaveLength(4);
-    expect(j().ops).toContain(bulo().v);
+    expect(j().ops).toHaveLength(5);
+    expect(j().ops).toContain(cartel(bulo().v));
     // las opciones viajan sin decir cuál es buena ni de quién son
     for (const s of publico()) expect(s).not.toMatch(/"v":true|"de":\[/);
   });
   it("puntúa acertar y colar bulos, y nadie vota el suyo", () => {
     const ids = sala("radio", 3);
-    ids.forEach((id) => hace(id, "bulo", { v: "zz" + id }));
+    ids.forEach((id) => hace(id, "bulo", { v: falso(id) }));
     const op = (t: string) => ({ v: String(j().ops.indexOf(t)) });
-    hace("ana", "voto", op("zzana"));
+    hace("ana", "voto", op(cartel(falso("ana"))));
     expect(j().listos).toEqual([]);
-    hace("ana", "voto", op(bulo().v));
-    hace("leo", "voto", op("zzana"));
-    hace("eva", "voto", op("zzana"));
+    hace("ana", "voto", op(cartel(bulo().v)));
+    hace("leo", "voto", op(cartel(falso("ana"))));
+    hace("eva", "voto", op(cartel(falso("ana"))));
     expect(j().f).toBe("res");
     expect(j().pts).toEqual({ ana: 4, leo: 0, eva: 0 });
   });
   it("quien no llega a tiempo no bloquea la partida", () => {
     sala("radio", 3);
-    hace("ana", "bulo", { v: "una cosa" });
+    hace("ana", "bulo", { v: falso("ana") });
     tarde(80);
     expect(j().f).toBe("vota");
-    expect(j().ops).toHaveLength(4);
+    expect(j().ops).toHaveLength(5);
     tarde(60);
     expect(j().f).toBe("res");
   });
@@ -391,6 +412,7 @@ describe("El Silbo", () => {
 });
 
 describe("Tibicenas", () => {
+  const DE_SERIE = { tzah: "si", tsan: "si", tcab: "si" } as const;
   const j = () => E.sala.jg as Tibicenas;
   const P = (id: Id) => priv<PrivadoTibicenas>(id);
   const con = (rol: RolNoche) => E.sala.ord.filter((id) => P(id).rol === rol);
@@ -423,7 +445,7 @@ describe("Tibicenas", () => {
 
   it("salen los papeles que tocan", () => {
     for (let n = 5; n <= 10; n++) {
-      const L = papelesNoche(n, { tcab: "si" });
+      const L = papelesNoche(n, DE_SERIE);
       expect(L).toHaveLength(n);
       expect(L.filter((x) => x === "tibicena")).toHaveLength(cuantosTibicenas(n));
       expect(cuantosTibicenas(n) * 2).toBeLessThan(n);
@@ -452,13 +474,13 @@ describe("Tibicenas", () => {
   });
   it("la lista pública de papeles va siempre en el mismo orden", () => {
     empieza(7);
-    expect(j().papeles).toEqual(papelesNoche(7, { tcab: "si" }));
+    expect(j().papeles).toEqual(papelesNoche(7, DE_SERIE));
   });
   it("quien atacan se va, y desde fuera lo ve todo", () => {
     empieza(6, { tcab: "no" });
     const v = con("vecino")[0];
     noche(v);
-    expect(j()).toMatchObject({ f: "amanecer", ult: { id: v, como: "noche" } });
+    expect(j()).toMatchObject({ f: "amanecer", ult: { ids: [v], como: "noche" } });
     expect(P(v).todos[con("tibicena")[0]]).toBe("tibicena");
     pasa();
     expect(j().f).toBe("dia");
@@ -470,12 +492,12 @@ describe("Tibicenas", () => {
     const v = con("vecino")[0],
       s = con("santiguadora")[0];
     noche(v, v);
-    expect(j().ult.id).toBeNull();
+    expect(j().ult.ids).toEqual([]);
     expect(j().vivos).toHaveLength(7);
     pasa();
     motor().sigue();
     votan("");
-    expect(j()).toMatchObject({ f: "recuento", ult: { id: null } });
+    expect(j()).toMatchObject({ f: "recuento", ult: { ids: [] } });
     pasa();
     expect(j()).toMatchObject({ f: "noche", n: 2 });
     hace(s, "noche", { to: v });
@@ -499,7 +521,7 @@ describe("Tibicenas", () => {
   it("la primera noche tranquila no cae nadie", () => {
     empieza(7, { tcal: "si" });
     noche(con("vecino")[0]);
-    expect(j()).toMatchObject({ f: "amanecer", ult: { id: null } });
+    expect(j()).toMatchObject({ f: "amanecer", ult: { ids: [] } });
     expect(j().vivos).toHaveLength(7);
   });
   it("el Cabrero se lleva a alguien por delante", () => {
@@ -509,10 +531,11 @@ describe("Tibicenas", () => {
     noche(c);
     pasa();
     expect(j().f).toBe("cabrero");
+    expect(P(c).todos).toBeNull(); // aún no puede saber quién es quién
     hace(t, "lleva", { to: con("vecino")[0] }); // solo elige el Cabrero
     expect(j().f).toBe("cabrero");
     hace(c, "lleva", { to: t });
-    expect(j()).toMatchObject({ f: "disparo", ult: { id: t, como: "cabrero" } });
+    expect(j()).toMatchObject({ f: "disparo", ult: { ids: [t], como: "cabrero" } });
     pasa();
     expect(j().f).toBe("dia");
   });
@@ -533,6 +556,87 @@ describe("Tibicenas", () => {
     noche(con("vecino").find((x) => j().vivos.includes(x)));
     pasa();
     expect(j()).toMatchObject({ f: "fin", gana: "tibicenas" });
+  });
+  it("se eligen los personajes y cuántos tibicenas, sin pasarse", () => {
+    const cuenta = (n: number, s: AjustesNoche) => {
+      const c: Record<string, number> = {};
+      papelesNoche(n, s).forEach((x) => (c[x] = (c[x] || 0) + 1));
+      return c;
+    };
+    expect(cuenta(6, {})).toEqual({ tibicena: 1, vecino: 5 });
+    expect(cuenta(8, { tyer: "si", tgua: "si", tcom: "si", tnum: 3 })).toEqual({
+      tibicena: 3,
+      yerbera: 1,
+      guanarteme: 1,
+      comadre: 2,
+      vecino: 1,
+    });
+    expect(cuenta(5, { tnum: 3 }).tibicena).toBe(2);
+    // si no caben todos, entran por orden y nadie se queda sin papel
+    const todos = { ...DE_SERIE, tyer: "si", tgua: "si", tcom: "si" } as const;
+    for (let n = 5; n <= 10; n++) expect(papelesNoche(n, todos)).toHaveLength(n);
+    expect(cuenta(5, todos)).toEqual({ tibicena: 1, zahori: 1, santiguadora: 1, cabrero: 1, yerbera: 1 });
+  });
+  it("la Yerbera gasta su hierba una vez, y pueden irse dos la misma noche", () => {
+    empieza(8, { tcab: "no", tyer: "si" });
+    const y = con("yerbera")[0],
+      [v, w] = con("vecino");
+    j().vivos.forEach((id) => {
+      if (![y, ...con("tibicena")].includes(id))
+        hace(id, "noche", { to: con("santiguadora")[0] === id ? id : y });
+    });
+    con("tibicena").forEach((id) => hace(id, "noche", { to: v }));
+    expect(j().f).toBe("noche");
+    hace(y, "noche", { to: w });
+    expect(j().f).toBe("amanecer");
+    expect(j().ult.ids.sort((a, b) => a.localeCompare(b))).toEqual([v, w].sort((a, b) => a.localeCompare(b)));
+    expect(P(y).gastada).toBe(true);
+    pasa();
+    motor().sigue();
+    votan("");
+    pasa();
+    expect(j()).toMatchObject({ f: "noche", n: 2 });
+    const antes = j().vivos.length;
+    j()
+      .vivos.slice()
+      .forEach((id) => {
+        const x = P(id);
+        if (x.rol === "yerbera") hace(id, "noche", { to: con("zahori")[0] });
+        else if (x.rol === "tibicena") hace(id, "noche", { to: y });
+        else hace(id, "noche", { to: y });
+      });
+    // la hierba ya no vale y la Santiguadora ha protegido a la Yerbera
+    expect(j()).toMatchObject({ f: "amanecer", ult: { ids: [] } });
+    expect(j().vivos).toHaveLength(antes);
+  });
+  it("la Yerbera puede guardarse la hierba", () => {
+    empieza(6, { tcab: "no", tyer: "si" });
+    const y = con("yerbera")[0];
+    hace(y, "noche", { to: "" });
+    expect(P(y)).toMatchObject({ elige: "", gastada: false });
+    hace(con("zahori")[0], "noche", { to: "" });
+    expect(P(con("zahori")[0]).elige).toBeNull();
+  });
+  it("el voto del Guanarteme vale doble y las Comadres se conocen", () => {
+    empieza(8, { tgua: "si", tcom: "si", tcab: "no", tzah: "no" });
+    const [a, b] = con("comadre"),
+      g = con("guanarteme")[0],
+      v = con("vecino")[0];
+    expect(P(a).manada).toEqual([b]);
+    expect(P(g).manada).toEqual([]);
+    noche(v, v);
+    pasa();
+    motor().sigue();
+    // dos votos contra a, y uno que vale doble y otro suelto contra b
+    const otros = j().vivos.filter((x) => ![a, b, g].includes(x));
+    hace(g, "voto", { to: b });
+    hace(otros[0], "voto", { to: b });
+    hace(otros[1], "voto", { to: a });
+    hace(otros[2], "voto", { to: a });
+    [a, b, ...otros.slice(3)].forEach((id) => hace(id, "voto", { to: "" }));
+    expect(j().cuenta[b]).toBe(3);
+    expect(j().ult.ids).toEqual(j().cuenta[""] > 3 ? [] : j().cuenta[""] === 3 ? [] : [b]);
+    expect(publico().at(-1)).not.toMatch(/guanarteme":/);
   });
   it("si no se enseña el papel, tampoco viaja", () => {
     empieza(6, { tcab: "no", tver: "no" });
@@ -618,7 +722,7 @@ describe("San Borondón", () => {
     });
     for (let i = 0; i < 40; i++) {
       const s = reparteIsla();
-      expect(s.hex.filter((h) => h.t === VOLCAN && h.n === 0)).toHaveLength(1);
+      expect(s.hex.filter((h) => h.t === DESIERTO && h.n === 0)).toHaveLength(1);
       expect(new Set(s.puertos.flatMap((p) => [CAMINOS[p.e].a, CAMINOS[p.e].b])).size).toBe(18);
       CAMINOS.forEach((c) => {
         const alto = c.hex.filter((h) => [6, 8].includes(s.hex[h].n));

@@ -16,6 +16,25 @@ const secreto = {
   votos: {} as Mapa<number>,
   ops: [] as OpcionRadio[],
 };
+/* en la votación todas se ven igual: en mayúsculas, sin tildes, sin artículo delante ni puntos.
+   Así la verdadera no se distingue por cómo está escrita */
+export const cartel = (s: string) =>
+  s
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u0302\u0304-\u036f]/g, "")
+    .replace(/(^|[^N])\u0303/g, "$1")
+    .normalize("NFC")
+    .replace(/[^A-Z0-9Ñ ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^(EL|LA|LOS|LAS|UN|UNA|UNOS|UNAS|AL|A) (?=\S)/, "");
+/* si se pide un año o un número, solo valen cifras; si no, lo que haya escrito */
+export function valeBulo(pide: string, v: string): string {
+  if (pide !== "un año" && pide !== "un número") return cartel(v) ? v : "";
+  const n = v.replace(/[.\s]/g, "");
+  return (pide === "un año" ? /^[12]\d{3}$/ : /^\d{1,5}$/).test(n) ? String(+n) : "";
+}
 /* las que ya han salido en esta sesión, para no repetir al jugar otra */
 const usadas = new Set<string>();
 export const esVerdad = (b: Bulo, v: string) => [b.v, ...b.a].some((x) => parecidas(x, v));
@@ -36,6 +55,7 @@ function pregunta() {
     f: "escribe",
     qn: J().qn + 1,
     q: secreto.bulo.q,
+    pide: secreto.bulo.p,
     listos: [],
     ops: [],
     res: undefined,
@@ -53,11 +73,12 @@ function aVotar() {
     if (o) o.de.push(id);
     else ops.push({ t, v: false, de: [id] });
   });
-  // si hay pocas, la casa pone las suyas
+  // la casa añade alguna suya, para que no se acierte por descarte
+  const quiero = Math.min(8, Math.max(5, ops.length + 1));
   for (const t of shuffle(secreto.bulo.m))
-    if (ops.length < 4 && !ops.some((x) => parecidas(x.t, t))) ops.push({ t, v: false, de: [] });
+    if (ops.length < quiero && !ops.some((x) => parecidas(x.t, t))) ops.push({ t, v: false, de: [] });
   secreto.ops = shuffle(ops);
-  Object.assign(J(), { f: "vota", listos: [], ops: secreto.ops.map((o) => o.t) });
+  Object.assign(J(), { f: "vota", listos: [], ops: secreto.ops.map((o) => cartel(o.t)) });
   reloj(45);
 }
 function resuelve() {
@@ -79,7 +100,7 @@ function comprueba() {
 
 MOTORES.radio = {
   empieza() {
-    E.sala.jg = { ...base("escribe"), qn: 0, N: +E.sala.set.rn || 7, q: "", ops: [] } as Radio;
+    E.sala.jg = { ...base("escribe"), qn: 0, N: +E.sala.set.rn || 7, q: "", pide: "", ops: [] } as Radio;
     pregunta();
   },
   olvida() {
@@ -93,7 +114,7 @@ MOTORES.radio = {
   act(id: Id, d: Mensaje) {
     const j = J();
     if (d.a === "bulo" && j.f === "escribe" && !j.listos.includes(id)) {
-      const v = limpio(d.v, 50).replace(/[.]+$/, "");
+      const v = valeBulo(j.pide, limpio(d.v, 50));
       if (!v) return;
       secreto.aviso[id] = esVerdad(secreto.bulo, v);
       if (!secreto.aviso[id]) {

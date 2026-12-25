@@ -46,11 +46,11 @@ El impostor suma 2 puntos si se escapa y 1 si adivina la palabra. Los demás sum
 
 ## 📻 Radio Macuto
 
-1. Sale **un dato cierto con un hueco** y cada uno se inventa un bulo para rellenarlo.
-2. **Salen todos mezclados con la verdad** y votáis cuál es la buena.
+1. Sale **un dato cierto con un hueco** y cada uno se inventa un bulo para rellenarlo. Sale qué hay que escribir: un animal, un país, un año…
+2. **Salen todos mezclados con la verdad**, escritos igual y con alguno más de la casa, y votáis cuál es la buena.
 3. Se descubre quién escribió cada cosa y quién ha picado.
 
-2 puntos por acertar y 1 por cada persona que pique en tu bulo. Si escribes la verdad sin querer, te avisa solo a ti. Hay 85 datos.
+2 puntos por acertar y 1 por cada persona que pique en tu bulo. Si escribes la verdad sin querer, te avisa solo a ti. Hay 113 datos.
 
 ## ✏️ El Recado
 
@@ -100,31 +100,38 @@ Los **tibicenas** son los perros demonio de las leyendas de Gran Canaria. Hay al
 
 **Gana el pueblo** si echa a todos los tibicenas. **Ganan ellos** si llegan a ser tantos como los demás. Hay un tibicena de 5 a 6 personas, dos de 7 a 9 y tres con 10.
 
-| Papel | Qué tiene de especial |
+Antes de empezar se elige cuántos tibicenas hay y qué personajes entran:
+
+| Personaje | Qué tiene de especial |
 |---|---|
 | El Zahorí | Cada noche descubre si una persona es tibicena |
 | La Santiguadora | Cada noche protege a alguien, nunca a la misma persona dos noches seguidas |
-| El Cabrero (opcional) | Si se va, puede llevarse a alguien |
+| El Cabrero | Si se va, puede llevarse a alguien |
+| La Yerbera | Una sola noche puede echar a quien quiera |
+| El Guanarteme | Su voto vale doble |
+| Las Comadres | Son dos y saben que son de fiar |
 | Vecinos | Solo su voto |
 
-Se puede elegir si la primera noche es tranquila y si se enseña el papel de quien se va. Quien ya está fuera lo ve todo, pero no puede escribir en la charla.
+También se elige si la primera noche es tranquila y si se enseña el papel de quien se va. Quien ya está fuera lo ve todo, pero no puede escribir en la charla.
 
 ## 🏝️ San Borondón
 
 La octava isla, la que aparece y desaparece. El tablero cambia en cada partida.
 
-1. **Tiras los dados.** Cada terreno con ese número da una carta a quien tenga una casa en sus esquinas, y dos si es un pueblo.
-2. **Cambias** lo que te sobre con los demás o con el banco (4 por 1, o 3 y 2 por 1 con puerto).
-3. **Construyes.** Entre dos casas tiene que haber al menos dos tramos.
+1. **Tiras los dados.** Cada terreno con ese número da un material a quien tenga un poblado en sus esquinas, y dos si es una ciudad.
+2. **Comercias** con los demás o con el banco (4 por 1, o 3 y 2 por 1 con puerto).
+3. **Construyes.** Entre dos poblados tiene que haber al menos dos tramos.
 
 | Se construye | Cuesta | Da |
 |---|---|---|
-| Pista | madera y barro | Llegar más lejos |
-| Casa | madera, barro, queso y papas | 1 punto |
-| Pueblo | 2 de papas y 3 de piedra | 2 puntos, y cobra doble |
-| Carta sorpresa | queso, papas y piedra | Alisios, Tesoro, Caminos reales, Buena cosecha o Acaparador |
+| Carretera | madera y ladrillo | Llegar más lejos |
+| Poblado | madera, ladrillo, lana y trigo | 1 punto |
+| Ciudad | 2 de trigo y 3 de mineral | 2 puntos, y cobra doble |
+| Carta de desarrollo | lana, trigo y mineral | Caballero, Punto de victoria, Construcción de carreteras, Descubrimiento o Monopolio |
 
-La pista más larga (desde 5 tramos) y quien más Alisios haya jugado (desde 3) suman 2 puntos cada uno. **Con un 7 llega la calima**: quien tenga más de 7 cartas suelta la mitad, y quien ha tirado tapa un terreno y roba una carta. Gana el primero que llega a 10 puntos, o a 7 u 8 si queréis una partida más corta.
+La carretera más larga (desde 5 tramos) y quien más Caballeros haya jugado (desde 3) suman 2 puntos cada uno. **Si sale un 7**, quien tenga más de 7 cartas suelta la mitad, y quien ha tirado mueve al ladrón y elige a quién robar. Gana el primero que llega a 10 puntos, o a 7 u 8 si queréis una partida más corta.
+
+Todo cabe en la pantalla sin bajar. Cuando te toca, suena, vibra (en los móviles que lo permiten) y, si tienes otra pestaña delante, parpadea el título.
 
 Juegan los cuatro primeros de la sala y los demás miran.
 

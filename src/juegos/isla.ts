@@ -55,15 +55,15 @@ export const CAMINOS: Camino[] = [];
     }
 }
 const vecinos = (h: number) => [...new Set(HEX[h].v.flatMap((v) => CRUCES[v].hex).filter((x) => x !== h))];
-/* madera, barro, queso, papas y piedra; el 5 es el volcán, que no da nada */
-export const VOLCAN = 5;
+/* madera, ladrillo, lana, trigo y mineral; el 5 es el desierto, que no da nada */
+export const DESIERTO = 5;
 export function reparteIsla() {
-  const t = shuffle([0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, VOLCAN]);
+  const t = shuffle([0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, DESIERTO]);
   let n: number[];
   // el 6 y el 8 son los que más salen: nunca van juntos
   do {
     const f = shuffle([2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12]);
-    n = t.map((x) => (x === VOLCAN ? 0 : f.pop()));
+    n = t.map((x) => (x === DESIERTO ? 0 : f.pop()));
   } while (n.some((x, h) => (x === 6 || x === 8) && vecinos(h).some((k) => n[k] === 6 || n[k] === 8)));
   const costa = CAMINOS.map((c, i) => ({ c, i }))
       .filter((x) => x.c.hex.length === 1)

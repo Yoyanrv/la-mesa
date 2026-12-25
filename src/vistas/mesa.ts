@@ -17,12 +17,16 @@ export interface Marco {
   panel?: string;
   /* texto del botón de seguir, para quien lleva la sala */
   sigue?: string;
+  /* el juego ocupa toda la pantalla, sin cabecera ni desplazamiento, y se coloca él solo */
+  entera?: boolean;
 }
 export interface Pantalla {
   vista(): Marco;
   enlaza?(): void;
   pasos: string;
   ajustes(segL: Seg): string;
+  /* lo que se elige en la sala a la vista de todos, antes de las instrucciones */
+  antes?(dis: string): string;
   /* lo que contaría este móvil si hubiera que recomponer la partida */
   recuerdo?(): unknown;
   suena(f: string): void;
@@ -92,10 +96,27 @@ export const textoGana = (ids: Id[]) =>
       : `Gana ${pname(ids[0])}`
     : `Empate: ${nombres(ids)}`;
 
+/* quién falta, seguir y volver a la sala: lo que solo maneja quien lleva la sala */
+function mandos(sigue: string | undefined, fin: boolean) {
+  const aus = canEdit() ? ausentesJuego() : [],
+    falta = aus.length
+      ? `<p class="warn">${lista(aus)} ${aus.length > 1 ? "se han ido" : "se ha ido"} y ${aus.length > 1 ? "les" : "le"} toca. <button data-cfg="sinoff">Seguir sin ${aus.length > 1 ? "ellos" : esc(pname(aus[0]))}</button></p>`
+      : "",
+    boton = sigue && canEdit() ? `<button class="pri big" data-cfg="sig">${sigue}</button>` : "",
+    vuelve = fin
+      ? canEdit()
+        ? `<button class="${boton ? "seg2" : "pri big"}" data-cfg="again">Volver a la sala</button>`
+        : `<p class="note">Quien lleva la sala decide si se juega otra.</p>`
+      : "";
+  return { falta, boton, vuelve };
+}
+/* el menú de los juegos a pantalla completa: sala, sonido y charla */
+let menu = false;
+export const botonMenu = () =>
+  `<button type="button" class="menub" data-menu aria-label="Menú, sonido y charla" aria-expanded="${menu}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></button>`;
 export function vistaMesa() {
   const j = E.sala.jg,
     p = pantalla(),
-    aus = canEdit() ? ausentesJuego() : [],
     m: Marco =
       j.f === "recu"
         ? {
@@ -106,19 +127,27 @@ export function vistaMesa() {
           }
         : p.vista(),
     fin = j.f === "fin" || (E.sala.juego === "chiringuito" && j.f === "res"),
-    falta = aus.length
-      ? `<p class="warn">${lista(aus)} ${aus.length > 1 ? "se han ido" : "se ha ido"} y ${aus.length > 1 ? "les" : "le"} toca. <button data-cfg="sinoff">Seguir sin ${aus.length > 1 ? "ellos" : esc(pname(aus[0]))}</button></p>`
-      : "",
-    boton = m.sigue && canEdit() ? `<button class="pri big" data-cfg="sig">${m.sigue}</button>` : "",
-    vuelve = fin
-      ? canEdit()
-        ? `<button class="${boton ? "seg2" : "pri big"}" data-cfg="again">Volver a la sala</button>`
-        : `<p class="note">Quien lleva la sala decide si se juega otra.</p>`
-      : "";
-  return `<section class="jgo jm j-${E.sala.juego} f-${j.f}"><div class="game ${m.panel ? "" : "solo"}"><div class="qbox"><div class="meta"><span>${m.meta}</span></div><p class="q">${esc(m.titulo)}</p>${falta}${m.cuerpo}${boton}${vuelve}</div>${m.panel ? `<div class="panel mesa">${m.panel}</div>` : ""}</div><div class="abajo">${fin ? rxBar() : ""}${p.charla && !motor().mudo?.(E.myPeer) ? '<div id="charla"></div>' : ""}${canEdit() && !fin ? `<button class="link acabar" data-cfg="fuera">Dejar la partida a medias</button>` : ""}</div></section>`;
+    { falta, boton, vuelve } = mandos(m.sigue, fin),
+    charla = p.charla && !motor().mudo?.(E.myPeer) ? '<div id="charla"></div>' : "",
+    fuera =
+      canEdit() && !fin
+        ? `<button class="link acabar" data-cfg="fuera">Dejar la partida a medias</button>`
+        : "";
+  document.body.classList.toggle("entera", !!m.entera);
+  if (m.entera)
+    return `<section class="jgo jm entera j-${E.sala.juego} f-${j.f}">${m.cuerpo.replace("<!--mandos-->", boton + vuelve + (fin ? rxBar() : "")).replace("<!--falta-->", falta && `<div class="avisos">${falta}</div>`)}<div class="cajon">${m.panel || ""}${charla}${fuera}</div></section>`;
+  return `<section class="jgo jm j-${E.sala.juego} f-${j.f}"><div class="game ${m.panel ? "" : "solo"}"><div class="qbox"><div class="meta"><span>${m.meta}</span></div><p class="q">${esc(m.titulo)}</p>${falta}${m.cuerpo}${boton}${vuelve}</div>${m.panel ? `<div class="panel mesa">${m.panel}</div>` : ""}</div><div class="abajo">${fin ? rxBar() : ""}${charla}${fuera}</div></section>`;
 }
 export function enlazaMesa() {
   enlazaComunes();
+  document.body.classList.toggle("menua", menu);
+  document.querySelectorAll<HTMLElement>("[data-menu]").forEach((b) => {
+    b.onclick = () => {
+      menu = !menu;
+      document.body.classList.toggle("menua", menu);
+      b.setAttribute("aria-expanded", String(menu));
+    };
+  });
   document.querySelectorAll<HTMLElement>("[data-ja]").forEach((b) => {
     b.onclick = () => act({ t: "jg", a: b.dataset.ja, to: b.dataset.to, v: b.dataset.v });
   });

@@ -9,7 +9,7 @@ import {
   CRUCES,
   HEX,
   TOPE,
-  VOLCAN,
+  DESIERTO,
   cambios,
   caminos,
   cruces,
@@ -58,8 +58,9 @@ function da(id: Id, c: number[], signo = 1) {
     J().banco[i] -= n * signo;
   });
 }
-const apunta = (id: Id | null, que: string, n?: number[]) => {
-  J().diario = [...J().diario, { id, que, n }].slice(-12);
+const apunta = (id: Id | null, que: string, n?: number[], a?: Id) => {
+  J().diario = [...J().diario, { id, que, n, a }].slice(-12);
+  J().nd++;
 };
 /* puntos que ven todos; los tesoros se cuentan aparte porque son secretos */
 export function puntos(j: Borondon, id: Id) {
@@ -113,7 +114,7 @@ function ponCasa(id: Id, v: number) {
     // con la segunda casa ya se cobra lo que tiene alrededor
     if (j.fund >= j.orden.length)
       CRUCES[v].hex.forEach((h) => {
-        if (j.hex[h].t === VOLCAN) return;
+        if (j.hex[h].t === DESIERTO) return;
         const c = cero();
         c[j.hex[h].t] = 1;
         da(id, c);
@@ -224,12 +225,13 @@ function mueveCalima(id: Id, h: number) {
   j.calima = h;
   const L = robables(j, id, h);
   apunta(id, "calima");
-  if (L.length > 1) {
+  // siempre se elige a quién, aunque solo haya uno: así se ve a quién se le roba
+  if (L.length) {
     j.f = "robo";
     j.robar = L;
+    tiempoTurno();
     return true;
   }
-  if (L.length) roba(id, L[0]);
   vuelveAlTurno();
   return true;
 }
@@ -239,7 +241,7 @@ function roba(id: Id, a: Id) {
   const r = alAzar(bolsa);
   secreto.manos[a][r]--;
   secreto.manos[id][r]++;
-  J().diario = [...J().diario, { id, que: "roba", a }].slice(-12);
+  apunta(id, "roba", undefined, a);
 }
 function descarta(id: Id, c: number[] | null) {
   const j = J();
@@ -322,7 +324,7 @@ function cierra(id: Id, con: Id) {
     secreto.manos[con][i] -= s;
   });
   J().oferta = undefined;
-  J().diario = [...J().diario, { id, que: "trato", a: con }].slice(-12);
+  apunta(id, "trato", undefined, con);
   return true;
 }
 function pasaTurno() {
@@ -379,7 +381,7 @@ MOTORES.borondon = {
       turno: 0,
       fund: 0,
       meta: +E.sala.set.smeta || 10,
-      calima: isla.hex.findIndex((h) => h.t === VOLCAN),
+      calima: isla.hex.findIndex((h) => h.t === DESIERTO),
       casas: {},
       pistas: {},
       dados: null,
@@ -397,6 +399,7 @@ MOTORES.borondon = {
       jugada: false,
       gratis: 0,
       diario: [],
+      nd: 0,
     } as Borondon;
     orden.forEach((id) => {
       secreto.manos[id] = cero();

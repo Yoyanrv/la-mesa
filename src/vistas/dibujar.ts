@@ -22,6 +22,7 @@ export function render() {
   if (E.sala?.ph !== "over" && document.body.classList.contains("fin")) endFin();
   document.body.dataset.view = E.view === "room" && E.sala ? "room" : "home";
   document.body.dataset.juego = (E.view === "room" && E.sala?.juego) || ls.get("mesa.juego", "guaguas");
+  if (E.view !== "room" || E.sala?.ph !== "jm") document.body.classList.remove("entera", "menua");
   document.body.classList.toggle("tv", !!(E.view === "room" && E.isHost && E.sala?.tv));
   document.body.classList.toggle(
     "mando",

@@ -1,239 +1,332 @@
 import type { Id, PrivadoTibicenas, RolNoche, Tibicenas } from "../../tipos";
-import { E, pname } from "../../estado";
-import { cuantosTibicenas, nocheTranquila } from "../../juegos/tibicenas";
+import { E, colorOf, personaDe, pname } from "../../estado";
+import { act } from "../../red/conexion";
+import { PERSONAJES, nocheTranquila, papelesNoche } from "../../juegos/tibicenas";
 import { nombres } from "../../reglas/romeria";
+import { esc } from "../../util";
 import { sfx, tone } from "../../sonido/audio";
-import { LUNA, NOMBRE_NOCHE, PAPEL_NOCHE } from "../../dibujos/noche";
+import { HOGUERA, HUELLA, LUNA, NOMBRE_NOCHE, PAPEL_NOCHE, plaza } from "../../dibujos/noche";
+import { avisa } from "../aviso";
 import { confetti } from "../reacciones";
-import { PANTALLAS, type Marco, espera, gente, juego, lista, quien, tiempo } from "../mesa";
+import { render } from "../dibujar";
+import { PANTALLAS, type Marco, botonMenu, juego, lista, quien } from "../mesa";
 
 const J = () => E.sala.jg as Tibicenas;
 const P = () => E.privJ as PrivadoTibicenas | null;
 const vivo = () => J().vivos.includes(E.myPeer);
 
-const HACE: Record<RolNoche, string> = {
-  tibicena: "Cada noche, los tibicenas os lleváis a alguien. De día, disimula y desvía las sospechas.",
-  zahori: "Cada noche descubres si una persona es tibicena. Úsalo sin delatarte: irán a por ti.",
-  santiguadora: "Cada noche proteges a una persona, que puedes ser tú. No vale la misma dos noches seguidas.",
-  cabrero: "Si te vas de la partida, te llevas a alguien contigo. Elige bien.",
-  vecino: "No tienes nada especial, solo tu olfato y tu voto. Escucha y descubre quién miente.",
+/* qué hace cada uno: en corto para elegirlo en la sala, y en largo en su carta */
+const HACE: Record<RolNoche, [string, string]> = {
+  tibicena: [
+    "Se llevan a alguien cada noche",
+    "Cada noche, los tibicenas os lleváis a alguien. De día, disimula y desvía las sospechas.",
+  ],
+  zahori: [
+    "Descubre a una persona cada noche",
+    "Cada noche descubres si una persona es tibicena. Úsalo sin delatarte: irán a por ti.",
+  ],
+  santiguadora: [
+    "Protege a alguien cada noche",
+    "Cada noche proteges a una persona, que puedes ser tú. No vale la misma dos noches seguidas.",
+  ],
+  cabrero: [
+    "Si se va, se lleva a alguien",
+    "Si te vas de la partida, te llevas a alguien contigo. Elige bien.",
+  ],
+  yerbera: [
+    "Una noche puede echar a alguien",
+    "Tienes una hierba mala. Una sola noche puedes usarla para echar a quien tú quieras. Guárdala hasta que lo tengas claro.",
+  ],
+  guanarteme: ["Su voto vale doble", "Eres el jefe del pueblo y nadie lo sabe: tu voto vale por dos."],
+  comadre: [
+    "Son dos y saben que son de fiar",
+    "Tu comadre y tú os conocéis de siempre: sabéis que ninguna de las dos es tibicena.",
+  ],
+  vecino: [
+    "Su olfato y su voto",
+    "No tienes nada especial, solo tu olfato y tu voto. Escucha y descubre quién miente.",
+  ],
 };
+const minus = (r: RolNoche) => NOMBRE_NOCHE[r].replace(/^./, (c) => c.toLowerCase());
+const cara = (r: RolNoche) => `<span class="rolp r-${r}">${PAPEL_NOCHE[r]}</span>`;
+/* los papeles que hay, en caras */
+const reparto = (L: RolNoche[]) =>
+  `<div class="reparto">${[...new Set(L)]
+    .map((r) => {
+      const n = L.filter((x) => x === r).length;
+      return `<span title="${NOMBRE_NOCHE[r]}">${cara(r)}${n > 1 ? `<b>${n}</b>` : ""}<span class="vh">${n} ${NOMBRE_NOCHE[r]}</span></span>`;
+    })
+    .join("")}</div>`;
+
+/* lo que se ha tocado en este móvil y aún no se ha confirmado */
+const toque = { clave: "", id: "" as Id | "" };
+
+/* la carta propia: solo se ve mientras se mantiene pulsada, y entonces se ve en grande */
 function carta(grande: boolean) {
   const p = P();
   if (!p) return "";
   const malo = p.rol === "tibicena",
     sabe = [
       p.manada.length
-        ? `<p class="sabe">${p.manada.length > 1 ? "Los otros tibicenas son" : "También es tibicena"} <b>${lista(p.manada)}</b>.</p>`
+        ? `<p class="sabe">${malo ? (p.manada.length > 1 ? "Los otros tibicenas son" : "También es tibicena") : "Tu comadre es"} <b>${lista(p.manada)}</b>.</p>`
         : "",
       ...p.vistos.map(
-        ([id, t]) => `<p class="sabe">${quien(id)}: <b>${t ? "es tibicena" : "no es tibicena"}</b></p>`,
+        ([id, t]) =>
+          `<p class="sabe ${t ? "mal" : ""}">${quien(id)}: <b>${t ? "es tibicena" : "no es tibicena"}</b></p>`,
       ),
+      p.gastada ? `<p class="sabe">Ya has usado tu hierba.</p>` : "",
     ].join("");
-  return `<div class="carta ${grande ? "grande" : ""}"><button type="button" class="cara" data-carta aria-label="Mantén pulsado para ver tu papel"><span class="dorso">${LUNA}<em>Mantén pulsado</em></span><span class="frente ${malo ? "malo" : ""}">${PAPEL_NOCHE[p.rol]}<span class="tx"><small>${malo ? "Contra el pueblo" : "Del pueblo"}</small><b>${NOMBRE_NOCHE[p.rol]}</b></span></span></button><div class="dice"><p>${HACE[p.rol]}</p>${sabe}</div><p class="tapado">${grande ? "Mantén pulsada la carta para ver quién eres. Que no la vea nadie." : p.vistos.length ? "Mantén pulsada para ver tu papel y lo que has descubierto." : "Mantén pulsada para volver a ver tu papel."}</p></div>`;
+  return `<div class="carta tib ${grande ? "grande" : ""}"><button type="button" class="cara" data-carta aria-label="Mantén pulsado para ver tu papel">${LUNA}<em>${grande ? "Mantén pulsada" : "Mi carta"}</em></button><div class="revela ${malo ? "malo" : ""}">${PAPEL_NOCHE[p.rol]}<small>${malo ? "Contra el pueblo" : "Del pueblo"}</small><b>${NOMBRE_NOCHE[p.rol]}</b><p>${HACE[p.rol][1]}</p>${sabe}</div></div>`;
 }
-const enJuego = () => {
-  const L = J().papeles,
-    n = (r: RolNoche) => L.filter((x) => x === r).length,
-    t = n("tibicena"),
-    v = n("vecino");
-  return `<p class="note enjuego"><b>En esta partida:</b> ${nombresDe([
-    `${t} ${t === 1 ? "tibicena" : "tibicenas"}`,
-    "el Zahorí",
-    "la Santiguadora",
-    ...(n("cabrero") ? ["el Cabrero"] : []),
-    `${v} ${v === 1 ? "vecino" : "vecinos"}`,
-  ])}.</p>`;
+
+/* ---- la gente, en corro alrededor de la plaza; tú, abajo ---- */
+interface Ficha {
+  nota?: string;
+  cls?: string;
+  toca?: boolean;
+  num?: number;
+  lista?: boolean;
+  de?: Id[];
+}
+const sitioDe = (id: Id) => {
+  const L = E.sala.ord,
+    yo = Math.max(0, L.indexOf(E.myPeer)),
+    t = Math.PI / 2 + (2 * Math.PI * (L.indexOf(id) - yo)) / L.length;
+  return { x: 50 + 41 * Math.cos(t), y: 48.5 + 40 * Math.sin(t) };
 };
-const nombresDe = (L: string[]) => L.slice(0, -1).join(", ") + " y " + L.at(-1);
-/* todo el mundo; quien ya no está sale apagado, y quien está fuera ve los papeles */
-function pueblo(f: (id: Id) => { nota?: string; cls?: string; toca?: string } = () => ({})) {
+function corro(f: (id: Id) => Ficha = () => ({})) {
   const j = J(),
     sabe = j.todos || P()?.todos;
-  return gente((id) => {
-    const fuera = j.fuera.find((x) => x.id === id),
-      rol = sabe?.[id] || fuera?.rol,
-      x = f(id);
-    return {
-      toca: fuera ? "" : x.toca,
-      nota: x.nota || (rol ? NOMBRE_NOCHE[rol] : fuera ? "Fuera" : ""),
-      cls: `${x.cls || ""} ${fuera ? "apagado" : ""} ${rol === "tibicena" ? "malo" : ""}`,
-    };
-  });
+  return E.sala.ord
+    .map((id) => {
+      const x = f(id),
+        { x: px, y: py } = sitioDe(id),
+        fuera = j.fuera.find((v) => v.id === id),
+        rol = sabe?.[id] || fuera?.rol,
+        cls = `gen ${x.cls || ""} ${id === E.myPeer ? "yo" : ""} ${fuera ? "fuera" : ""} ${E.sala.pl[id].off ? "ido" : ""} ${toque.id === id ? "sel" : ""}`,
+        dentro = `<span class="av">${personaDe(id)}${rol ? cara(rol) : ""}${x.num ? `<i class="num">${x.num}</i>` : ""}${x.lista ? '<i class="ok">✓</i>' : ""}${x.de?.length ? `<i class="pata">${HUELLA}</i>` : ""}</span><b>${quien(id)}</b>${x.nota || E.sala.pl[id].off ? `<small>${x.nota || "Se ha ido"}</small>` : ""}`,
+        st = `style="left:${px.toFixed(1)}%;top:${py.toFixed(1)}%;--c:${colorOf(id)}"`;
+      return x.toca && !fuera
+        ? `<button type="button" class="${cls} toca" ${st} data-gen="${esc(id)}">${dentro}</button>`
+        : `<div class="${cls}" ${st}>${dentro}</div>`;
+    })
+    .join("");
 }
+/* de quién a quién va cada voto */
+function hilos() {
+  const v = J().votos || {};
+  return `<svg class="hilos" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${E.sala.ord
+    .filter((id) => v[id])
+    .map((id) => {
+      const a = sitioDe(id),
+        b = sitioDe(v[id]);
+      return `<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${(a.x + (b.x - a.x) * 0.86).toFixed(1)} ${(a.y + (b.y - a.y) * 0.86).toFixed(1)}" stroke="${colorOf(id)}"/>`;
+    })
+    .join("")}</svg>`;
+}
+
+/* ---- cada fase ---- */
+interface Fase {
+  titulo: string;
+  centro: string;
+  gente: string;
+  pie?: string;
+  sigue?: string;
+}
+const nota = (t: string) => `<p class="pie">${t}</p>`;
 const mira = () =>
   juego()
-    ? "Ya no estás en la partida. Lo ves todo, pero <b>no digas nada</b>."
-    : "Estás mirando la partida.";
-const conRol = (id: Id) => {
-  const r = J().fuera.find((x) => x.id === id)?.rol;
-  return r
-    ? ` ${id === E.myPeer ? "Eras" : "Era"} <b>${r === "tibicena" || r === "vecino" ? NOMBRE_NOCHE[r].toLowerCase() : NOMBRE_NOCHE[r].replace(/^./, (c) => c.toLowerCase())}</b>.`
-    : "";
-};
-
-function noche(): Marco {
+    ? nota("Ya estás fuera. Lo ves todo, pero <b>no digas nada</b>.")
+    : nota("Estás mirando la partida.");
+const confirma = (texto: string, vacio: string) =>
+  `<button type="button" class="pri big" data-vale ${toque.id ? "" : "disabled"}>${toque.id ? `${texto} ${toque.id === E.myPeer ? "a mí" : esc(pname(toque.id))}` : vacio}</button>`;
+function noche(): Fase {
   const j = J(),
     p = P(),
-    meta = `Noche ${j.n}`,
+    titulo = `Noche ${j.n}`,
     tranquila = nocheTranquila(j);
   if (!vivo() || !p)
-    return {
-      meta,
-      titulo: "Cae la noche",
-      cuerpo: `${tiempo()}<p>${mira()} Cada uno está eligiendo en su móvil.</p>`,
-      panel: pueblo(),
-    };
+    return { titulo, centro: `${HOGUERA}<p>Cada uno elige en su móvil.</p>`, gente: corro(), pie: mira() };
   const lobo = p.rol === "tibicena",
-    pide = {
-      tibicena: tranquila
-        ? "Esta noche solo os reconocéis: toca a alguien para disimular."
+    hierba = p.rol === "yerbera" && !p.gastada && !tranquila,
+    disimula = "Toca a quien más sospechas te dé. Es para disimular.",
+    pide = lobo
+      ? tranquila
+        ? "Hoy solo os reconocéis. Toca a alguien para disimular."
         : p.manada.some((id) => j.vivos.includes(id))
-          ? "Elegid a quién os lleváis. Tenéis que tocar <b>a la misma persona</b>."
-          : "Elige a quién te llevas.",
-      zahori: "Toca a quien quieras descubrir.",
-      santiguadora: "Toca a quien quieras proteger.",
-      cabrero: "Toca a quien más sospechas te dé. No pasa nada, es para disimular.",
-      vecino: "Toca a quien más sospechas te dé. No pasa nada, es para disimular.",
-    }[p.rol],
+          ? "¿A quién os lleváis? Tenéis que coincidir."
+          : "¿A quién te llevas?"
+      : p.rol === "zahori"
+        ? "¿A quién quieres descubrir?"
+        : p.rol === "santiguadora"
+          ? "¿A quién proteges?"
+          : hierba
+            ? "¿Usas la hierba esta noche? Solo tienes una."
+            : disimula,
     ya = p.elige != null,
-    ve = p.rol === "zahori" && ya ? " Mantén pulsada tu carta para ver qué es." : "";
+    fijo = ya && (!lobo || tranquila);
   return {
-    meta,
-    titulo: "Cae la noche",
-    cuerpo: `${tiempo()}<p>${ya && (!lobo || tranquila) ? `Has tocado a ${p.elige === E.myPeer ? "ti" : lista([p.elige])}.${ve} Espera a que amanezca, sin hablar.` : pide}</p>${carta(false)}`,
-    panel: pueblo((id) => {
+    titulo,
+    centro: `${HOGUERA}<p>${
+      fijo
+        ? p.rol === "zahori"
+          ? "<b>Mantén pulsada tu carta</b> para ver qué es."
+          : "Hecho. Silencio hasta que amanezca."
+        : ya
+          ? `Has elegido a <b>${lista([p.elige])}</b>. Falta que coincidáis todos.`
+          : pide
+    }</p>`,
+    gente: corro((id) => {
       const van = Object.keys(p.ellos).filter((x) => p.ellos[x] === id),
         mio = p.manada.includes(id),
-        puede = lobo ? !mio && id !== E.myPeer : p.rol === "santiguadora" ? id !== p.ultima : id !== E.myPeer;
+        puede = lobo && mio ? false : p.rol === "santiguadora" ? id !== p.ultima : id !== E.myPeer;
       return {
-        toca: puede && (!ya || (lobo && !tranquila)) ? "noche" : "",
+        toca: puede && !fijo,
         nota: mio
-          ? "Tibicena"
+          ? lobo
+            ? "Tibicena"
+            : "Comadre"
           : van.length
             ? nombres(van)
             : p.rol === "santiguadora" && id === p.ultima
               ? "La última vez"
               : "",
-        cls: `${mio ? "malo" : ""} ${p.elige === id || van.length ? "va" : ""}`,
+        cls: `${mio && lobo ? "malo" : ""} ${p.elige === id ? "va" : ""}`,
+        de: van,
       };
     }),
+    pie: fijo
+      ? ""
+      : `${confirma({ tibicena: tranquila ? "Tocar a" : "Llevarnos a", zahori: "Descubrir", santiguadora: "Proteger", cabrero: "Sospecho de", vecino: "Sospecho de", guanarteme: "Sospecho de", comadre: "Sospecho de", yerbera: hierba ? "Echar a" : "Sospecho de" }[p.rol], ya ? "Toca para cambiar" : "Toca a alguien")}${hierba ? '<button type="button" data-nada="noche">Hoy no</button>' : ""}`,
   };
 }
-function votos() {
-  const j = J();
-  const nadie = E.sala.ord.filter((id) => j.votos?.[id] === "").length;
-  return `${pueblo((id) => {
-    const n = Object.values(j.votos || {}).filter((v) => v === id).length;
-    return { nota: n ? `${n} ${n === 1 ? "voto" : "votos"}` : "", cls: j.ult?.id === id ? "dedo" : "" };
-  })}<p class="note votaron">${[
-    ...E.sala.ord.filter((id) => j.votos?.[id]).map((id) => `${quien(id)} → ${quien(j.votos[id])}`),
-    ...(nadie ? [`A nadie: ${nadie}`] : []),
-  ].join(", ")}</p>`;
+/* quién ha salido, con su cara y su papel */
+function salen(ids: Id[]) {
+  return `<div class="salen ${ids.length > 1 ? "varios" : ""}">${ids
+    .map((id) => {
+      const r = J().fuera.find((x) => x.id === id)?.rol;
+      return `<div><span class="av" style="--c:${colorOf(id)}">${personaDe(id)}${r ? cara(r) : ""}</span><b>${quien(id)}</b>${r ? `<small>${id === E.myPeer ? "Eras" : "Era"} ${minus(r)}</small>` : ""}</div>`;
+    })
+    .join("")}</div>`;
 }
-function vista(): Marco {
+const cae = (id: Id) => (J().ult?.ids.includes(id) ? "cae" : "");
+function fase(): Fase {
   const j = J(),
     yo = E.myPeer,
     p = P(),
-    u = j.ult,
-    dia = `Día ${j.n}. Quedan ${j.vivos.length}`,
+    ids = j.ult?.ids || [],
     hecho = j.listos.includes(yo),
-    mia = vivo() ? carta(false) : `<p class="note">${mira()}</p>`;
+    a = (L: Id[]) => (L.length === 1 && L[0] === yo ? "ti" : nombres(L));
   switch (j.f) {
     case "carta":
       return {
-        meta: "Antes de empezar",
         titulo: "Mira quién eres",
-        cuerpo: juego()
-          ? `${carta(true)}${hecho ? espera("Hecho.") : `<button class="pri big" data-ja="visto">Ya lo sé</button>`}`
-          : espera("Cada uno está viendo su papel en su móvil."),
-        panel: `${gente((id) => ({ nota: j.listos.includes(id) ? "Listo" : "Leyendo" }))}${enJuego()}`,
+        centro: juego() ? carta(true) : "<p>Cada uno está mirando su carta.</p>",
+        gente: corro((id) => ({ lista: j.listos.includes(id) })),
+        pie: juego()
+          ? hecho
+            ? nota("Esperando a los demás…")
+            : '<button type="button" class="pri big" data-ja="visto">Ya sé quién soy</button>'
+          : mira(),
       };
     case "noche":
       return noche();
     case "amanecer":
       return {
-        meta: `Amanece el día ${j.n}`,
-        titulo: !u.id
-          ? "No falta nadie"
-          : u.id === yo
-            ? "Los tibicenas te han llevado"
-            : `Se han llevado a ${pname(u.id)}`,
-        cuerpo: `<p>${u.id ? `Esta noche han bajado del barranco.${conRol(u.id)}` : nocheTranquila(j) ? "La primera noche ha sido tranquila. Pero se han oído aullidos." : "Esta noche no han podido con nadie."}</p>`,
-        panel: pueblo((id) => ({ cls: id === u.id ? "dedo" : "" })),
+        titulo: ids.length ? `Amanece y falta${ids.length > 1 ? "n" : ""}…` : "Amanece y no falta nadie",
+        centro: ids.length
+          ? salen(ids)
+          : `<p>${nocheTranquila(j) ? "La primera noche ha sido tranquila, pero se han oído aullidos." : "Esta noche no han podido con nadie."}</p>`,
+        gente: corro((id) => ({ cls: cae(id) })),
       };
     case "dia":
       return {
-        meta: dia,
-        titulo: "¿Quién es tibicena?",
-        cuerpo: `${tiempo()}<p>Habladlo entre todos: quién miente, quién calla, quién señala demasiado rápido. Luego se vota.</p>${mia}`,
-        panel: `${pueblo()}${enJuego()}`,
+        titulo: `Día ${j.n}: ¿quién es tibicena?`,
+        centro: `<p>Habladlo entre todos. Luego se vota.</p>${reparto(j.papeles)}`,
+        gente: corro(),
+        pie: vivo() ? "" : mira(),
         sigue: "Votar ya",
       };
     case "voto":
       return {
-        meta: dia,
         titulo: "¿A quién echáis?",
-        cuerpo: `${tiempo()}${
-          !vivo()
-            ? espera("El pueblo está votando.")
-            : hecho
-              ? espera(p?.voto ? `Has votado a ${lista([p.voto])}.` : "Has votado que no se vaya nadie.")
-              : `<p>Toca a quien creas que es tibicena. Si hay empate, no se va nadie.</p><button class="seg2" data-ja="voto" data-to="">Que no se vaya nadie</button>`
-        }${mia}`,
-        panel: pueblo((id) => ({
-          nota: j.vivos.includes(id) ? (j.listos.includes(id) ? "Ha votado" : "Pensando…") : "",
+        centro: `<p>${!vivo() ? "El pueblo está votando." : hecho ? (p?.voto ? `Has votado a <b>${lista([p.voto])}</b>.` : "Has votado que no se vaya nadie.") : "Toca a quien creas que es tibicena. Si hay empate, no se va nadie."}</p>`,
+        gente: corro((id) => ({
+          lista: j.listos.includes(id),
           cls: p?.voto === id ? "va" : "",
-          toca: vivo() && !hecho && id !== yo ? "voto" : "",
+          toca: vivo() && !hecho && id !== yo,
         })),
+        pie: !vivo()
+          ? mira()
+          : hecho
+            ? nota("Esperando a los demás…")
+            : `${confirma("Votar a", "Toca a alguien")}<button type="button" data-nada="voto">A nadie</button>`,
       };
-    case "recuento":
+    case "recuento": {
+      const nadie = j.cuenta?.[""] || 0;
       return {
-        meta: dia,
-        titulo: !u.id
-          ? "Hoy no se va nadie"
-          : u.id === yo
-            ? "El pueblo te ha echado"
-            : `Se va ${pname(u.id)}`,
-        cuerpo: `<p>${u.id ? `El pueblo lo ha decidido.${conRol(u.id)}` : "No ha habido acuerdo. Los tibicenas respiran tranquilos."}</p>`,
-        panel: votos(),
+        titulo: ids.length ? "El pueblo ha decidido" : "Hoy no se va nadie",
+        centro: `${ids.length ? salen(ids) : "<p>No ha habido acuerdo.</p>"}${nadie ? `<p class="nadie">A nadie: <b>${nadie}</b></p>` : ""}`,
+        gente: hilos() + corro((id) => ({ num: j.cuenta?.[id], cls: cae(id) })),
       };
-    case "cabrero":
+    }
+    case "cabrero": {
+      const mio = j.cab === yo;
       return {
-        meta: dia,
-        titulo: u.id === yo ? "Eras el Cabrero" : `${pname(u.id)} era el Cabrero`,
-        cuerpo: `${tiempo()}<p>${u.id === yo ? "Antes de irte, <b>llévate a alguien contigo</b>. Tócalo." : "Antes de irse, puede llevarse a alguien."}</p>${u.id === yo ? `<button class="seg2" data-ja="lleva" data-to="">No llevarme a nadie</button>` : ""}`,
-        panel: pueblo(() => ({ toca: u.id === yo ? "lleva" : "" })),
+        titulo: mio ? "Eras el Cabrero" : `${pname(j.cab)} era el Cabrero`,
+        centro: `${cara("cabrero")}<p>${mio ? "Antes de irte, <b>llévate a alguien contigo</b>." : "Antes de irse, puede llevarse a alguien."}</p>`,
+        gente: corro(() => ({ toca: mio })),
+        pie: mio
+          ? `${confirma("Llevarme a", "Toca a alguien")}<button type="button" data-nada="lleva">A nadie</button>`
+          : "",
       };
+    }
     case "disparo":
       return {
-        meta: dia,
-        titulo: !u.id
-          ? "El Cabrero se va solo"
-          : u.id === yo
-            ? "El Cabrero te lleva con él"
-            : `El Cabrero se lleva a ${pname(u.id)}`,
-        cuerpo: `<p>${u.id ? conRol(u.id) || "Uno menos en el pueblo." : "No se ha llevado a nadie."}</p>`,
-        panel: pueblo((id) => ({ cls: id === u.id ? "dedo" : "" })),
+        titulo: ids.length ? `El Cabrero se lleva a ${a(ids)}` : "El Cabrero se va solo",
+        centro: ids.length ? salen(ids) : "<p>No se ha llevado a nadie.</p>",
+        gente: corro((id) => ({ cls: cae(id) })),
       };
     default: {
       const L = E.sala.ord.filter((id) => j.todos[id] === "tibicena");
       return {
-        meta: `Fin de la partida, tras ${j.n === 1 ? "una noche" : `${j.n} noches`}`,
         titulo: j.gana === "pueblo" ? "¡El pueblo se salva!" : "Ganan los tibicenas",
-        cuerpo: `<p>${L.length > 1 ? "Los tibicenas eran" : L[0] === yo ? "El tibicena eras" : "El tibicena era"} <b>${lista(L)}</b>. ${j.gana === "pueblo" ? "Vuelven al barranco y esta noche se duerme bien." : "Ya son tantos como los demás, y el pueblo es suyo."}</p><p class="lbl">Cómo fue</p><ol class="cronica">${j.fuera
-          .map(
-            (f) =>
-              `<li><b>${quien(f.id)}</b> ${{ noche: `Noche ${f.n}: los tibicenas`, voto: `Día ${f.n}: por votación`, cabrero: `Día ${f.n}: con el Cabrero` }[f.como]}</li>`,
-          )
-          .join("")}</ol>`,
-        panel: gente((id) => ({
+        centro: `${cara("tibicena")}<p>${L.length > 1 ? "Los tibicenas eran" : L[0] === yo ? "El tibicena eras" : "El tibicena era"} <b>${lista(L)}</b></p>`,
+        gente: corro((id) => ({
           nota: NOMBRE_NOCHE[j.todos[id]],
-          cls: `${j.todos[id] === "tibicena" ? "malo" : "bueno"} ${j.vivos.includes(id) ? "" : "apagado"}`,
+          cls: j.todos[id] === "tibicena" ? "malo" : "",
         })),
+        pie: "<!--mandos-->",
       };
     }
   }
+}
+const cronica = () =>
+  J().fuera.length
+    ? `<p class="lbl">Quién se ha ido</p><ol class="cronica">${J()
+        .fuera.map(
+          (f) =>
+            `<li><b>${quien(f.id)}</b> ${{ noche: `Noche ${f.n}`, voto: `Día ${f.n}, por votación`, cabrero: `Día ${f.n}, con el Cabrero` }[f.como]}${f.rol ? `. Era ${minus(f.rol)}` : ""}</li>`,
+        )
+        .join("")}</ol>`
+    : "";
+
+function vista(): Marco {
+  const j = J(),
+    k = j.f + j.n;
+  if (toque.clave !== k) Object.assign(toque, { clave: k, id: "" });
+  if (toque.id && !j.vivos.includes(toque.id)) toque.id = "";
+  const x = fase(),
+    oscuro = j.f === "noche" || j.f === "carta" || (j.f === "fin" && j.gana === "tibicenas"),
+    mia = juego() && vivo() && j.f !== "carta" && j.f !== "fin" ? carta(false) : "";
+  return {
+    meta: "",
+    titulo: "",
+    entera: true,
+    sigue: x.sigue,
+    cuerpo: `<div class="pueblo ${oscuro ? "oscuro" : ""} n${E.sala.ord.length}">${plaza(oscuro)}<div class="arriba"><div class="letrero"><b>${esc(x.titulo)}</b>${j.en ? `<div class="bar" data-st="${j.st}" data-en="${j.en}"><b></b></div>` : ""}</div><!--falta--></div><div class="ruedo">${x.gente}<div class="centro">${x.centro}</div></div><div class="abajoT">${mia}<div class="hacer">${x.pie || ""}${x.sigue ? "<!--mandos-->" : ""}</div></div>${botonMenu()}</div>`,
+    panel: `<p class="lbl">En esta partida</p>${reparto(j.papeles)}${cronica()}`,
+  };
 }
 const aullido = () => {
   tone(330, 0.5, { g: 0.05 });
@@ -241,19 +334,78 @@ const aullido = () => {
   tone(392, 0.7, { g: 0.035, at: 1.1 });
 };
 
+/* ---- en la sala: qué personajes entran ---- */
+function eligePersonajes(dis: string) {
+  const s = E.sala.set,
+    n = Math.max(5, E.sala.ord.length),
+    L = papelesNoche(n, s),
+    fuera = PERSONAJES.filter((p) => s[p.set] === "si" && !L.includes(p.rol)),
+    t = L.filter((x) => x === "tibicena").length;
+  return `<p class="lbl">Personajes <span class="cnt">toca para ponerlos o quitarlos</span></p><div class="elenco">${PERSONAJES.map(
+    ({ set, rol, n: k }) => {
+      const si = s[set] === "si";
+      return `<button type="button" ${dis} data-set="${set}" data-v="${si ? "no" : "si"}" class="${si ? "sel" : ""}" aria-pressed="${si}">${cara(rol)}<b>${k > 1 ? "Las Comadres" : NOMBRE_NOCHE[rol]}</b><small>${HACE[rol][0]}</small><i>${si ? "✓" : ""}</i></button>`;
+    },
+  ).join(
+    "",
+  )}</div><p class="lbl">Tibicenas</p><div class="seg" role="group" aria-label="Cuántos tibicenas">${[
+    ["0", "Según seáis"],
+    ["1", "1"],
+    ["2", "2"],
+    ["3", "3"],
+  ]
+    .map(
+      ([v, x]) =>
+        `<button ${dis} data-set="tnum" data-v="${v}" class="${String(s.tnum || 0) === v ? "sel" : ""}">${x}</button>`,
+    )
+    .join(
+      "",
+    )}</div><div class="asi"><p>Con ${n} personas ${E.sala.ord.length < 5 ? "(el mínimo) " : ""}la partida queda así:</p>${reparto(L)}${fuera.length ? `<p class="aviso">No caben: ${fuera.map((p) => (p.n > 1 ? "las Comadres" : minus(p.rol))).join(", ")}. Hace falta más gente.</p>` : ""}${s.tnum > t ? `<p class="aviso">Con ${n} personas, como mucho ${t} tibicena${t > 1 ? "s" : ""}.</p>` : ""}</div>`;
+}
+
 PANTALLAS.tibicenas = {
   charla: true,
   vista,
+  antes: eligePersonajes,
+  enlaza() {
+    const q = (s: string, f: (b: HTMLElement) => void) =>
+      document.querySelectorAll<HTMLElement>(".j-tibicenas " + s).forEach(f);
+    const accion = { noche: "noche", voto: "voto", cabrero: "lleva" }[J().f];
+    q("[data-gen]", (b) => {
+      b.onclick = () => {
+        toque.id = toque.id === b.dataset.gen ? "" : b.dataset.gen;
+        render();
+      };
+    });
+    q("[data-vale]", (b) => {
+      b.onclick = () => {
+        const to = toque.id;
+        toque.id = "";
+        act({ t: "jg", a: accion, to });
+        render();
+      };
+    });
+    q("[data-nada]", (b) => {
+      b.onclick = () => act({ t: "jg", a: b.dataset.nada, to: "" });
+    });
+  },
   suena(f) {
     const j = J();
     if (f === "carta") sfx.go();
-    if (f === "noche") aullido();
+    if (f === "noche") {
+      avisa("Cae la noche", vivo() ? "Toca a alguien en tu móvil" : "");
+      aullido();
+    }
     if (f === "amanecer" || f === "recuento" || f === "disparo") {
-      if (j.ult.id === E.myPeer) sfx.out();
-      else if (j.ult.id) sfx.lose();
+      if (j.ult.ids.includes(E.myPeer)) sfx.out();
+      else if (j.ult.ids.length) sfx.lose();
       else sfx.reveal();
     }
-    if (f === "voto" || f === "cabrero") sfx.evt();
+    if (f === "voto") avisa("¡A votar!", vivo() ? "¿A quién echáis?" : "");
+    if (f === "cabrero") {
+      if (j.cab === E.myPeer) avisa("¡Te toca!", "Llévate a alguien contigo");
+      else sfx.evt();
+    }
     if (f === "dia") sfx.pass();
     if (f === "fin") {
       if (!juego() || (j.todos[E.myPeer] === "tibicena") === (j.gana === "tibicenas")) {
@@ -262,12 +414,12 @@ PANTALLAS.tibicenas = {
       } else sfx.out();
     }
   },
-  pasos: `<p>Los <b>tibicenas</b> son los perros demonio de las leyendas de Gran Canaria. Hay alguno entre vosotros, y solo ellos saben quiénes son.</p><ol class="pasos"><li><b>De noche,</b> todos tocáis a alguien en el móvil. Los tibicenas eligen a quién se llevan.</li><li><b>De día,</b> se ve quién falta y lo habláis: acusad, defendeos y mentid si hace falta.</li><li><b>Votáis.</b> Quien más votos tenga se va. Si hay empate, no se va nadie. Y vuelve la noche.</li></ol><p><b>Gana el pueblo</b> si echa a todos los tibicenas. <b>Ganan ellos</b> si llegan a ser tantos como los demás.</p><p><b>Papeles especiales:</b> el Zahorí descubre a una persona cada noche, la Santiguadora protege a otra y el Cabrero, si se va, se lleva a alguien. Hay ${cuantosTibicenas(5)} tibicena de 5 a 6 personas, ${cuantosTibicenas(7)} de 7 a 9 y ${cuantosTibicenas(10)} con 10.</p>`,
+  pasos: `<p>Los <b>tibicenas</b> son los perros demonio de las leyendas de Gran Canaria. Hay alguno entre vosotros, y solo ellos saben quiénes son.</p><ol class="pasos"><li><b>De noche,</b> todos tocáis a alguien en el móvil. Los tibicenas eligen a quién se llevan.</li><li><b>De día,</b> se ve quién falta y lo habláis: acusad, defendeos y mentid si hace falta.</li><li><b>Votáis.</b> Quien más votos tenga se va. Si hay empate, no se va nadie. Y vuelve la noche.</li></ol><p><b>Gana el pueblo</b> si echa a todos los tibicenas. <b>Ganan ellos</b> si llegan a ser tantos como los demás.</p>`,
   ajustes: (segL) => {
     const sn = [
       ["si", "Sí"],
       ["no", "No"],
     ];
-    return `<p class="lbl">Primera noche tranquila <span class="cnt">no se llevan a nadie</span></p>${segL("tcal", sn, "Primera noche tranquila")}<p class="lbl">Enseñar el papel de quien se va</p>${segL("tver", sn, "Enseñar el papel de quien se va")}<p class="lbl">Jugar con el Cabrero</p>${segL("tcab", sn, "Jugar con el Cabrero")}`;
+    return `<p class="lbl">Primera noche tranquila <span class="cnt">no se llevan a nadie</span></p>${segL("tcal", sn, "Primera noche tranquila")}<p class="lbl">Enseñar el papel de quien se va</p>${segL("tver", sn, "Enseñar el papel de quien se va")}`;
   },
 };

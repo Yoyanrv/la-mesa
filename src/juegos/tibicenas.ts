@@ -14,12 +14,29 @@ const secreto = {
   vistos: {} as Mapa<[Id, boolean][]>,
   ultima: "" as Id | "",
   votos: {} as Mapa<Id | "">,
+  gastada: false,
 };
 export const cuantosTibicenas = (n: number) => (n >= 10 ? 3 : n >= 7 ? 2 : 1);
-export function papelesNoche(n: number, s: Pick<Ajustes, "tcab">): RolNoche[] {
-  const L: RolNoche[] = Array(cuantosTibicenas(n)).fill("tibicena");
-  L.push("zahori", "santiguadora");
-  if (s.tcab === "si") L.push("cabrero");
+/* los personajes que se pueden poner, en el orden en que entran si no caben todos */
+export const PERSONAJES: {
+  set: "tzah" | "tsan" | "tcab" | "tyer" | "tgua" | "tcom";
+  rol: RolNoche;
+  n: number;
+}[] = [
+  { set: "tzah", rol: "zahori", n: 1 },
+  { set: "tsan", rol: "santiguadora", n: 1 },
+  { set: "tcab", rol: "cabrero", n: 1 },
+  { set: "tyer", rol: "yerbera", n: 1 },
+  { set: "tgua", rol: "guanarteme", n: 1 },
+  { set: "tcom", rol: "comadre", n: 2 },
+];
+export type AjustesNoche = Partial<Pick<Ajustes, "tnum" | (typeof PERSONAJES)[number]["set"]>>;
+export function papelesNoche(n: number, s: AjustesNoche): RolNoche[] {
+  // siempre tiene que haber más pueblo que tibicenas
+  const t = Math.max(1, Math.min(+s.tnum || cuantosTibicenas(n), Math.floor((n - 1) / 2))),
+    L: RolNoche[] = Array(t).fill("tibicena");
+  for (const p of PERSONAJES)
+    if (s[p.set] === "si" && L.length + p.n <= n) for (let i = 0; i < p.n; i++) L.push(p.rol);
   while (L.length < n) L.push("vecino");
   return L;
 }
@@ -28,7 +45,14 @@ const manada = () => J().vivos.filter((id) => secreto.roles[id] === "tibicena");
 export const nocheTranquila = (j: Tibicenas) => j.n === 1 && E.sala.set.tcal === "si";
 
 function anochece() {
-  Object.assign(J(), { f: "noche", n: J().n + 1, ult: undefined, votos: undefined, listos: [] });
+  Object.assign(J(), {
+    f: "noche",
+    n: J().n + 1,
+    ult: undefined,
+    votos: undefined,
+    cuenta: undefined,
+    listos: [],
+  });
   secreto.elige = {};
   reloj(45);
 }
@@ -58,14 +82,18 @@ function amanece() {
     salva = cura ? secreto.elige[cura] || "" : "";
   secreto.ultima = salva;
   J().f = "amanecer";
-  J().ult = { id: null, como: "noche" };
-  if (presa && presa !== salva) seVa(presa, "noche");
+  J().ult = { ids: [], como: "noche" };
+  // la Yerbera gasta su hierba una sola vez; la Santiguadora también protege de ella
+  const yer = J().vivos.find((id) => secreto.roles[id] === "yerbera"),
+    hierba = yer && !secreto.gastada && !nocheTranquila(J()) ? secreto.elige[yer] : "";
+  if (hierba) secreto.gastada = true;
+  new Set([presa, hierba]).forEach((id) => id && id !== salva && seVa(id, "noche"));
   ensena(8500);
 }
 function seVa(id: Id, como: Tibicenas["ult"]["como"]) {
   const j = J();
   j.vivos = j.vivos.filter((x) => x !== id);
-  j.ult = { id, como };
+  j.ult = { ids: [...(j.ult?.como === como ? j.ult.ids : []), id], como };
   j.fuera.push({ id, n: j.n, como, rol: E.sala.set.tver === "si" ? secreto.roles[id] : null });
 }
 /* deja un resultado en pantalla y sigue solo */
@@ -93,9 +121,10 @@ function aVotar() {
 /* tras una salida: si era el Cabrero, se lleva a alguien por delante antes de seguir */
 function trasSalida() {
   const j = J(),
-    u = j.ult;
-  if (u?.id && u.como !== "cabrero" && secreto.roles[u.id] === "cabrero" && !gananYa()) {
-    Object.assign(j, { f: "cabrero", vuelve: u.como === "noche" ? "dia" : "noche" });
+    u = j.ult,
+    cab = u?.como === "cabrero" ? undefined : u?.ids.find((id) => secreto.roles[id] === "cabrero");
+  if (cab && manada().length) {
+    Object.assign(j, { f: "cabrero", cab, vuelve: u.como === "noche" ? "dia" : "noche" });
     reloj(40);
     return;
   }
@@ -104,23 +133,25 @@ function trasSalida() {
   if (v === "dia") aDia();
   else anochece();
 }
-const gananYa = () => !manada().length;
 function cuenta() {
   const n: Mapa<number> = {};
-  Object.values(secreto.votos).forEach((v) => (n[v] = (n[v] || 0) + 1));
+  Object.entries(secreto.votos).forEach(
+    ([id, v]) => (n[v] = (n[v] || 0) + (secreto.roles[id] === "guanarteme" ? 2 : 1)),
+  );
   const max = Math.max(0, ...Object.values(n)),
     top = Object.keys(n).filter((k) => n[k] === max);
   J().votos = { ...secreto.votos };
+  J().cuenta = n;
   J().f = "recuento";
-  J().ult = { id: null, como: "voto" };
+  J().ult = { ids: [], como: "voto" };
   // con empate, o si gana «a nadie», no se echa a nadie
   if (top.length === 1 && top[0]) seVa(top[0], "voto");
   ensena(8500);
 }
 function dispara(to: Id | null) {
   J().f = "disparo";
+  J().ult = { ids: [], como: "cabrero" };
   if (to) seVa(to, "cabrero");
-  else J().ult = { id: null, como: "cabrero" };
   ensena(6500);
 }
 function comprueba() {
@@ -132,6 +163,11 @@ function comprueba() {
 function deNoche(id: Id, to: Id) {
   const j = J(),
     rol = secreto.roles[id];
+  // la Yerbera puede guardarse la hierba
+  if (rol === "yerbera" && !to && !(id in secreto.elige)) {
+    secreto.elige[id] = "";
+    return true;
+  }
   if (!j.vivos.includes(to)) return false;
   // nadie cambia lo elegido, menos los tibicenas, que se ven entre ellos y han de coincidir
   if (id in secreto.elige && rol !== "tibicena") return false;
@@ -154,6 +190,7 @@ MOTORES.tibicenas = {
     secreto.vistos = {};
     secreto.ultima = "";
     secreto.votos = {};
+    secreto.gastada = false;
   },
   acabada: () => J().f === "fin",
   // de noche no se habla, y quien ya está fuera lo sabe todo
@@ -167,7 +204,7 @@ MOTORES.tibicenas = {
       if (d.to === id || (d.to && !j.vivos.includes(d.to))) return;
       secreto.votos[id] = d.to || "";
       j.listos.push(id);
-    } else if (d.a === "lleva" && j.f === "cabrero" && id === j.ult.id) {
+    } else if (d.a === "lleva" && j.f === "cabrero" && id === j.cab) {
       if (d.to && !j.vivos.includes(d.to)) return;
       dispara(d.to || null);
     } else return;
@@ -189,7 +226,7 @@ MOTORES.tibicenas = {
     const j = J();
     if (j.f === "carta") return E.sala.ord.filter((id) => !j.listos.includes(id));
     if (j.f === "voto") return j.vivos.filter((id) => !j.listos.includes(id));
-    if (j.f === "cabrero") return [j.ult.id];
+    if (j.f === "cabrero") return [j.cab];
     // de noche no se dice a quién se espera: daría pistas
     if (j.f === "noche") return j.vivos.filter((id) => E.sala.pl[id].off && !(id in secreto.elige));
     return [];
@@ -212,8 +249,9 @@ MOTORES.tibicenas = {
       lobo = rol === "tibicena" && vivo;
     return {
       rol,
+      // los tibicenas se conocen, y las Comadres también
       manada:
-        rol === "tibicena"
+        rol === "tibicena" || rol === "comadre"
           ? Object.keys(secreto.roles).filter((x) => x !== id && secreto.roles[x] === rol)
           : [],
       vistos: secreto.vistos[id] || [],
@@ -224,8 +262,10 @@ MOTORES.tibicenas = {
           ? Object.fromEntries(manada().map((x) => [x, secreto.elige[x] || ""]))
           : {},
       voto: secreto.votos[id] ?? null,
-      // quien ya no juega lo ve todo, para que la partida le siga interesando
-      todos: vivo ? null : { ...secreto.roles },
+      gastada: rol === "yerbera" && secreto.gastada,
+      // quien ya no juega lo ve todo, para que la partida le siga interesando.
+      // El Cabrero no, hasta que haya elegido: si no, sabría a quién llevarse
+      todos: vivo || (j.f === "cabrero" && id === j.cab) ? null : { ...secreto.roles },
     };
   },
   recupera(rec) {
@@ -240,6 +280,7 @@ MOTORES.tibicenas = {
         secreto.vistos[id] = p.vistos
           .filter((v) => Array.isArray(v) && E.sala.pl[v[0]])
           .map((v) => [v[0], !!v[1]]);
+      if (p.rol === "yerbera") secreto.gastada = !!p.gastada;
       if (p.rol === "santiguadora" && E.sala.pl[p.ultima]) secreto.ultima = p.ultima;
     }
     j.fuera.forEach((f) => {

@@ -106,10 +106,17 @@ export interface Ajustes {
   ipista: SiNo;
   /* Radio Macuto: preguntas */
   rn: number;
-  /* Tibicenas: primera noche sin víctimas, enseñar el papel de quien se va y Cabrero */
+  /* Tibicenas: primera noche sin víctimas, enseñar el papel de quien se va, cuántos tibicenas (0, según la gente)
+     y qué personajes entran */
   tcal: SiNo;
   tver: SiNo;
+  tnum: number;
+  tzah: SiNo;
+  tsan: SiNo;
   tcab: SiNo;
+  tyer: SiNo;
+  tgua: SiNo;
+  tcom: SiNo;
   /* San Borondón: puntos para ganar */
   smeta: number;
   ruta: string;
@@ -274,6 +281,8 @@ export interface Bulo {
   v: string;
   a: string[];
   m: string[];
+  /* qué hay que escribir: «un animal», «un año»… */
+  p: string;
 }
 export interface OpcionRadio {
   t: string;
@@ -285,6 +294,8 @@ export interface Radio extends Partida {
   qn: number;
   N: number;
   q: string;
+  /* qué hay que escribir */
+  pide: string;
   ops: string[];
   res?: (OpcionRadio & { caen: Id[] })[];
 }
@@ -345,7 +356,8 @@ export interface PrivadoSilbo {
   clave: Casilla[];
 }
 
-export type RolNoche = "tibicena" | "vecino" | "zahori" | "santiguadora" | "cabrero";
+export type RolNoche =
+  "tibicena" | "vecino" | "zahori" | "santiguadora" | "cabrero" | "yerbera" | "guanarteme" | "comadre";
 export type Salida = "noche" | "voto" | "cabrero";
 /* carta · noche · amanecer · dia · voto · recuento · cabrero · disparo · fin */
 export interface Tibicenas extends Partida {
@@ -353,7 +365,12 @@ export interface Tibicenas extends Partida {
   papeles: RolNoche[];
   vivos: Id[];
   fuera: { id: Id; n: number; como: Salida; rol: RolNoche | null }[];
-  ult?: { id: Id | null; como: Salida };
+  /* quién acaba de salir: de noche pueden ser dos */
+  ult?: { ids: Id[]; como: Salida };
+  /* el Cabrero que está eligiendo */
+  cab?: Id;
+  /* votos que suma cada uno: el del Guanarteme vale doble */
+  cuenta?: Mapa<number>;
   /* a quién vota cada uno; vacío, a nadie */
   votos?: Mapa<Id | "">;
   vuelve?: "dia" | "noche";
@@ -368,12 +385,14 @@ export interface PrivadoTibicenas {
   elige: Id | "" | null;
   ellos: Mapa<Id | "">;
   voto: Id | "" | null;
+  /* la Yerbera ya ha gastado su hierba */
+  gastada: boolean;
   todos: Mapa<RolNoche> | null;
 }
 
 export type CartaIsla = "alisio" | "tesoro" | "caminos" | "cosecha" | "acaparar";
 /* fundar · tirar · descarte · calima · robo · juega · fin
-   las cantidades van siempre en este orden: madera, barro, queso, papas y piedra */
+   las cantidades van siempre en este orden: madera, ladrillo, lana, trigo y mineral */
 export interface Borondon extends Partida {
   hex: { t: number; n: number }[];
   puertos: { e: number; t: number }[];
@@ -406,6 +425,8 @@ export interface Borondon extends Partida {
   vuelve?: "tirar" | "juega";
   oferta?: { da: number[]; pide: number[]; si: Id[]; no: Id[] };
   diario: { id: Id | null; que: string; a?: Id; n?: number[] }[];
+  /* cuántas cosas han pasado en total: el diario solo guarda las últimas */
+  nd: number;
   gana?: Id;
   tesoros?: Mapa<number>;
 }

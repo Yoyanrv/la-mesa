@@ -101,7 +101,7 @@ export function vistaLobby() {
     panel =
       juegos +
       (pj
-        ? `<p class="lemaj">${ficha.lema}</p><details data-d="com" ${abiertos.com === undefined ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc">${pj.pasos}</div></details>
+        ? `<p class="lemaj">${ficha.lema}</p>${pj.antes?.(dis) || ""}<details data-d="com" ${abiertos.com === undefined ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc">${pj.pasos}</div></details>
   <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>tiempo, partida y paisaje</small></span></summary>${pj.ajustes(segL)}
   <p class="lbl">Tiempo</p>${segL(
     "jt",
