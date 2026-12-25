@@ -1,5 +1,6 @@
 import type { Chiringuito, Id, Mapa, Mensaje, PrivadoChiringuito } from "../tipos";
 import PALABRAS from "../datos/palabras.json";
+import PARECIDAS from "../datos/parecidas.json";
 import { E } from "../estado";
 import { emitState } from "../red/conexion";
 import { alAzar, azar, shuffle } from "../util";
@@ -8,9 +9,12 @@ import { parecidas } from "./texto";
 
 /* El Chiringuito: todos saben la palabra menos el impostor, que disimula */
 const J = () => E.sala.jg as Chiringuito;
-const secreto = { pal: "", cat: "", imp: [] as Id[], votos: {} as Mapa<Id> };
+const secreto = { pal: "", cat: "", pista: "", imp: [] as Id[], votos: {} as Mapa<Id> };
 const usadas = new Set<string>();
 export const cuantosImpostores = (n: number) => (E.sala.set.imp === "2" && n >= 6 ? 2 : 1);
+
+/* lo que ve el impostor en vez de la palabra: otra que se le parece */
+const pistaDe = (pal: string) => alAzar((PARECIDAS as Mapa<string[]>)[pal]);
 
 function reparte() {
   const todas = Object.entries(PALABRAS as Mapa<string[]>).flatMap(([c, L]) => L.map((p) => [c, p]));
@@ -25,6 +29,7 @@ function reparte() {
     L = libres.filter((x) => x[0] === cat);
   secreto.cat = cat;
   secreto.pal = alAzar(L)[1];
+  secreto.pista = pistaDe(secreto.pal);
   usadas.add(secreto.pal);
   secreto.imp = shuffle(E.sala.ord).slice(0, cuantosImpostores(E.sala.ord.length));
   secreto.votos = {};
@@ -83,6 +88,7 @@ function resuelve(intento: string) {
     imp: secreto.imp.slice(),
     pal: secreto.pal,
     cat: secreto.cat,
+    pista: E.sala.set.ipista === "parecida" ? secreto.pista : "",
     intento,
     gana: pillado && !acierta ? "mesa" : "impostor",
   });
@@ -99,7 +105,7 @@ function comprueba() {
 MOTORES.chiringuito = {
   empieza: reparte,
   olvida() {
-    secreto.pal = secreto.cat = "";
+    secreto.pal = secreto.cat = secreto.pista = "";
     secreto.imp = [];
     secreto.votos = {};
   },
@@ -150,7 +156,8 @@ MOTORES.chiringuito = {
     return {
       imp,
       pal: imp ? null : secreto.pal,
-      cat: imp && E.sala.set.ipista === "no" ? null : secreto.cat,
+      cat: imp && E.sala.set.ipista !== "si" ? null : secreto.cat,
+      pista: imp && E.sala.set.ipista === "parecida" ? secreto.pista : null,
       comp: imp ? secreto.imp.filter((x) => x !== id) : [],
       voto: secreto.votos[id] || null,
     };
@@ -167,6 +174,7 @@ MOTORES.chiringuito = {
     if (!cat || imp.length !== J().nimp) return reparte();
     secreto.pal = sabe[1].pal;
     secreto.cat = cat;
+    secreto.pista = R.find(([, x]) => x.pista)?.[1].pista || pistaDe(secreto.pal);
     secreto.imp = imp;
     if (J().f === "voto") aVotar();
     if (J().f === "adivina") reloj(45);

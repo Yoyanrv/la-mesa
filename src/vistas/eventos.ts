@@ -18,6 +18,7 @@ import { enviaTecleo, tyT } from "./papa";
 import { enlazaMesa } from "./mesa";
 import { enlazaRomeria } from "./romeria";
 import { openSummary } from "./resumen";
+import { enlazaPestanas, esMovil } from "./movil";
 
 export const abiertos: Mapa<boolean> = {};
 /* posición de la lista de rutas */
@@ -212,9 +213,13 @@ export function enlazaEventos() {
       .querySelectorAll<HTMLElement>("[data-mode]")
       .forEach((b) => (b.onclick = () => cfg({ k: "mode", v: b.dataset.mode })));
     // solo los botones: el propio body también lleva data-juego
-    document
-      .querySelectorAll<HTMLElement>("button[data-juego]")
-      .forEach((b) => (b.onclick = () => cfg({ k: "juego", v: b.dataset.juego })));
+    document.querySelectorAll<HTMLElement>("button[data-juego]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          abiertos.jue = false;
+          cfg({ k: "juego", v: b.dataset.juego });
+        }),
+    );
     document.querySelectorAll<HTMLElement>("[data-set]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -243,11 +248,14 @@ export function enlazaEventos() {
     on("#go", "click", () => cfg({ k: "go" }));
   }
   document.querySelectorAll<HTMLDetailsElement>("details[data-d]").forEach((d) => {
+    if (!esMovil() && d.classList.contains("despliega")) return;
     if (abiertos[d.dataset.d]) d.open = true;
     d.ontoggle = () => {
       abiertos[d.dataset.d] = d.open;
     };
   });
+  enlazaPestanas();
+  on("[data-listo]", "click", () => $("#dressb").click());
   const rt = $(".rutas");
   if (rt) {
     rt.scrollLeft = rutasX;

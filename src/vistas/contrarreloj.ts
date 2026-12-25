@@ -40,7 +40,7 @@ export function vistaContrarreloj() {
 }
 export function vistaFinContrarreloj() {
   const r = E.sala.crr;
-  return `<div class="game"><div class="qbox"><p class="meta">Fin del contrarreloj, pregunta ${E.sala.qn}</p><h2 class="q">${esc(E.sala.qt)}</h2>
+  return `<div class="game crr ${r.list.length > 3 ? "mucho" : ""} ${r.list.length > 6 ? "multitud" : ""}"><div class="qbox"><p class="meta">Fin del contrarreloj, pregunta ${E.sala.qn}</p><h2 class="q">${esc(E.sala.qt)}</h2>
   <div class="rl">${r.list
     .map(
       ([

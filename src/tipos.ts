@@ -103,7 +103,8 @@ export interface Ajustes {
   /* El Chiringuito: vueltas de pistas, impostores y si ven la categoría */
   iv: number;
   imp: "1" | "2";
-  ipista: SiNo;
+  /* qué ve el impostor: una palabra parecida, el tema (si) o nada (no) */
+  ipista: SiNo | "parecida";
   /* Radio Macuto: preguntas */
   rn: number;
   /* Tibicenas: primera noche sin víctimas, enseñar el papel de quien se va, cuántos tibicenas (0, según la gente)
@@ -267,6 +268,8 @@ export interface Chiringuito extends Partida {
   imp?: Id[];
   pal?: string;
   cat?: string;
+  /* la palabra parecida que veía el impostor */
+  pista?: string;
   intento?: string;
   gana?: "mesa" | "impostor";
 }
@@ -274,6 +277,7 @@ export interface PrivadoChiringuito {
   imp: boolean;
   pal: string | null;
   cat: string | null;
+  pista: string | null;
   comp: Id[];
   voto: Id | null;
 }

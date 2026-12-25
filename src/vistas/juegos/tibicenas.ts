@@ -1,3 +1,4 @@
+import { pestanas } from "../movil";
 import type { Id, PrivadoTibicenas, RolNoche, Tibicenas } from "../../tipos";
 import { E, colorOf, personaDe, pname } from "../../estado";
 import { act } from "../../red/conexion";
@@ -362,26 +363,33 @@ function eligePersonajes(dis: string) {
     L = papelesNoche(n, s),
     fuera = PERSONAJES.filter((p) => s[p.set] === "si" && !L.includes(p.rol)),
     t = L.filter((x) => x === "tibicena").length;
-  return `<p class="lbl">Personajes <span class="cnt">toca para ponerlos o quitarlos</span></p><div class="elenco">${PERSONAJES.map(
-    ({ set, rol, n: k }) => {
-      const si = s[set] === "si";
-      return `<button type="button" ${dis} data-set="${set}" data-v="${si ? "no" : "si"}" class="${si ? "sel" : ""}" aria-pressed="${si}">${cara(rol)}<b>${k > 1 ? "Las Comadres" : NOMBRE_NOCHE[rol]}</b><small>${HACE[rol][0]}</small><i>${si ? "✓" : ""}</i></button>`;
-    },
-  ).join(
-    "",
-  )}</div><p class="lbl">Tibicenas</p><div class="seg" role="group" aria-label="Cuántos tibicenas">${[
-    ["0", "Según seáis"],
-    ["1", "1"],
-    ["2", "2"],
-    ["3", "3"],
-  ]
-    .map(
-      ([v, x]) =>
-        `<button ${dis} data-set="tnum" data-v="${v}" class="${String(s.tnum || 0) === v ? "sel" : ""}">${x}</button>`,
-    )
-    .join(
-      "",
-    )}</div><div class="asi"><p>Con ${n} personas ${E.sala.ord.length < 5 ? "(el mínimo) " : ""}la partida queda así:</p>${reparto(L)}${fuera.length ? `<p class="aviso">No caben: ${fuera.map((p) => (p.n > 1 ? "las Comadres" : minus(p.rol))).join(", ")}. Hace falta más gente.</p>` : ""}${s.tnum > t ? `<p class="aviso">Con ${n} personas, como mucho ${t} tibicena${t > 1 ? "s" : ""}.</p>` : ""}</div>`;
+  return pestanas("pj", [
+    [
+      "Quiénes",
+      `<p class="lbl">Personajes <span class="cnt">toca para ponerlos o quitarlos</span></p><div class="elenco">${PERSONAJES.map(
+        ({ set, rol, n: k }) => {
+          const si = s[set] === "si";
+          return `<button type="button" ${dis} data-set="${set}" data-v="${si ? "no" : "si"}" class="${si ? "sel" : ""}" aria-pressed="${si}">${cara(rol)}<b>${k > 1 ? "Las Comadres" : NOMBRE_NOCHE[rol]}</b><small>${HACE[rol][0]}</small><i>${si ? "✓" : ""}</i></button>`;
+        },
+      ).join("")}</div>`,
+    ],
+    [
+      "Cuántos y reparto",
+      `<p class="lbl">Tibicenas</p><div class="seg" role="group" aria-label="Cuántos tibicenas">${[
+        ["0", "Según seáis"],
+        ["1", "1"],
+        ["2", "2"],
+        ["3", "3"],
+      ]
+        .map(
+          ([v, x]) =>
+            `<button ${dis} data-set="tnum" data-v="${v}" class="${String(s.tnum || 0) === v ? "sel" : ""}">${x}</button>`,
+        )
+        .join(
+          "",
+        )}</div><div class="asi"><p>Con ${n} personas ${E.sala.ord.length < 5 ? "(el mínimo) " : ""}la partida queda así:</p>${reparto(L)}${fuera.length ? `<p class="aviso">No caben: ${fuera.map((p) => (p.n > 1 ? "las Comadres" : minus(p.rol))).join(", ")}. Hace falta más gente.</p>` : ""}${s.tnum > t ? `<p class="aviso">Con ${n} personas, como mucho ${t} tibicena${t > 1 ? "s" : ""}.</p>` : ""}</div>`,
+    ],
+  ]);
 }
 
 PANTALLAS.tibicenas = {

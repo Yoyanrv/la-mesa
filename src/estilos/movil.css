@@ -1,0 +1,1669 @@
+/* En el móvil no hay que deslizar: cada pantalla ocupa justo el alto que hay. La clase «movil» la pone
+   src/vistas/movil.ts, y «tumbado» cuando el móvil está en horizontal */
+.despliega,
+.despliega[data-d][open] {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.despliega[data-d] > summary,
+.pest,
+.listo {
+  display: none;
+}
+.hojear > section > .lbl:first-child {
+  margin-top: 20px;
+}
+.quien .dl {
+  margin-top: 10px;
+}
+
+/* ---- el marco ---- */
+body.movil {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body.movil:not(.entera) main {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 10px 12px;
+  overflow: hidden auto;
+  overscroll-behavior: none;
+}
+body.movil.kb:not(.entera) main {
+  height: var(--alto, 100dvh);
+}
+body.movil main > * {
+  flex: none;
+}
+body.movil .rhead {
+  margin-bottom: 10px;
+}
+
+/* ---- hojas ---- */
+body.movil details[data-d] {
+  margin: 0;
+  padding: 0;
+}
+body.movil details[data-d] > summary {
+  display: flex;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  line-height: 1.15;
+}
+body.movil details[data-d] > summary small {
+  margin: 0;
+  font-size: 13.5px;
+}
+body.movil details[data-d][open] {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  padding: 0 16px 14px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  border-radius: 0;
+  box-shadow: none;
+  animation: despliega 0.2s ease-out;
+}
+body.movil details[data-d][open] > summary {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-height: 58px;
+  margin: 0 -16px 10px;
+  padding: 7px 16px;
+  border-radius: 0;
+  background: #fff;
+  border-bottom: 2px solid var(--line);
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+}
+body.movil details[data-d][open] > summary small {
+  display: none;
+}
+body.movil details[data-d][open] > summary::after,
+body.movil .listo {
+  content: "Listo";
+  box-sizing: border-box;
+  flex: none;
+  align-self: center;
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 750;
+  transform: none;
+}
+@keyframes despliega {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+body.movil:has(details[data-d][open], .dress) #snd {
+  display: none;
+}
+body.movil details[data-d][open] .dentro > .lbl:first-child {
+  display: none;
+}
+body.movil .lbl {
+  margin: 12px 0 5px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+body.movil .hojear > section > .lbl:first-child {
+  margin-top: 8px;
+}
+body.movil .pest {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--soft2);
+}
+body.movil .pest button {
+  flex: 1;
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.1;
+}
+body.movil .pest [aria-selected="true"] {
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 1px 4px rgba(9, 27, 58, 0.2);
+}
+body.movil .hojear > section:not(.ve) {
+  display: none;
+}
+
+body.movil .lob-s > details:not([data-d="jue"], [open]) > summary {
+  min-height: 44px;
+  font-size: 15px;
+}
+body.movil .lob-s > details:not([data-d="jue"], [data-d="pj"], [open]) > summary small {
+  display: none;
+}
+
+/* ---- portada ---- */
+body.movil .home:not(.msg) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body.movil .home .hero {
+  flex: 1 1 0;
+  min-height: 84px;
+  overflow: visible;
+}
+body.movil .home .title {
+  font-size: min(20vw, 15dvh, 150px);
+  margin-top: 4px;
+}
+body.movil .home .ledline {
+  margin: 14px 0 0;
+  padding: 6px 11px 7px;
+  font-size: 21px;
+  max-width: calc(100% - 96px);
+}
+body.movil .home .rdots {
+  display: grid;
+  grid-template-columns: repeat(2, 34px);
+  gap: 8px;
+}
+body.movil .home .rdots button {
+  width: 34px;
+  min-height: 34px;
+}
+body.movil .home .join {
+  flex: none;
+  position: relative;
+  display: grid;
+  gap: 9px;
+  margin: 0 -12px -10px;
+  padding: 14px 16px 12px;
+  border-radius: 22px 22px 0 0;
+}
+body.movil .join > .lbl,
+body.movil .join .lbl {
+  margin: 0;
+}
+body.movil .join > label.lbl {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+body.movil .lead2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.28;
+  min-height: 2.56em;
+}
+body.movil .home .eligej {
+  gap: 6px;
+  margin: 0;
+}
+body.movil .home .eligej button {
+  padding: 5px 1px;
+}
+body.movil .home .eligej .mi {
+  width: 38px;
+  height: 32px;
+  margin-bottom: 3px;
+}
+body.movil .home .eligej b {
+  font-size: 12.5px;
+  line-height: 1.05;
+  min-height: 1.05em;
+}
+body.movil .home .eligej small {
+  display: none;
+}
+body.movil .quien {
+  display: flex;
+  gap: 8px;
+}
+body.movil .quien #nm {
+  flex: 1;
+  width: auto;
+}
+body.movil .home #dressb {
+  flex: none;
+  min-height: 46px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--soft);
+  text-decoration: none;
+  font-size: 14.5px;
+}
+body.movil .join :is(#nm, #cd) {
+  min-height: 46px;
+  padding: 8px 13px;
+}
+body.movil .join #mk {
+  min-height: 48px;
+  margin: 0 0 5px;
+}
+body.movil .join .err {
+  margin: 0 !important;
+}
+body.movil .join .row #jn {
+  min-width: 104px;
+}
+body.movil .tvb {
+  width: auto;
+  min-height: 42px;
+  margin: 0 58px 0 0;
+  padding: 4px 10px;
+  font-size: 15px;
+}
+body.movil:not(.entera) #snd {
+  right: 12px;
+  bottom: 10px;
+}
+body.movil #mute {
+  width: 44px;
+  min-height: 44px;
+}
+body.movil .home.msg {
+  margin: auto 0;
+}
+/* sin sitio para todo: fuera lo que menos falta hace */
+@media (max-height: 640px) {
+  body.movil .join .lbl,
+  body.movil .lead2 {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  body.movil .home .rdots {
+    display: none;
+  }
+  body.movil .home .join {
+    gap: 7px;
+    padding-top: 11px;
+  }
+  body.movil .home .eligej .mi {
+    width: 32px;
+    height: 26px;
+  }
+}
+
+/* ---- vestidor ---- */
+body.movil .dress {
+  position: fixed;
+  z-index: 42;
+  inset: 0;
+  margin: 0;
+  padding: 0 16px 14px;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+body.movil .dress > .lbl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 58px;
+  margin: 0 -16px 10px;
+  padding: 0 116px 0 16px;
+  border-bottom: 2px solid var(--line);
+  font-size: 20px;
+  line-height: 1.1;
+}
+body.movil .dress > .lbl .cnt {
+  font-size: 13px;
+  text-align: left;
+}
+body.movil .listo {
+  position: absolute;
+  top: 7px;
+  right: 16px;
+}
+body.movil .drow {
+  display: block;
+}
+body.movil .dprev {
+  min-height: 0;
+  height: 17dvh;
+  padding: 12px 10px 8px;
+}
+body.movil .dprev .rk {
+  width: min(150px, 24dvh);
+}
+body.movil .dprev .pj-r {
+  height: 100%;
+  width: auto;
+}
+body.movil .drow > div > .lbl:first-child {
+  margin-top: 10px;
+}
+body.movil .sw {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 7px;
+}
+body.movil .sw button {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-width: 2px;
+}
+body.movil .dress .pest {
+  margin-top: 12px;
+}
+body.movil .dress .hojear .lbl {
+  display: none;
+}
+body.movil .dress .hojear .accs {
+  margin-top: 10px;
+}
+body.movil .accs {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+body.movil .accs.mods {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.movil .accs.caras {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+body.movil .accs button {
+  padding: 9px 2px 6px;
+  font-size: 12px;
+}
+
+/* ---- sala de espera ---- */
+body.movil .lob {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+body.movil .lob > * {
+  flex: none;
+  padding: 12px;
+}
+body.movil .lob-a .lbl {
+  margin: 0 0 6px;
+}
+body.movil .free,
+body.movil .qrbox:not(.big) {
+  display: none;
+}
+body.movil .slots {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+body.movil .slot {
+  padding: 8px 2px 5px;
+  border-radius: 13px;
+  font-size: 14px;
+  background: var(--soft);
+}
+body.movil .slot .rk {
+  width: min(52px, 100%);
+  margin-bottom: 3px;
+}
+body.movil .slot .pj-r {
+  width: 40px;
+  height: 40px;
+  margin: 0 0 3px;
+}
+body.movil .slot small {
+  font-size: 11.5px;
+}
+body.movil .slot small:empty {
+  display: none;
+}
+body.movil .tbox {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+body.movil .tcol {
+  display: block;
+  padding: 5px 9px;
+  border-top-width: 4px;
+  line-height: 1.25;
+}
+body.movil .tcol b {
+  display: block;
+  font-size: 14px;
+}
+body.movil .tcol span {
+  font-size: 13.5px;
+}
+body.movil .tcol span + span::before {
+  content: ", ";
+}
+body.movil .tbox #tsw {
+  min-height: 36px;
+  padding: 4px;
+  font-size: 14px;
+}
+body.movil .lob-s {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+body.movil .lob-s > * {
+  grid-column: 1/-1;
+}
+body.movil .lob-s > details:not([data-d="jue"], [data-d="pj"]) {
+  grid-column: auto;
+}
+body.movil .lob-s > .lbl {
+  margin: 2px 0 -4px;
+}
+body.movil .lob-s > .lbl:has(+ .rutas) {
+  display: none;
+}
+body.movil .lemaj {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+body.movil .cual {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+}
+body.movil .cual .mi {
+  width: 44px;
+  height: 38px;
+  overflow: visible;
+}
+body.movil details[data-d="jue"]:not([open]) > summary {
+  background: #e3f0fc;
+}
+body.movil details[data-d="jue"]:not([open]) > summary small {
+  margin-left: auto;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--blue);
+}
+body.movil details[open] .cual {
+  font-size: 0;
+}
+body.movil details[open] .cual .mi {
+  display: none;
+}
+body.movil details[open] .cual::after {
+  content: "¿A qué jugamos?";
+  font-size: 20px;
+}
+body.movil details[data-d="jue"] .eligej {
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 0;
+}
+body.movil details[data-d="jue"] .eligej button {
+  padding: 1.7dvh 4px 1.4dvh;
+}
+body.movil details[data-d="jue"] .eligej .mi {
+  width: 56px;
+  height: 46px;
+}
+body.movil details[data-d="jue"] .eligej b {
+  font-size: 16px;
+}
+body.movil details[data-d="jue"] .eligej small {
+  font-size: 13px;
+}
+body.movil .rutas {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+body.movil .rutas::before {
+  content: attr(data-cual);
+  grid-column: 1/-1;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+body.movil .rutas button {
+  min-height: 0;
+  padding: 0;
+  border-radius: 12px;
+}
+body.movil .rutas .th {
+  height: 42px;
+  margin: 0;
+}
+body.movil .rutas button > :not(.th) {
+  display: none;
+}
+body.movil .modes:not(.rutas) {
+  gap: 6px;
+}
+body.movil .modes:not(.rutas) button {
+  padding: 6px 2px 7px;
+}
+body.movil .modes .mi {
+  width: 38px;
+  height: 30px;
+}
+body.movil .lob .lob-g {
+  position: static;
+  margin-top: auto;
+  padding: 10px 68px 12px 10px;
+}
+body.movil .lob-g .big {
+  min-height: 50px;
+}
+body.movil .seg {
+  gap: 5px;
+  grid-template-columns: repeat(auto-fit, minmax(28px, 1fr));
+}
+body.movil .seg button {
+  min-height: 40px;
+  padding: 4px 3px;
+  font-size: 15px;
+}
+body.movil .seg + .note,
+body.movil details[data-d] .note {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+body.movil details[data-d] .desc {
+  padding: 0;
+  background: none;
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+body.movil .cats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+body.movil .ck {
+  padding: 7px 9px;
+  font-size: 14px;
+  line-height: 1.15;
+}
+body.movil .papeles {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+body.movil .err,
+body.movil .warn {
+  margin-bottom: 8px;
+}
+@media (max-height: 600px) {
+  body.movil .lob {
+    gap: 7px;
+  }
+  body.movil .lob > * {
+    padding: 9px 11px;
+  }
+  body.movil .lob-s {
+    gap: 6px;
+  }
+  body.movil .slot .rk {
+    width: 40px;
+  }
+  body.movil .slot .pj-r {
+    width: 32px;
+    height: 32px;
+  }
+  body.movil .modes:not(.rutas) .mi {
+    display: none;
+  }
+  body.movil .rutas .th {
+    height: 34px;
+  }
+}
+
+@media (max-height: 640px) {
+  body.movil .cats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.movil .ck {
+    gap: 5px;
+    padding: 6px;
+    font-size: 12.5px;
+  }
+  body.movil #cus {
+    height: 46px;
+    padding: 6px 12px;
+  }
+  body.movil details[data-d] .desc {
+    font-size: 14px;
+    line-height: 1.34;
+  }
+  body.movil .desc :is(p, .pasos) {
+    margin-bottom: 7px;
+  }
+}
+
+/* ---- Tunte: la partida ---- */
+body.movil:not(.entera)[data-view="room"]:has(.game, .over) #snd {
+  top: 10px;
+  bottom: auto;
+}
+body.movil:not(.entera)[data-view="room"]:has(.game, .over) #mute {
+  width: 42px;
+  min-height: 42px;
+  box-shadow: none;
+  background: #fff;
+  color: var(--blue);
+}
+body.movil:not(.entera)[data-view="room"]:has(.game, .over) #volp {
+  top: 50px;
+  bottom: auto;
+}
+body.movil:has(.game, .over) .rhead {
+  padding-right: 50px;
+}
+body.movil.kb .rhead,
+body.movil.kb #snd,
+body.movil.kb .tbar {
+  display: none;
+}
+body.movil:not(.entera) .game {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-height: 0;
+}
+body.movil:not(.entera) .game > .qbox {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 12px;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+}
+body.movil .game > .qbox > * {
+  flex: none;
+}
+body.movil .tbar {
+  margin-bottom: 8px;
+  padding: 6px 11px;
+}
+body.movil .game .meta {
+  margin: -12px -12px 0;
+  padding: 8px 14px 0;
+  font-size: 14px;
+}
+body.movil .game .meta + .q {
+  margin: 0 -12px 10px;
+  padding: 2px 14px 10px;
+  font-size: min(33px, 5.4dvh);
+  border-bottom-width: 4px;
+}
+body.movil .game .bar {
+  height: 12px;
+}
+body.movil .secs {
+  margin: 3px 0 7px;
+  font-size: 14px;
+}
+body.movil .ansrow input {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 17px;
+}
+body.movil .ansrow .pri {
+  min-height: 46px;
+  padding: 6px 14px;
+  margin-bottom: 5px;
+}
+body.movil .sent {
+  padding: 9px 12px;
+}
+body.movil .peek {
+  font-size: min(84px, 13dvh);
+}
+body.movil .modb {
+  margin-bottom: 8px;
+  padding: 5px 10px;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+body.movil .modb .sg {
+  width: 28px;
+  height: 28px;
+}
+body.movil .game .warn {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  font-size: 14px;
+  line-height: 1.3;
+}
+body.movil .game .ev {
+  margin: 6px 0 0;
+  padding: 6px 11px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+body.movil .game .rxbar {
+  margin: 8px 0 0;
+  gap: 5px;
+}
+body.movil .game .rxbar button {
+  flex: 1;
+  min-height: 38px;
+  font-size: 21px;
+}
+body.movil .game .qbox > .note {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+/* quién ha contestado ya se ve en su carril */
+body.movil .got {
+  display: none;
+}
+body.movil .lane.lista .ln b::after {
+  content: " ✓";
+  color: var(--green);
+}
+body.movil .usedq .lbl {
+  margin: 8px 0 0;
+}
+body.movil .usedq .said,
+body.movil .game .said {
+  gap: 4px;
+  margin-top: 6px;
+}
+body.movil .game .chip {
+  padding: 1px 7px 2px 5px;
+  border-left-width: 4px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+body.movil .game .chip small {
+  font-size: 12px;
+}
+
+/* la pista ocupa lo que quede: los carriles se estrechan si sois muchos */
+body.movil .track {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: calc(130px + 58px * var(--n));
+  margin-top: auto;
+}
+body.movil .climb {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  max-height: 130px;
+}
+body.movil .track.llena .climb,
+body.movil.kb .climb {
+  display: none;
+}
+body.movil .lanes {
+  --lh: min(50px, calc((100cqh - 4px * (var(--n) - 1)) / var(--n)));
+  container-type: size;
+  flex: 3 1 0;
+  max-height: calc(58px * var(--n));
+  display: block;
+  margin: 8px 12px;
+  padding: 0;
+}
+body.movil .lane {
+  --lh: min(50px, calc((100cqh - 4px * (var(--n) - 1)) / var(--n)));
+  --bw: min(52px, calc(var(--lh) * 1.15));
+  height: var(--lh);
+  margin-bottom: 4px;
+}
+body.movil .lane .rd {
+  height: 100%;
+  border-radius: min(12px, calc(var(--lh) / 3));
+}
+body.movil .lane .rd::before {
+  top: 62%;
+  height: 2px;
+}
+body.movil .lane .lr {
+  bottom: 12%;
+}
+body.movil .ln {
+  gap: 1px;
+}
+body.movil .track.llena .ln {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+body.movil .track.llena .ln b {
+  flex: 0 1 auto;
+  font-size: 13.5px;
+}
+body.movil .track.llena .ln .mot i {
+  width: 7px;
+  height: 7px;
+}
+body.movil .track.llena .ln .off {
+  display: none;
+}
+body.movil .track.llena .ln:has(.off) b {
+  opacity: 0.5;
+}
+
+/* respuestas: una línea por persona */
+body.movil .rl {
+  gap: 5px;
+}
+body.movil .ri,
+body.movil .rl.anon .ri {
+  grid-template-columns: minmax(0, 4.6em) minmax(0, 1fr) auto auto;
+  gap: 1px 8px;
+  padding: 5px 10px;
+  border-radius: 11px;
+}
+body.movil .rl.anon .ri {
+  grid-template-columns: minmax(0, 6.4em) minmax(0, 1fr) auto auto;
+}
+body.movil .ri > :is(.who, .a, .tier, .pts) {
+  grid-row: 1;
+  grid-column: auto;
+}
+body.movil .ri .who {
+  font-size: 13.5px;
+}
+body.movil .ri .a {
+  font-size: 16px;
+  line-height: 1.12;
+}
+body.movil .ri .tier {
+  justify-self: end;
+  max-width: 8em;
+  padding: 2px 7px;
+  font-size: 12px;
+  text-align: center;
+}
+body.movil .ri .pts {
+  font-size: 17px;
+  min-width: 2.3em;
+}
+body.movil .pct {
+  font-size: 11.5px;
+}
+body.movil .ri .note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+}
+body.movil .res .ri {
+  grid-template-columns: minmax(0, 4.6em) minmax(0, 1fr) minmax(0, 1.3fr);
+}
+body.movil .vote,
+body.movil .guess {
+  min-height: 32px;
+  padding: 2px 9px;
+  font-size: 13.5px;
+}
+body.movil .pv,
+body.movil .vc {
+  font-size: 13px;
+}
+body.movil .crl {
+  gap: 4px;
+}
+body.movil .mucho .track {
+  display: none;
+}
+body.movil .mucho .rl {
+  gap: 4px;
+}
+body.movil .mucho .ri {
+  padding: 3px 10px;
+}
+body.movil .rev.mucho .pct {
+  display: none;
+}
+body.movil .rev.mucho .tier {
+  font-size: 11.5px;
+}
+/* contrarreloj: de los demás, sus respuestas en una línea */
+body.movil .crr .crl {
+  max-height: 4.3em;
+  overflow: hidden;
+}
+body.movil .crr.mucho .cri:not(.me) .crl {
+  flex-wrap: nowrap;
+  max-height: none;
+  -webkit-mask: linear-gradient(90deg, #000 88%, transparent);
+  mask: linear-gradient(90deg, #000 88%, transparent);
+}
+body.movil .crr.mucho .crl .chip {
+  flex: none;
+  font-size: 12px;
+}
+
+/* sorpresa */
+body.movil .evt {
+  text-align: center;
+}
+body.movil .evp {
+  margin: -12px -12px 8px;
+}
+body.movil .evs {
+  height: 19dvh;
+}
+body.movil .evt .kick {
+  margin: 0;
+  font-size: 14px;
+}
+body.movil .evt .q {
+  margin-bottom: 4px;
+  font-size: 25px;
+}
+body.movil .evd {
+  margin-bottom: 4px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+/* papa caliente: el corro coge el alto que sobre */
+body.movil:not(.entera) .game.pg {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+body.movil:not(.entera) .game.pg > .qbox {
+  flex: 1 1 0;
+}
+body.movil .pg .q {
+  margin-bottom: 0 !important;
+}
+body.movil .said.one {
+  min-height: 24px;
+}
+body.movil .corro.ring {
+  container-type: size;
+  flex: 1 1 0;
+  height: auto;
+  min-height: 150px;
+  max-height: 460px;
+  margin: 6px 0;
+}
+body.movil .corro.ring > * {
+  --d: clamp(36px, 15cqh, 66px);
+  --lb: clamp(20px, 11cqh, 42px);
+  --pw: clamp(34px, 15cqh, 66px);
+  --ry: calc((100cqh - var(--d) - var(--lb) * 2) / (1 + var(--my)));
+  --cy: calc(var(--ry) + var(--d) / 2 + var(--lb));
+}
+body.movil .corro.n3.ring > * {
+  --d: clamp(30px, 11cqh, 52px);
+  --lb: clamp(24px, 12cqh, 38px);
+}
+body.movil .ptt {
+  font-size: 21px;
+}
+body.movil .pfl {
+  margin: 5px 0;
+}
+body.movil .pch {
+  margin-bottom: 7px;
+  gap: 0 14px;
+  font-size: 13.5px;
+}
+body.movil.kb .corro.ring {
+  min-height: 96px;
+}
+body.movil.kb .corro:not(.n1).ring {
+  container-type: normal;
+  flex: none;
+  flex-wrap: nowrap;
+  justify-content: space-around;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px 0 22px;
+}
+body.movil.kb .corro:not(.n1).ring > .pj {
+  --d: 34px;
+  flex: none;
+  margin: 0;
+}
+body.movil.kb .corro:not(.n1).ring > .pj:not(.hold) .lb {
+  display: none;
+}
+body.movil.kb .corro.n1.ring .mot {
+  display: none;
+}
+body.movil:has(.pg):not(.entera) #volp {
+  top: 50px;
+}
+
+/* ---- Tunte: el final ---- */
+body.movil .over {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: 0;
+}
+body.movil .over > * {
+  flex: none;
+  margin: 0;
+}
+body.movil .title.sm {
+  font-size: min(40px, 6.4dvh);
+}
+body.movil .over > :is(.podium, .hojear) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+body.movil .over > .hojear {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+body.movil .over .hojear > section.ve {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden auto;
+}
+body.movil .podium {
+  flex: 0 0 auto;
+  width: 100%;
+  margin: auto auto 0;
+  padding: 0;
+}
+body.movil .pod .rk {
+  width: min(92px, 13dvh);
+}
+body.movil .pod.p1 .rk {
+  width: min(118px, 16dvh);
+}
+body.movil .pod .st {
+  min-height: calc(var(--h) * 0.68);
+  padding: 8px 4px 5px;
+}
+body.movil .pod .st em {
+  font-size: 28px;
+}
+body.movil .pod .st :is(b, span) {
+  font-size: 14px;
+}
+body.movil .rank {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 9px;
+}
+body.movil .rkr {
+  grid-template-columns: auto 30px minmax(0, 1fr) auto;
+  gap: 5px;
+  padding: 5px 8px;
+  font-size: 13.5px;
+}
+body.movil .rkr .rk {
+  width: 30px;
+}
+body.movil .rkr > :nth-child(3) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.movil .teamwin {
+  margin: 8px 0 0;
+  padding: 8px;
+  font-size: 16px;
+}
+body.movil .awards {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin: 0;
+}
+body.movil .aw {
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+}
+body.movil .aw .ae {
+  flex-basis: 38px;
+}
+body.movil .awi {
+  width: 38px;
+  height: 38px;
+}
+body.movil .aw b {
+  font-size: 15px;
+}
+body.movil .aw p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+body.movil .over .rxbar button {
+  flex: 1;
+  min-height: 40px;
+}
+body.movil .over .big {
+  min-height: 48px;
+  margin-bottom: 0;
+  font-size: 17px;
+}
+body.movil .over #again {
+  margin-bottom: 6px;
+}
+body.movil .rej > summary {
+  display: none;
+}
+body.movil .rej ul {
+  max-height: none;
+}
+body.movil .rej {
+  margin: 0;
+}
+
+/* ---- móvil tumbado: dos columnas ---- */
+body.tumbado .home:not(.msg) {
+  flex-direction: row;
+  gap: 16px;
+  width: 100%;
+  padding: 0;
+}
+body.tumbado .home .rdots {
+  display: flex;
+  flex-direction: row;
+  top: auto;
+  bottom: 0;
+  left: 0;
+  right: auto;
+}
+body.tumbado .home .title {
+  font-size: min(15vw, 30dvh);
+}
+body.tumbado .home .join {
+  align-self: center;
+  width: min(54%, 460px);
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 20px;
+  gap: 6px;
+}
+body.tumbado .home .eligej .mi {
+  width: 30px;
+  height: 22px;
+}
+body.tumbado .home .eligej button {
+  padding: 3px 1px;
+}
+body.tumbado .join :is(#nm, #cd, #jn, #dressb),
+body.tumbado .join #mk {
+  min-height: 40px;
+}
+body.tumbado .tvb {
+  min-height: 36px;
+}
+body.tumbado .lob {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  grid-template-areas: "a s" "g s";
+  grid-template-rows: auto auto;
+}
+body.tumbado .lob-a {
+  align-self: start;
+}
+body.tumbado .lob .lob-g {
+  align-self: end;
+  top: auto;
+}
+body.tumbado .lob-s {
+  align-self: start;
+}
+body.tumbado .rutas .th {
+  height: 30px;
+}
+body.tumbado details[data-d="jue"] .eligej {
+  grid-template-columns: repeat(4, 1fr);
+}
+body.tumbado:not(.entera) .game:not(.pg) {
+  flex-direction: row;
+}
+body.tumbado .game:not(.pg) > * {
+  flex: 1 1 0;
+  margin: 0;
+}
+body.tumbado:not(.entera) .game > .qbox {
+  align-self: stretch;
+}
+body.tumbado .game .meta + .q {
+  font-size: 26px;
+}
+body.tumbado .dress .drow {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+body.tumbado .dprev {
+  height: 150px;
+}
+body.tumbado .accs,
+body.tumbado .accs.mods {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+body.tumbado .podium {
+  max-width: 420px;
+}
+body.tumbado .awards {
+  grid-template-columns: 1fr 1fr;
+}
+
+body.tumbado .rhead {
+  margin-bottom: 7px;
+}
+body.movil .lob-g .pri + .note,
+body.tumbado .modes:not(.rutas) button span {
+  display: none;
+}
+body.tumbado .modes:not(.rutas) button {
+  align-items: center;
+}
+body.tumbado .lob > * {
+  padding: 8px 10px;
+}
+body.tumbado .lob .lob-g {
+  padding: 8px 10px 11px;
+}
+body.tumbado .lob-g .big {
+  min-height: 44px;
+}
+body.tumbado .slots {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+body.tumbado[data-view="room"]:not(.entera) main:has(.lob) {
+  padding-bottom: 8px;
+}
+body.tumbado:not(.entera)[data-view="room"]:has(.lob) #snd {
+  top: 9px;
+  bottom: auto;
+}
+body.tumbado:not(.entera)[data-view="room"]:has(.lob) #volp {
+  top: 50px;
+  bottom: auto;
+}
+body.tumbado:has(.lob) .rhead {
+  padding-right: 52px;
+}
+body.tumbado details[data-d][open] > summary,
+body.tumbado .dress > .lbl {
+  min-height: 48px;
+  margin-bottom: 6px;
+  padding-block: 2px;
+}
+body.tumbado .listo {
+  top: 3px;
+}
+body.tumbado details[data-d] .desc {
+  columns: 2;
+  column-gap: 28px;
+}
+body.tumbado .desc li {
+  break-inside: avoid;
+}
+body.tumbado :is(.cuerpo, details[data-d="aj"] .hojear > section.ve) {
+  columns: 2;
+  column-gap: 28px;
+}
+body.tumbado .hojear > section .lbl,
+body.tumbado .cuerpo .lbl {
+  break-after: avoid;
+  margin: 6px 0 4px;
+}
+body.tumbado .seg,
+body.tumbado .cats {
+  break-inside: avoid;
+}
+body.tumbado .seg button {
+  min-height: 34px;
+}
+body.tumbado .papeles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.tumbado .elenco {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+body.tumbado .dress .accs {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+body.tumbado .dprev {
+  height: 120px;
+}
+body.tumbado .dress .accs button {
+  padding: 5px 2px 4px;
+}
+body.tumbado .dress .accs .rk {
+  width: 44px;
+}
+body.tumbado .dress .caras .pj-r {
+  width: 62px;
+}
+body.tumbado .dress .pest {
+  margin-top: 8px;
+}
+/* más de seis: cada persona en una sola línea */
+body.movil .multitud .cri:not(.me) {
+  grid-template-columns: minmax(0, 4.6em) minmax(0, 1fr) auto;
+}
+body.movil .multitud .cri:not(.me) > :is(.a, .a + span) {
+  display: none;
+}
+body.movil .multitud .cri:not(.me) .crl {
+  grid-row: 1;
+  grid-column: 2 !important;
+}
+body.movil .multitud .cri:not(.me) .pts {
+  grid-column: 3;
+}
+body.tumbado .lob-s > .lbl {
+  display: none;
+}
+body.tumbado .lob-s {
+  gap: 6px;
+}
+body.tumbado .modes:not(.rutas) button {
+  min-height: 38px;
+}
+
+/* sin alto para los carriles: solo nombres y metros, en dos columnas */
+body.movil .track.apretada {
+  flex: none;
+}
+body.movil .track.apretada .climb,
+body.movil .track.apretada .rd,
+body.movil .track.escondida {
+  display: none;
+}
+body.movil .track.apretada .lanes {
+  container-type: normal;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 18px;
+  max-height: none;
+}
+body.movil .track.apretada .lane {
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: 19px;
+  margin: 0;
+}
+body.movil .track.apretada .alt {
+  font-size: 14px;
+}
+body.movil .track.apretada .ln small:not(.off) {
+  font-size: 12px;
+}
+@media (max-height: 600px) {
+  body.movil .rev:has(.anon) .rxbar {
+    display: none;
+  }
+}
+@media (max-height: 600px) {
+  body.movil .rev.mucho .rxbar {
+    display: none;
+  }
+  body.movil .rev.mucho .rl {
+    gap: 3px;
+  }
+  body.movil .rev.mucho .ri {
+    padding-block: 2px;
+  }
+}
+body.tumbado .lob-s > details[data-d]:not([open]) > summary {
+  min-height: 38px;
+  padding-block: 2px;
+}
+body.tumbado .cual .mi {
+  width: 38px;
+  height: 30px;
+}
+body.tumbado .slot {
+  padding: 4px 2px;
+}
+body.tumbado .lob-s {
+  gap: 5px;
+}
+body.tumbado #cus {
+  height: 40px;
+}
+/* tumbado en plena partida: letra y filas más bajas */
+body.tumbado .game .meta {
+  padding-top: 5px;
+  font-size: 13px;
+}
+body.tumbado .game .meta + .q {
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  font-size: 23px;
+}
+body.tumbado .game .rl {
+  gap: 3px;
+}
+body.tumbado .game .ri {
+  padding-block: 2px;
+}
+body.tumbado .rev .pct,
+body.tumbado .rev .rxbar,
+body.tumbado .crr .rxbar {
+  display: none;
+}
+body.tumbado .rev.mucho .rl,
+body.tumbado .crr.mucho .rl {
+  grid-template-columns: 1fr 1fr;
+}
+body.tumbado .rev.mucho .ri .tier {
+  display: none;
+}
+body.tumbado .evs {
+  height: 25dvh;
+}
+body.tumbado .game .warn,
+body.tumbado .game .ev {
+  margin-top: 5px;
+  padding-block: 3px;
+  font-size: 13px;
+}
+body.tumbado .usedq .lbl {
+  margin-top: 4px;
+}
+/* la papa: el corro a la izquierda y lo de contestar a la derecha */
+body.tumbado:not(.entera) .game.pg > .qbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr auto auto auto 1fr;
+  column-gap: 16px;
+}
+body.tumbado .pg > .qbox > :is(.meta, .q, .said) {
+  grid-column: 1/-1;
+}
+body.tumbado .pg > .qbox > .corro.ring {
+  grid-column: 1;
+  grid-row: 4/9;
+  min-height: 0;
+}
+body.tumbado .pg > .qbox > :not(.meta, .q, .said, .corro) {
+  grid-column: 2;
+}
+body.tumbado .pg > .qbox > [data-part="c"] {
+  grid-row: 5;
+}
+body.tumbado .pg > .qbox > :is(#pf, .note) {
+  grid-row: 6;
+}
+body.tumbado .pg > .qbox > #fb {
+  grid-row: 7;
+}
+body.tumbado .pg > .qbox > [data-part="x"] {
+  grid-row: 8;
+}
+body.tumbado:not(.entera) .rhead .code-big {
+  font-size: 28px;
+}
+body.tumbado:not(.entera) .rhead .row button {
+  min-height: 36px;
+  padding-block: 2px;
+}
+body.tumbado:not(.entera)[data-view="room"] #mute {
+  width: 36px;
+  min-height: 36px;
+}
+body.tumbado .plate .kick {
+  font-size: 13px;
+}
+body.tumbado .pch,
+body.tumbado .pg .rxbar {
+  display: none;
+}
+body.tumbado .pg .fbh {
+  margin: 0;
+  font-size: 14px;
+}
+body.tumbado .crr .rl {
+  align-items: start;
+}
+body.tumbado .crr:not(.mucho) .track {
+  flex: 0.7 1 0;
+}
+body.tumbado .evs {
+  height: 20dvh;
+}
+body.tumbado .evt :is(.kick, .rxbar) {
+  display: none;
+}
+/* el final: podio a la izquierda y botones a la derecha */
+body.tumbado .over {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto 1fr;
+  gap: 8px 16px;
+  max-width: none;
+}
+body.tumbado .over > * {
+  grid-column: 2;
+}
+body.tumbado .title.sm {
+  align-self: end;
+  font-size: 30px;
+}
+body.tumbado .over > .hojear {
+  grid-column: 1;
+  grid-row: 1/-1;
+}
+body.tumbado .pod .rk,
+body.tumbado .pod.p1 .rk {
+  width: 62px;
+}
+body.tumbado .pod .st {
+  min-height: calc(var(--h) * 0.42);
+  padding: 4px 4px 2px;
+}
+body.tumbado .pod .st em {
+  font-size: 18px;
+}
+body.tumbado .pod .st :is(b, span) {
+  font-size: 12.5px;
+}
+body.tumbado .rank {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 5px;
+}
+body.tumbado .rkr {
+  padding: 1px 6px;
+  font-size: 12.5px;
+}
+/* equipos: el color va en la ficha de cada uno */
+body.movil .tbox {
+  display: flex;
+  align-items: center;
+}
+body.movil .tcol {
+  flex: none;
+  background: none;
+  border: 0;
+  border-bottom: 4px solid var(--c);
+  border-radius: 0;
+  padding: 1px 2px;
+}
+body.movil .tcol :is(span, small) {
+  display: none;
+}
+body.movil .tbox #tsw {
+  flex: 1;
+  min-height: 34px;
+  line-height: 1.1;
+}
+body.movil .slots.bandos .slot {
+  box-shadow: inset 0 4px 0 var(--tm);
+}
+body.movil .slots.muchos .slot {
+  padding: 6px 2px 3px;
+}
+body.movil .slots.muchos .slot .rk {
+  width: 36px;
+}
+body.movil .slots.muchos .slot .pj-r {
+  width: 32px;
+  height: 32px;
+}
+body.movil .slots.muchos .slot:not(.fuera) small {
+  display: none;
+}
+body.movil .slots.muchos .vip b::after {
+  content: " ★";
+  color: var(--sun2);
+}
+@media (max-height: 700px) {
+  body.movil .lob:has(.muchos) .lob-s > .lbl {
+    display: none;
+  }
+}
+@media (max-height: 650px) {
+  body.movil .lob:has(.muchos) .rutas::before,
+  body.movil .lob:has(.bandos) .lob-a > .lbl,
+  body.movil .lob:has(.muchos) .modes:not(.rutas) .mi {
+    display: none;
+  }
+}
+body.tumbado .slots.muchos {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}

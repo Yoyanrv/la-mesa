@@ -4,7 +4,7 @@
 
 **Jugar:** <https://yoyanrv.github.io/la-mesa/>
 
-No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil.
+No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y del móvil. En el móvil todo cabe en la pantalla, sin deslizar: lo largo, como los ajustes o las reglas, se abre en una hoja encima.
 
 | Juego | De qué va | Gente |
 |---|---|---|
@@ -40,11 +40,11 @@ Cada juego se juega a pantalla completa y en su sitio: la barra de un chiringuit
 
 ## 🍹 El Chiringuito
 
-1. **Cada uno lee su comanda** en su móvil: sale la palabra, o que eres el impostor.
+1. **Cada uno lee su comanda** en su móvil: sale la palabra. Al impostor le sale otra que se le parece, para que pueda disimular.
 2. **Por turnos, una pista de una palabra**, en voz alta o escrita.
 3. **Votáis.** Si pilláis al impostor, aún puede salvarse adivinando la palabra.
 
-El impostor suma 2 puntos si se escapa y 1 si adivina la palabra. Los demás suman 1 si cae, y otro más quien lo haya votado. Se puede jugar con dos impostores a partir de seis personas y elegir si ven de qué tema va. Hay 300 palabras de 9 temas.
+El impostor suma 2 puntos si se escapa y 1 si adivina la palabra. Los demás suman 1 si cae, y otro más quien lo haya votado. Se puede jugar con dos impostores a partir de seis personas y elegir qué ve el impostor: una palabra parecida, solo el tema o nada. Hay 300 palabras de 9 temas.
 
 ## 📻 Radio Macuto
 
@@ -402,6 +402,7 @@ Cada juego son dos archivos: las reglas en `src/juegos/` y la pantalla en `src/v
 ## Personalizar los contenidos
 
 - `src/datos/palabras.json`: palabras de El Chiringuito y El Silbo, por temas.
+- `src/datos/parecidas.json`: las dos palabras parecidas que le pueden salir al impostor en cada caso.
 - `src/datos/bulos.json`: datos de Radio Macuto. `q` es el dato con su hueco `____`, `v` la verdad, `a` otras formas de decirla y `m` dos bulos de reserva.
 - `src/datos/recados.json`: ideas de El Recado.
 

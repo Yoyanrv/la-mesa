@@ -1,4 +1,5 @@
 import "./estilos/estilos.css";
+import "./estilos/movil.css";
 import "./datos/banco";
 import "./rutas/niveles";
 import "./dibujos/guaguas";

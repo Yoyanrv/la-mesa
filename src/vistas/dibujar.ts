@@ -15,7 +15,8 @@ import { actualizaPapa, mueveCorro, recuerdaPapa } from "./papa";
 import { ambTick, ambiente } from "./ritmo";
 import { colocaCharla, focoCharla, pintaCharla } from "./charla";
 import { guardaCampos } from "./mesa";
-import { enlazaEventos } from "./eventos";
+import { abiertos, enlazaEventos } from "./eventos";
+import { alCambiarMovil, esMovil, ajustaPista, marcaMovil, subePaisaje } from "./movil";
 
 /* vistas */
 export function render() {
@@ -30,6 +31,10 @@ export function render() {
     "mando",
     !!(E.view === "room" && !E.isHost && E.sala?.tv && jugador(E.myPeer)),
   );
+  marcaMovil();
+  // al volver a la sala no aparece abierta la hoja de antes
+  if (esMovil() && (E.view !== "room" || E.sala?.ph !== "lobby"))
+    for (const k in abiertos) abiertos[k] = false;
   montaEscenario();
   applyRoute((E.view === "room" && E.sala?.set?.ruta) || ls.get("tunte.ruta", "tunte"));
   if (E.view === "room" && E.sala?.set?.ruta && ls.get("tunte.ruta", "") !== E.sala.set.ruta)
@@ -71,12 +76,14 @@ export function render() {
   enlazaEventos();
   campos?.();
   homeBus();
+  subePaisaje();
   skyFx();
   skyTime();
   ambiente.scan = 0;
   ambTick();
   const nfb = $("#fb");
   if (ofb && nfb && ofb.dataset.k && ofb.dataset.k === nfb.dataset.k && ofb.textContent) nfb.replaceWith(ofb);
+  ajustaPista();
   slide();
   const n = $("#ans");
   if (n) {
@@ -98,6 +105,12 @@ export function render() {
     mueveCorro();
   }
 }
+alCambiarMovil(() => render());
+addEventListener("resize", () => {
+  marcaMovil();
+  subePaisaje();
+  ajustaPista();
+});
 let pintado = "";
 export let shownInput = "";
 /* las guaguas ruedan hasta su nueva posición en vez de saltar */

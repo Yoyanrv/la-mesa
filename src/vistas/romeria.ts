@@ -31,6 +31,7 @@ import { enlazaMenu } from "./mesa";
 import { confetti, rxBar } from "./reacciones";
 import { sfx } from "../sonido/audio";
 import { abiertos } from "./eventos";
+import { esMovil, hoja } from "./movil";
 
 const CIFRA = ["", "una", "dos", "tres", "cuatro", "cinco"];
 const personas = (n: number) => (n === 1 ? "una persona" : CIFRA[n] + " personas");
@@ -365,8 +366,8 @@ export function ajustesRomeria(segL: (k: string, v: string[][], l: string) => st
   ];
   const ficha = (r: Rol) =>
     `<li class="${esLiante(r) ? "malo" : ""}">${personaje(r)}<span><b>${cuenta[r] > 1 ? cuenta[r] + " " + (r === "vecino" ? "vecinos" : "liantes") : NOMBRE_ROL[r]}</b><small>${RESUMEN_ROL[r]}</small></span></li>`;
-  return `<p class="lbl">Papeles <span class="cnt">${E.sala.ord.length < MINIMO ? "siendo " + MINIMO : "siendo " + n}</span></p><ul class="papeles">${(Object.keys(cuenta) as Rol[]).map(ficha).join("")}</ul>
-  <details data-d="com" ${abiertos.com === undefined ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc"><p>Hay que sacar adelante la romería del pueblo, pero <b>entre vosotros hay liantes</b> que quieren estropearla. Nadie sabe quiénes son.</p><ol class="pasos"><li><b>Se elige un grupo.</b> Cada vez le toca a uno decidir quién va al siguiente encargo.</li><li><b>Votáis todos</b> si os fiais de ese grupo. Si se rechaza, elige otra persona.</li><li><b>El grupo decide en secreto:</b> cumplir o sabotear. Con un solo sabotaje, el encargo falla.</li></ol><p><b>Gana el pueblo</b> con tres encargos cumplidos. <b>Ganan los liantes</b> con tres fallidos o con cinco grupos rechazados seguidos.</p><p><b>Última jugada:</b> si gana el pueblo, el Chivato aún puede darle la vuelta adivinando quién es la Abuela.</p><p>Entre paso y paso, hablad, acusad y mentid: el juego está en eso.</p></div></details>
+  return `${hoja("pj", "Papeles", "quién es quién", `<p class="lbl">Papeles <span class="cnt">${E.sala.ord.length < MINIMO ? "siendo " + MINIMO : "siendo " + n}</span></p><ul class="papeles">${(Object.keys(cuenta) as Rol[]).map(ficha).join("")}</ul>`)}
+  <details data-d="com" ${abiertos.com === undefined && !esMovil() ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc"><p>Hay que sacar adelante la romería del pueblo, pero <b>entre vosotros hay liantes</b> que quieren estropearla. Nadie sabe quiénes son.</p><ol class="pasos"><li><b>Se elige un grupo.</b> Cada vez le toca a uno decidir quién va al siguiente encargo.</li><li><b>Votáis todos</b> si os fiais de ese grupo. Si se rechaza, elige otra persona.</li><li><b>El grupo decide en secreto:</b> cumplir o sabotear. Con un solo sabotaje, el encargo falla.</li></ol><p><b>Gana el pueblo</b> con tres encargos cumplidos. <b>Ganan los liantes</b> con tres fallidos o con cinco grupos rechazados seguidos.</p><p><b>Última jugada:</b> si gana el pueblo, el Chivato aún puede darle la vuelta adivinando quién es la Abuela.</p><p>Entre paso y paso, hablad, acusad y mentid: el juego está en eso.</p></div></details>
   <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>papeles especiales</small></span></summary>
   <p class="lbl">El Nieto y la Suegra <span class="cnt">recomendado</span></p>${segL("rnieto", SN, "El Nieto y la Suegra")}
   <p class="lbl">El Cuñado <span class="cnt">ayuda a los liantes</span></p>${segL("rcunado", SN, "El Cuñado")}

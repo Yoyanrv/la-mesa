@@ -22,7 +22,7 @@ export function track(max: number, valKey: (p: Jugador) => number, gain: Mapa<nu
     fog = E.sala.mod === "calima" && (E.sala.ph === "q" || E.sala.ph === "cr"),
     evs = E.sala.ph === "res" ? E.sala.res.ev : E.sala.ph === "crr" ? E.sala.crr.ev : [],
     pin = new Set(evs.filter((e) => e[1] === "motor" || e[1] === "out").map((e) => e[0]));
-  return `<div class="track">${climb(max)}<div class="lanes">${ids
+  return `<div class="track ${ids.length > 4 ? "llena" : ""}" style="--n:${ids.length}">${climb(max)}<div class="lanes">${ids
     .map((id) => {
       const p = E.sala.pl[id],
         hid = fog && id !== E.myPeer,
@@ -30,7 +30,7 @@ export function track(max: number, valKey: (p: Jugador) => number, gain: Mapa<nu
         gn = (!hid && gain?.[id]) || [0, 0],
         v = v0 + gn[0],
         h = Math.max(0, Math.min(1, v / max)).toFixed(3);
-      return `<div class="lane ${p.out ? "out" : ""} ${id === E.myPeer ? "me" : ""}" data-l="${esc(id)}" data-p="${h}" data-at="${gn[1]}" style="--p:${h};--c:${colorOf(id)}"><div class="ln"><b>${teamsOn() && p.tm != null ? `<i class="tdot" style="--c:${EQUIPOS[p.tm].c}"></i>` : ""}${id === E.myPeer ? "Tú" : esc(p.n)}</b>${p.out ? "<small>Fuera</small>" : E.sala.mode === "crono" ? "" : motors(p.m, E.sala.set.mot)}${p.off ? '<small class="off">sin conexión</small>' : ""}</div>
+      return `<div class="lane ${E.sala.ph === "q" && E.sala.got?.includes(id) ? "lista" : ""} ${p.out ? "out" : ""} ${id === E.myPeer ? "me" : ""}" data-l="${esc(id)}" data-p="${h}" data-at="${gn[1]}" style="--p:${h};--c:${colorOf(id)}"><div class="ln"><b>${teamsOn() && p.tm != null ? `<i class="tdot" style="--c:${EQUIPOS[p.tm].c}"></i>` : ""}${id === E.myPeer ? "Tú" : esc(p.n)}</b>${p.out ? "<small>Fuera</small>" : E.sala.mode === "crono" ? "" : motors(p.m, E.sala.set.mot)}${p.off ? '<small class="off">sin conexión</small>' : ""}</div>
     <div class="rd"><i class="dn" style="width:calc(${h}*(100% - var(--bw) - 6px) + 3px + var(--bw)/2)"></i><div class="lr">${pin.has(id) ? '<span class="psss">¡PSSS!</span>' : ""}${guaguaDe(id, { fly: v > 0 && !p.out && !hid, dead: p.out, pinch: pin.has(id), fog: hid })}</div></div><span class="alt" ${gn[0] ? `data-cnt="${v}" data-from="${v0}" data-at="${gn[1]}" data-u=" m"` : ""}>${hid ? "¿? m" : v + " m"}</span></div>`;
     })
     .join("")}</div></div>`;
@@ -116,7 +116,7 @@ export function vistaRevelado() {
     me = jugador(E.myPeer),
     canVote = me && !me.out,
     need = Math.floor((alive().length - 1) / 2) + 1;
-  return `<div class="game"><div class="qbox">
+  return `<div class="game rev ${r.list.length > 5 ? "mucho" : ""}"><div class="qbox">
     <p class="meta">${r.last ? "Fin de la pregunta" : "Respuestas"}, ronda ${E.sala.q.r} de ${E.sala.q.R}</p><h2 class="q">${esc(E.sala.qt)}</h2>
     ${r.anon ? `<p class="warn"><b>¿Quién lo dijo?</b> Elige de quién crees que es cada respuesta. Cada acierto, +15 m.${me && !me.out ? ` Llevas ${Object.values(r.g?.[E.myPeer] || {}).filter(Boolean).length} de ${r.list.filter((x) => x[1] && x[0] !== E.myPeer).length}.` : ""}</p>` : ""}
     ${LISTAS[E.sala.qt] ? "" : `<p class="note">Esta pregunta es vuestra y no tiene lista: si alguna no cumple, votad «No vale». Con ${need} ${need === 1 ? "voto" : "votos"} se anula.</p>`}
@@ -145,6 +145,6 @@ export function vistaRevelado() {
 }
 export function vistaResultado() {
   const r = E.sala.res;
-  return `<div class="game"><div class="qbox"><p class="meta">Fin de la pregunta ${E.sala.qn}</p><h2 class="q">${esc(E.sala.qt)}</h2>${r.rv ? `<p class="lbl">Quién lo dijo</p><div class="rl">${r.rv.map(([o, a, ok], i) => `<div class="ri" style="--i:${i}"><span class="who">${esc(o === E.myPeer ? "Tú" : pname(o))}</span><span class="a">${esc(a)}</span><span class="note">${ok.length ? "Acertaron: " + ok.map((v) => esc(v === E.myPeer ? "tú" : pname(v))).join(", ") : "Nadie acertó"}</span><span></span></div>`).join("")}</div>` : ""}${evHtml(r.ev)}
+  return `<div class="game res ${r.rv?.length > 4 ? "mucho" : ""}"><div class="qbox"><p class="meta">Fin de la pregunta ${E.sala.qn}</p><h2 class="q">${esc(E.sala.qt)}</h2>${r.rv ? `<p class="lbl">Quién lo dijo</p><div class="rl">${r.rv.map(([o, a, ok], i) => `<div class="ri" style="--i:${i}"><span class="who">${esc(o === E.myPeer ? "Tú" : pname(o))}</span><span class="a">${esc(a)}</span><span class="note">${ok.length ? "Acertaron: " + ok.map((v) => esc(v === E.myPeer ? "tú" : pname(v))).join(", ") : "Nadie acertó"}</span><span></span></div>`).join("")}</div>` : ""}${evHtml(r.ev)}
   ${rxBar()}<p class="note">${r.over ? "Fin de la carrera" : "Siguiente pregunta"} en <span data-st="${r.nx - (r.rv ? 9000 : 6000)}" data-en="${r.nx}"></span> s</p></div>${track(E.sala.q.R * 100, (p) => p.qs)}</div>`;
 }

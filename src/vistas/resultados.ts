@@ -8,6 +8,7 @@ import { EQUIPOS, teamSums, teamsOn } from "../reglas/partida";
 import { LISTAS, rejected } from "../respuestas/listas";
 import { rxBar } from "./reacciones";
 import { canEdit, vipId } from "./portada";
+import { esMovil, pestanas } from "./movil";
 
 export function vistaPremios() {
   const A = calculaPremios(false);
@@ -94,8 +95,8 @@ export function vistaFinal() {
     [rank[2], 3, "92px", "#f2a56b"],
   ];
   const pod = todos.filter((x) => x[0]);
-  return `<section class="over"><h2 class="title sm">${w ? (w === E.myPeer ? "¡Has llegado a " + DEST() + "!" : esc(pname(w)) + " llega a " + DEST()) : "Nadie llega a " + DEST()}</h2>
-  <div class="podium">${pod.map(([id, n, h, c]) => `<div class="pod p${n}">${guaguaDe(id, { fly: n === 1 })}<div class="st" style="--h:${h};--c:${c}"><em>${n}</em><b>${nm(id)}</b><span>${E.sala.pl[id].tot} m</span></div></div>`).join("")}</div>
+  const titulo = `<h2 class="title sm">${w ? (w === E.myPeer ? "¡Has llegado a " + DEST() + "!" : esc(pname(w)) + " llega a " + DEST()) : "Nadie llega a " + DEST()}</h2>`;
+  const podio = `<div class="podium">${pod.map(([id, n, h, c]) => `<div class="pod p${n}">${guaguaDe(id, { fly: n === 1 })}<div class="st" style="--h:${h};--c:${c}"><em>${n}</em><b>${nm(id)}</b><span>${E.sala.pl[id].tot} m</span></div></div>`).join("")}</div>
   ${
     rank.length > 3
       ? `<div class="panel rank">${rank
@@ -115,12 +116,14 @@ export function vistaFinal() {
         })()
       : ""
   }
-  ${vistaPremios()}${rxBar()}
+`;
+  const mandos = `${rxBar()}
   <button class="big sumb" id="sumb">${ic("foto")}Resumen para el grupo</button>
   ${canEdit() ? `<button class="pri big" id="again">Otra carrera</button>` : `<p class="note center">${E.sala.tv ? esc(pname(vipId())) + " puede" : "El anfitrión puede"} empezar otra carrera.</p>`}
-  ${
+`;
+  const rechazadas = `${
     rejected.length
-      ? `<details class="panel rej"><summary>Respuestas tuyas que el juego no aceptó (${rejected.length})</summary><p class="note">${E.isHost ? "Si alguna era correcta, pulsa «Válida»: desde ahora el juego la aceptará en tus salas (60 m)." : "Si alguna era correcta, cópialas y pásaselas al anfitrión: él puede darlas por válidas."}</p><ul>${rejected
+      ? `<details class="panel rej" ${esMovil() ? "open" : ""}><summary>Respuestas tuyas que el juego no aceptó (${rejected.length})</summary><p class="note">${E.isHost ? "Si alguna era correcta, pulsa «Válida»: desde ahora el juego la aceptará en tus salas (60 m)." : "Si alguna era correcta, cópialas y pásaselas al anfitrión: él puede darlas por válidas."}</p><ul>${rejected
           .map((r, i) => ({ r, i }))
           .slice(-40)
           .reverse()
@@ -132,5 +135,14 @@ export function vistaFinal() {
             "",
           )}</ul><div class="row"><button id="cprej">Copiar todas</button><button id="clrej" class="link">Vaciar</button></div></details>`
       : ""
+  }`;
+  return `<section class="over">${titulo}${
+    esMovil()
+      ? pestanas("fin", [
+          ["Podio", podio],
+          ["Premios", vistaPremios()],
+          ["No aceptadas", rechazadas],
+        ]) + mandos
+      : podio + vistaPremios() + mandos + rechazadas
   }</section>`;
 }

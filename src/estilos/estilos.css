@@ -9065,3 +9065,17 @@ body.conEscena .rhead .kick {
 .slot.fuera {
   opacity: 0.55;
 }
+.revela .parecida {
+  padding: 8px 10px 11px;
+  background: #fff0b5 !important;
+}
+.revela .parecida small {
+  margin: 0;
+  color: #6a4b00;
+}
+.revela .parecida strong {
+  display: block;
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1.05;
+}

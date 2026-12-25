@@ -9,6 +9,7 @@ import { LISTAS } from "../respuestas/listas";
 import { rxBar } from "./reacciones";
 import { render } from "./dibujar";
 import { vistaSala } from "./sala";
+import { ajustaPista } from "./movil";
 
 /* Papa caliente: todos en corro, la papa en el centro. El formulario no se vuelve a crear en toda la pregunta, así se puede ir escribiendo mientras la tiene otro */
 export const tramoSeguro = () => E.sala.set.fuse * 400;
@@ -210,5 +211,9 @@ export function muestraTecleo() {
 export const kbC = () => {
   const v = window.visualViewport;
   document.body.classList.toggle("kb", !!v && v.height * v.scale < innerHeight * 0.76 && innerWidth < 900);
+  document.body.style.setProperty("--alto", v ? Math.round(v.height * v.scale) + "px" : "");
+  if (document.body.classList.contains("movil") && !document.body.classList.contains("entera"))
+    scrollTo(0, 0);
+  ajustaPista();
 };
 window.visualViewport?.addEventListener("resize", kbC);

@@ -40,7 +40,7 @@ export function lobbyState(prev?: Sala): Sala {
       jt: "normal",
       iv: 2,
       imp: "1",
-      ipista: "si",
+      ipista: "parecida",
       rn: 7,
       tcal: "si",
       tver: "si",

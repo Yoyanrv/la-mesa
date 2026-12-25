@@ -41,7 +41,7 @@ function carta(grande: boolean) {
     arriba: p.imp ? "No sabes la palabra" : `La palabra. Va de ${esc(p.cat)}`,
     nombre: p.imp ? "Eres el impostor" : esc(p.pal),
     texto: p.imp
-      ? `<p><b>Disimula</b> y saca la palabra por las pistas de los demás.</p>${p.cat ? `<p class="sabe">Una ayuda: va de <b>${esc(p.cat)}</b>.</p>` : ""}${p.comp.length ? `<p class="sabe">También es impostor: <b>${lista(p.comp)}</b>.</p>` : ""}`
+      ? `<p><b>Disimula</b> y saca la palabra por las pistas de los demás.</p>${p.pista ? `<p class="sabe parecida"><small>Se parece a…</small><strong>${esc(p.pista)}</strong></p>` : ""}${p.cat ? `<p class="sabe">Una ayuda: va de <b>${esc(p.cat)}</b>.</p>` : ""}${p.comp.length ? `<p class="sabe">También es impostor: <b>${lista(p.comp)}</b>.</p>` : ""}`
       : "<p>Da pistas que demuestren que la sabes, pero <b>sin ponérselo fácil al impostor</b>.</p>",
   });
 }
@@ -165,7 +165,7 @@ function vista(): Marco {
             `<span class="ticket ${j.pal.length > 8 ? "largo" : ""}">${JARRA}<strong>${esc(j.pal)}</strong><small>${esc(j.cat)}</small></span>`,
             t + 0.9,
             "gorda",
-          )}</div>${tarda(`<p>${j.imp.length > 1 ? "Los impostores eran" : j.imp[0] === yo ? "El impostor eras" : "El impostor era"} <b>${lista(j.imp)}</b>. ${texto}</p>`, t + 1.5)}${tarda(
+          )}</div>${tarda(`<p>${j.imp.length > 1 ? "Los impostores eran" : j.imp[0] === yo ? "El impostor eras" : "El impostor era"} <b>${lista(j.imp)}</b>. ${texto}${j.pista ? ` Su pista era <b>${esc(j.pista)}</b>.` : ""}</p>`, t + 1.5)}${tarda(
             fila((id) => ({
               cls: j.imp.includes(id) ? "malo" : "",
               num: j.pts[id] || 0,
@@ -241,7 +241,7 @@ PANTALLAS.chiringuito = {
       });
     }
   },
-  pasos: `<p>Se ha pedido algo en el chiringuito y <b>todos sabéis qué es menos uno</b>: el impostor.</p><ol class="pasos"><li><b>Cada uno lee su comanda.</b> Sale la palabra o que eres el impostor.</li><li><b>Por turnos, una pista de una palabra.</b> Que se note que lo sabes, pero sin regalarlo.</li><li><b>Votáis.</b> Si pilláis al impostor, aún puede salvarse adivinando la palabra.</li></ol><p><b>Puntos:</b> 2 para el impostor si se escapa y 1 si adivina la palabra. Para los demás, 1 si cae y 1 a quien lo haya votado.</p>`,
+  pasos: `<p>Se ha pedido algo en el chiringuito y <b>todos sabéis qué es menos uno</b>: el impostor.</p><ol class="pasos"><li><b>Cada uno lee su comanda.</b> Sale la palabra. Al impostor le sale <b>otra que se le parece</b>, para que pueda disimular.</li><li><b>Por turnos, una pista de una palabra.</b> Que se note que lo sabes, pero sin regalarlo.</li><li><b>Votáis.</b> Si pilláis al impostor, aún puede salvarse adivinando la palabra.</li></ol><p><b>Puntos:</b> 2 para el impostor si se escapa y 1 si adivina la palabra. Para los demás, 1 si cae y 1 a quien lo haya votado.</p>`,
   ajustes: (segL) => {
     return `<p class="lbl">Vueltas de pistas</p>${segL(
       "iv",
@@ -258,13 +258,14 @@ PANTALLAS.chiringuito = {
         ["2", "Dos"],
       ],
       "Impostores",
-    )}<p class="lbl">El impostor sabe de qué va <span class="cnt">animales, comida…</span></p>${segL(
+    )}<p class="lbl">Qué ve el impostor</p>${segL(
       "ipista",
       [
-        ["si", "Sí"],
-        ["no", "No"],
+        ["parecida", "Una parecida"],
+        ["si", "El tema"],
+        ["no", "Nada"],
       ],
-      "El impostor sabe la categoría",
+      "Qué ve el impostor",
     )}<p class="note">Hay ${Object.values(PALABRAS).flat().length} palabras de ${Object.keys(PALABRAS).length} temas.</p>`;
   },
 };

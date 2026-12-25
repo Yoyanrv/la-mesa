@@ -17,6 +17,8 @@ import { vistaContrarreloj, vistaFinContrarreloj } from "./contrarreloj";
 import { vistaVestidor } from "./vestidor";
 import { vistaPapa } from "./papa";
 import { vistaFinal } from "./resultados";
+import { ICONOS } from "../dibujos/juegos";
+import { esMovil, hoja, pestanas } from "./movil";
 
 export function teamBar() {
   const t = teamSums(),
@@ -67,7 +69,7 @@ export function vistaLobby() {
     const id = ids[i];
     slots.push(
       id
-        ? `<div class="slot ${E.sala.pl[id].off ? "fuera" : ""}">${E.sala.juego === "guaguas" ? guaguaDe(id) : personaDe(id)}<b>${id === E.myPeer ? "Tú" : esc(E.sala.pl[id].n)}</b><small>${E.sala.pl[id].off ? "Ahora vuelve" : id === vipId() ? (E.sala.tv ? "Lleva la sala" : "Anfitrión") : ""}</small></div>`
+        ? `<div class="slot ${E.sala.pl[id].off ? "fuera" : ""} ${id === vipId() ? "vip" : ""}" ${teamsOn() ? `style="--tm:${EQUIPOS[E.sala.pl[id].tm || 0].c}"` : ""}>${E.sala.juego === "guaguas" ? guaguaDe(id) : personaDe(id)}<b>${id === E.myPeer ? "Tú" : esc(E.sala.pl[id].n)}</b><small>${E.sala.pl[id].off ? "Ahora vuelve" : id === vipId() ? (E.sala.tv ? "Lleva la sala" : "Anfitrión") : ""}</small></div>`
         : "",
     );
   }
@@ -102,14 +104,19 @@ export function vistaLobby() {
     mesa = E.sala.juego !== "guaguas",
     ficha = fichaDe(E.sala.juego),
     min = ficha.min,
-    rutas = `<div class="modes rutas">${ROUTES.map((r) => `<button ${dis} data-ruta="${r.id}" class="${(s.ruta || "tunte") === r.id ? "sel" : ""}"><span class="th th-${r.id}"></span><b>De ${esc(r.stops[0])} a ${esc(r.stops[5])}</b><span>${r.isla}</span></button>`).join("")}</div>`,
-    juegos = `<p class="lbl">Juego</p>${eligeJuego("data-juego", E.sala.juego, dis)}`,
+    rutas = `<div class="modes rutas" data-cual="${esc(E.ruta.stops[0])} a ${esc(E.ruta.stops[5])}">${ROUTES.map((r) => `<button ${dis} data-ruta="${r.id}" class="${(s.ruta || "tunte") === r.id ? "sel" : ""}"><span class="th th-${r.id}"></span><b>De ${esc(r.stops[0])} a ${esc(r.stops[5])}</b><span>${r.isla}</span></button>`).join("")}</div>`,
+    juegos = hoja(
+      "jue",
+      `<span class="cual">${ICONOS[ficha.id] || MI.carrera}<span>${ficha.n}</span></span>`,
+      canEdit() ? "Cambiar" : "Ver todos",
+      `<p class="lbl">Juego</p>${eligeJuego("data-juego", E.sala.juego, dis)}`,
+    ),
     pj = PANTALLAS[E.sala.juego],
     panel =
       juegos +
       (pj
-        ? `<p class="lemaj">${ficha.lema}</p>${pj.antes?.(dis) || ""}<details data-d="com" ${abiertos.com === undefined ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc">${pj.pasos}</div></details>
-  <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>tiempo y partida</small></span></summary>${pj.ajustes(segL)}
+        ? `<p class="lemaj">${ficha.lema}</p>${pj.antes ? hoja("pj", "Personajes", "ponlos o quítalos", pj.antes(dis)) : ""}<details data-d="com" ${abiertos.com === undefined && !esMovil() ? "open" : ""}><summary><span>Cómo se juega</span></summary><div class="desc">${pj.pasos}</div></details>
+  <details data-d="aj"><summary><span>${canEdit() ? "Ajustes" : "Ver los ajustes"}<small>tiempo y partida</small></span></summary><div class="cuerpo">${pj.ajustes(segL)}
   <p class="lbl">Tiempo</p>${segL(
     "jt",
     [
@@ -118,7 +125,7 @@ export function vistaLobby() {
       ["no", "Sin límite"],
     ],
     "Tiempo",
-  )}</details>`
+  )}</div></details>`
         : mesa
           ? ajustesRomeria(segL)
           : `    <p class="lbl">Ruta</p>${rutas}
@@ -139,18 +146,21 @@ export function vistaLobby() {
       ];
       return a.join(", ");
     })()}</small></span></summary>
-    ${
-      E.sala.mode === "carrera"
-        ? `<p class="lbl">¿Quién lo dijo? <span class="cnt">adivinar de quién es cada una</span></p>${segL(
-            "quien",
-            [
-              ["no", "No"],
-              ["si", "Sí"],
-            ],
-            "Quién lo dijo",
-          )}${s.quien === "si" ? `<p class="note">En el revelado las respuestas salen sin nombre y cada uno adivina quién escribió cada una. Cada acierto da <b>15 m</b>. Hacen falta 3 guaguas o más.</p>` : ""}`
-        : ""
-    }
+    ${pestanas("aj", [
+      [
+        "Partida",
+        `${
+          E.sala.mode === "carrera"
+            ? `<p class="lbl">¿Quién lo dijo? <span class="cnt">adivinar de quién es cada una</span></p>${segL(
+                "quien",
+                [
+                  ["no", "No"],
+                  ["si", "Sí"],
+                ],
+                "Quién lo dijo",
+              )}${s.quien === "si" ? `<p class="note">En el revelado las respuestas salen sin nombre y cada uno adivina quién escribió cada una. Cada acierto da <b>15 m</b>. Hacen falta 3 guaguas o más.</p>` : ""}`
+            : ""
+        }
     <p class="lbl">Equipos</p>${segL(
       "eq",
       [
@@ -161,8 +171,14 @@ export function vistaLobby() {
     )}${s.eq === "si" ? `<p class="note">Se juega igual que siempre, pero los metros de cada equipo se suman. Gana el equipo que más sube, aunque su gente se quede sin ruedas.</p>` : ""}
     ${E.sala.mode === "crono" ? `<p class="lbl">Tiempo por pregunta</p>${seg("tcr", [10, 15, 20, 25], "Tiempo")}` : E.sala.mode === "carrera" ? `<p class="lbl">Tiempo por ronda</p>${seg("time", [10, 15, 20, 30], "Tiempo por ronda")}` : `<p class="lbl">Tiempo con la papa</p>${seg("fuse", [10, 15, 20], "Tiempo con la papa")}`}
       <p class="lbl">Guaguas como mucho</p>${seg("max", [2, 3, 4, 5, 6, 7, 8, 9, 10], "Guaguas")}
-      ${E.sala.mode !== "crono" ? `<p class="lbl">Ruedas al empezar</p>${seg("mot", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "Ruedas")}` : ""}
-      ${E.sala.mode !== "crono" ? `<p class="lbl">Ruedas como mucho <span class="cnt">las extra no pasan de aquí</span></p>${seg("maxm", [2, 3, 4, 5, 6, 7, 8, 9, 10], "Ruedas como mucho")}` : ""}
+`,
+      ],
+      [
+        E.sala.mode === "carrera" ? "Rondas y ruedas" : "Ruedas",
+        E.sala.mode === "crono"
+          ? ""
+          : `      <p class="lbl">Ruedas al empezar</p>${seg("mot", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "Ruedas")}
+      <p class="lbl">Ruedas como mucho <span class="cnt">las extra no pasan de aquí</span></p>${seg("maxm", [2, 3, 4, 5, 6, 7, 8, 9, 10], "Ruedas como mucho")}
       ${
         E.sala.mode === "carrera"
           ? `<p class="lbl">Si dos dicen lo mismo</p>${segL(
@@ -177,7 +193,11 @@ export function vistaLobby() {
           : E.sala.mode === "patata"
             ? `<p class="lbl">Rueda extra cada (metros)</p>${seg("exm", [300, 500, 800], "Rueda extra")}`
             : ""
-      }
+      }`,
+      ],
+      [
+        "Preguntas",
+        `
       <p class="lbl">Buscar en Wikipedia <span class="cnt">lo que no esté en la lista</span></p>${segL(
         "wiki",
         [
@@ -199,11 +219,13 @@ export function vistaLobby() {
           : ""
       }
       <p class="lbl">Categorías</p><div class="cats">${CATEGORIAS.map((k) => `<label class="ck"><input type="checkbox" ${dis} data-cat="${k}" ${s.cats.includes(k) ? "checked" : ""}>${k}</label>`).join("")}</div>
-      ${E.isHost ? `<p class="lbl">Vuestras preguntas <span class="cnt">una por línea</span></p><textarea id="cus" rows="3" placeholder="Algo que siempre dice Dani">${esc(anfi.custom)}</textarea>` : ""}
+      ${E.isHost ? `<p class="lbl">Vuestras preguntas <span class="cnt">una por línea</span></p><textarea id="cus" rows="3" placeholder="Algo que siempre dice Dani">${esc(anfi.custom)}</textarea>` : ""}`,
+      ],
+    ])}
     </details>
     <details data-d="com"><summary><span>Cómo se juega</span></summary><p class="desc">${desc}</p></details>
 `);
-  return `${E.sala.aviso ? `<p class="warn">${esc(E.sala.aviso)}</p>` : ""}<div class="lob"><div class="card lob-a">${qr}${teamsBox}<p class="lbl">${mesa ? "En la mesa" : "En la parada"} <span class="cnt">${E.sala.ord.length} de ${mx}</span></p><div class="slots">${slots.join("")}</div>${nf > 0 ? `<p class="free">${"<i></i>".repeat(nf)}<span>${nf === 1 ? "Queda 1 sitio" : "Quedan " + nf + " sitios"}</span></p>` : ""}</div>
+  return `${E.sala.aviso ? `<p class="warn">${esc(E.sala.aviso)}</p>` : ""}<div class="lob"><div class="card lob-a">${qr}${teamsBox}<p class="lbl">${mesa ? "En la mesa" : "En la parada"} <span class="cnt">${E.sala.ord.length} de ${mx}</span></p><div class="slots ${ids.length > 5 ? "muchos" : ""} ${teamsOn() ? "bandos" : ""}">${slots.join("")}</div>${nf > 0 ? `<p class="free">${"<i></i>".repeat(nf)}<span>${nf === 1 ? "Queda 1 sitio" : "Quedan " + nf + " sitios"}</span></p>` : ""}</div>
   <div class="panel lob-s">
     ${panel}</div>
   <div class="card lob-g">${
