@@ -272,7 +272,8 @@ function miMano() {
     d = P()?.cartas.length || 0;
   // con la hoja de comerciar abierta, tocar tus cartas las pone en «Das»
   const cambia = mano.modo === "trato";
-  return `<div class="mimano" style="--c:${colorOf(E.myPeer)}">${m.map((n, i) => (cambia ? `<button type="button" class="casilla ${n ? "" : "cero"}" data-mano="${i}" data-mas="da" data-i="${i}" ${mano.da[i] >= n || mano.pide[i] ? "disabled" : ""}>${naipe(i, `<b>${n - mano.da[i]}</b>`)}<small>${COSAS[i]}</small></button>` : `<div class="casilla ${n ? "" : "cero"} ${n > 1 ? "varias" : ""}" data-mano="${i}">${naipe(i, `<b>${n}</b>`)}<small>${COSAS[i]}</small></div>`)).join("")}<button type="button" class="casilla ${d ? "" : "cero"} ${mano.modo === "cartas" ? "sel" : ""}" data-modo="cartas" ${d ? "" : "disabled"}><span class="naipe sorpresa">${linea("compra")}<b>${d}</b></span><small>cartas</small></button></div>`;
+  const ve = m.map((_, r) => (r < 5 ? enMano(r) : m[r]));
+  return `<div class="mimano" style="--c:${colorOf(E.myPeer)}">${m.map((n, i) => (cambia ? `<button type="button" class="casilla ${n ? "" : "cero"}" data-mano="${i}" data-mas="da" data-i="${i}" ${mano.da[i] >= n || mano.pide[i] ? "disabled" : ""}>${naipe(i, `<b>${ve[i]}</b>`)}<small>${COSAS[i]}</small></button>` : `<div class="casilla ${ve[i] ? "" : "cero"} ${ve[i] > 1 ? "varias" : ""}" data-mano="${i}">${naipe(i, `<b>${ve[i]}</b>`)}<small>${COSAS[i]}</small></div>`)).join("")}<button type="button" class="casilla ${d ? "" : "cero"} ${mano.modo === "cartas" ? "sel" : ""}" data-modo="cartas" ${d ? "" : "disabled"}><span class="naipe sorpresa">${linea("compra")}<b>${d}</b></span><small>cartas</small></button></div>`;
 }
 const CARTAS: Record<CartaIsla, [string, string]> = {
   alisio: ["Caballero", "Mueves al ladrón y robas una carta"],
@@ -556,45 +557,185 @@ function ruedan(d: [number, number]) {
       { duration: 1050, easing: "cubic-bezier(.15,.6,.3,1)" },
     );
   });
-  setTimeout(() => e.classList.add("va"), 1900);
-  setTimeout(() => e.remove(), 2300);
+  // se quitan antes de que salgan las cartas, para que no se tapen
+  setTimeout(() => e.classList.add("va"), 1500);
+  setTimeout(() => e.remove(), 1850);
 }
 /* las cartas salen de cada terreno: las tuyas se ven; las de los demás van boca abajo */
+const TRAS_DADOS = 1750;
+type Llega = { r: number; de: { x: number; y: number } | null };
+/* un cartelito que sube y se va: «+1» */
+function sube(texto: string, p: { x: number; y: number } | null) {
+  if (!p) return;
+  const e = document.createElement("b");
+  e.className = "masUno";
+  e.textContent = texto;
+  e.style.left = p.x + "px";
+  e.style.top = p.y + "px";
+  capa().append(e);
+  setTimeout(() => e.remove(), 1200);
+}
+// los jugadores van arriba del todo: el cartelito sale por debajo para que no se corte
+const bajo = (p: { x: number; y: number } | null) => p && { x: p.x, y: p.y + 46 };
 function reparte() {
   const j = J(),
     n = j.dados[0] + j.dados[1],
-    mias: { r: number; h: number }[] = [];
+    espera = calm() ? 100 : TRAS_DADOS,
+    quedan = Object.fromEntries(Object.entries(j.cobra).map(([id, c]) => [id, c.slice()])),
+    mias: Llega[] = [],
+    otros: Record<Id, number> = {};
   let k = 0;
   j.hex.forEach((hx, h) => {
     if (hx.n !== n || h === j.calima) return;
+    const de = enMapa(G().HEX[h].x, G().HEX[h].y);
+    let da = false;
     G().HEX[h].v.forEach((v) => {
       const c = j.casas[v];
-      if (!c || !j.cobra[c[0]]?.[hx.t]) return;
-      for (let i = 0; i < c[1]; i++)
-        if (c[0] === E.myPeer) mias.push({ r: hx.t, h });
-        else vuela(DORSO, enMapa(G().HEX[h].x, G().HEX[h].y), chip(c[0]), { espera: 1250 + k++ * 90 });
+      // si el banco no llega para todo, solo salen las que se cobran
+      for (let i = 0; c && i < c[1] && quedan[c[0]]?.[hx.t] > 0; i++) {
+        quedan[c[0]][hx.t]--;
+        da = true;
+        if (c[0] === E.myPeer) mias.push({ r: hx.t, de });
+        else {
+          otros[c[0]] = (otros[c[0]] || 0) + 1;
+          vuela(DORSO, de, chip(c[0]), { espera: espera + k++ * 90, dura: 1100 });
+        }
+      }
     });
+    if (!da || !de || calm()) return;
+    const luz = document.createElement("i");
+    luz.className = "brota";
+    luz.style.left = de.x + "px";
+    luz.style.top = de.y + "px";
+    luz.style.animationDelay = espera - 350 + "ms";
+    capa().append(luz);
+    setTimeout(() => luz.remove(), espera + 900);
   });
-  llegan(
-    mias.map((x) => ({ r: x.r, de: enMapa(G().HEX[x.h].x, G().HEX[x.h].y) })),
-    1250,
+  setTimeout(
+    () => Object.entries(otros).forEach(([id, c]) => sube("+" + c, bajo(chip(id)))),
+    calm() ? 100 : espera + 1000,
   );
+  llegan(mias, espera);
 }
-/* tus cartas se paran en medio de la pantalla antes de ir a la mano */
-function llegan(L: { r: number; de: { x: number; y: number } | null }[], espera: number) {
-  if (!L.length) return;
-  const c = enMapa(0, 0),
-    paso = Math.min(84, (innerWidth - 60) / L.length);
-  L.forEach(({ r, de }, i) =>
-    vuela(naipe(r), de || c, centro(document.querySelector(`[data-mano="${r}"]`)), {
-      espera: espera + i * 70,
-      por: c && { x: c.x + (i - (L.length - 1) / 2) * paso, y: c.y },
+/* cartas que aún van por el aire: no se cuentan en la mano hasta que llegan */
+let camino = [0, 0, 0, 0, 0],
+  avisos: ReturnType<typeof setTimeout>[] = [];
+const enMano = (r: number) =>
+  Math.max(0, (P()?.mano?.[r] || 0) - camino[r] - (mano.modo === "trato" ? mano.da[r] : 0));
+function ajustaMano() {
+  camino.forEach((_, r) => {
+    const e = document.querySelector(`.mimano [data-mano="${r}"]`),
+      n = enMano(r);
+    if (!e) return;
+    e.querySelector(".naipe > b").textContent = String(n);
+    e.classList.toggle("cero", !n);
+    e.classList.toggle("varias", n > 1);
+  });
+}
+const lista = (L: string[]) => (L.length > 1 ? `${L.slice(0, -1).join(", ")} y ${L.at(-1)}` : L[0]);
+/* tus cartas: se levantan del terreno, se dan la vuelta en grande y se van a la mano */
+function llegan(L: Llega[], espera: number, titulo = "Recibes") {
+  avisos.forEach(clearTimeout);
+  avisos = [];
+  camino = [0, 0, 0, 0, 0];
+  capa().querySelector(".regalo")?.remove();
+  if (!L.length) return ajustaMano();
+  const c = enMapa(0, 0) || { x: innerWidth / 2, y: innerHeight / 2 },
+    N = L.length,
+    w = Math.min(128, innerWidth * 0.26, innerHeight * 0.24),
+    paso = N > 1 ? Math.min(w + 14, (innerWidth - 40 - w) / (N - 1)) : 0,
+    quieto = calm(),
+    luego = (f: () => void, t: number) => avisos.push(setTimeout(f, t));
+  L.forEach(({ r }) => camino[r]++);
+  ajustaMano();
+  const cuantas = COSAS.map((x, r) => [camino[r], x] as const).filter(([n]) => n);
+  const caja = document.createElement("div");
+  caja.className = "regalo";
+  caja.style.setProperty("--w", w + "px");
+  caja.style.setProperty("--x", c.x + "px");
+  caja.style.setProperty("--y", c.y + "px");
+  caja.innerHTML = `<i class="velo"></i>${L.map(({ r }) => `<div class="dada"><div class="vuelta"><div>${naipe(r)}</div><div>${DORSO}</div></div></div>`).join("")}<p>${esc(titulo)} ${lista(cuantas.map(([n, x]) => `<b>${n} de ${x}</b>`))}</p>`;
+  capa().append(caja);
+  const VER = 1500 + Math.min(N - 1, 4) * 150,
+    SALE = 650,
+    fin = espera + SALE + VER;
+  const T = (p: { x: number; y: number }, s: number) =>
+    `translate(${p.x}px,${p.y}px) translate(-50%,-50%) scale(${s})`;
+  [caja.querySelector(".velo"), caja.querySelector("p")].forEach((e, i) =>
+    e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], {
+      duration: SALE + VER - i * 350,
+      delay: espera + i * 350,
+      fill: "both",
     }),
   );
-  setTimeout(
-    () => L.forEach((_, i) => pluck([523, 587, 659, 784, 880][i % 5], i * 0.08, 0.09)),
-    espera + 200,
-  );
+  caja.querySelectorAll<HTMLElement>(".dada").forEach((e, i) => {
+    const { r, de } = L[i],
+      sitio = { x: c.x + (i - (N - 1) / 2) * paso, y: c.y },
+      hueco = () => document.querySelector(`.mimano [data-mano="${r}"]`),
+      t = i * 110,
+      sale = espera + t,
+      parte = fin + t;
+    if (quieto)
+      e.animate(
+        [
+          { transform: T(sitio, 1), opacity: 0 },
+          { transform: T(sitio, 1), opacity: 1 },
+        ],
+        { duration: 200, delay: espera, fill: "both" },
+      );
+    else {
+      e.animate(
+        [
+          { transform: T(de || c, 0.25), opacity: 0 },
+          { transform: T(de || c, 0.5), opacity: 1, offset: 0.25 },
+          { transform: T({ x: sitio.x, y: sitio.y - 14 }, 1.12), opacity: 1, offset: 0.8 },
+          { transform: T(sitio, 1), opacity: 1 },
+        ],
+        { duration: SALE, delay: sale, easing: "ease-out", fill: "both" },
+      );
+      e.firstElementChild.animate([{ transform: "rotateY(180deg)" }, { transform: "rotateY(0)" }], {
+        duration: 420,
+        delay: sale + SALE - 220,
+        easing: "ease-in-out",
+        fill: "both",
+      });
+    }
+    luego(() => pluck([523, 587, 659, 784, 880][i % 5], 0, 0.12), quieto ? espera : sale + SALE - 60);
+    luego(() => {
+      // el sitio de la mano se mira ahora, por si la pantalla se ha repintado o girado
+      const a = centro(hueco()?.querySelector(".naipe"));
+      if (a && !quieto)
+        e.animate([{ transform: T(sitio, 1) }, { transform: T(a, 0.4) }], {
+          duration: 480,
+          easing: "cubic-bezier(.5,0,.8,.6)",
+          fill: "forwards",
+        });
+      else e.style.visibility = "hidden";
+    }, parte);
+    luego(
+      () => {
+        e.remove();
+        camino[r] = Math.max(0, camino[r] - 1);
+        ajustaMano();
+        const q = hueco()?.querySelector(".naipe");
+        sube("+1", centro(q));
+        if (!quieto)
+          q?.animate(
+            [
+              { transform: "scale(1)" },
+              { transform: "scale(1.35)", offset: 0.35 },
+              { transform: "scale(1)" },
+            ],
+            {
+              duration: 380,
+            },
+          );
+        tone(720, 0.07, { type: "triangle", g: 0.18 });
+      },
+      parte + (quieto ? 0 : 480),
+    );
+  });
+  luego(() => caja.remove(), fin + N * 110 + 700);
 }
 /* las piezas nuevas caen sobre la mesa y levantan polvo */
 const enMesa = () => {
@@ -649,6 +790,7 @@ function novedades() {
       noise(0.05, { type: "bandpass", f: 1500 + i * 180, g: 0.3, at: 0.12 + i * 0.13 });
     reparte();
   }
+  if (nuevo) llegan([], 0);
   if (!nuevo) caen(antes.mesa);
   const roba = L.find((x) => x.que === "roba");
   if (!tirada && m && antes.mano) {
@@ -656,8 +798,7 @@ function novedades() {
       menos = m.flatMap((x, r) => Array(Math.max(0, antes.mano[r] - x)).fill(r) as number[]);
     // quien roba y a quien le roban saben qué carta era; los demás solo ven pasar una carta
     if (roba?.id === yo && mas.length) {
-      cuenta(`Le has robado a <b>${quien(roba.a)}</b> 1 de ${COSAS[mas[0]]}`);
-      llegan([{ r: mas[0], de: chip(roba.a) }], 0);
+      llegan([{ r: mas[0], de: chip(roba.a) }], 0, `Le robas a ${pname(roba.a)}`);
     } else if (roba?.a === yo && menos.length) {
       cuenta(`<b>${quien(roba.id)}</b> te ha robado 1 de ${COSAS[menos[0]]}`);
       vuela(naipe(menos[0]), centro(document.querySelector(`[data-mano="${menos[0]}"]`)), chip(roba.id));
@@ -666,8 +807,16 @@ function novedades() {
       const trato = L.find((x) => x.que === "trato"),
         socio = trato && (trato.id === yo ? trato.a : trato.id);
       llegan(
-        mas.slice(0, 8).map((r) => ({ r, de: socio ? chip(socio) : null })),
+        mas.map((r) => {
+          // al fundar, cada carta sale del terreno que la da
+          const h =
+            j.f === "fundar" && j.ultima != null
+              ? G().CRUCES[j.ultima].hex.find((x) => j.hex[x].t === r)
+              : undefined;
+          return { r, de: socio ? chip(socio) : h != null ? enMapa(G().HEX[h].x, G().HEX[h].y) : null };
+        }),
         0,
+        socio ? `${pname(socio)} te da` : "Recibes",
       );
     }
   }

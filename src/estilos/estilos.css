@@ -7518,3 +7518,122 @@ svg.isla {
     display: none;
   }
 }
+
+/* San Borondón: las cartas que te dan, en grande */
+.regalo {
+  position: absolute;
+  inset: 0;
+}
+.regalo .velo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--x) var(--y), rgba(20, 8, 2, 0.72), rgba(20, 8, 2, 0.3) 70%);
+}
+.regalo .dada {
+  position: absolute;
+  left: 0;
+  top: 0;
+  perspective: 700px;
+  will-change: transform;
+}
+.regalo .vuelta {
+  display: grid;
+  transform-style: preserve-3d;
+}
+.regalo .vuelta > div {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.regalo .vuelta > div + div {
+  transform: rotateY(180deg);
+}
+.regalo .naipe {
+  width: var(--w);
+  height: calc(var(--w) * 1.32);
+  border-width: 5px;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px #3a1d06,
+    0 0 34px 6px rgba(255, 215, 106, 0.65),
+    0 12px 22px rgba(20, 6, 0, 0.55);
+}
+.regalo p {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--y) + var(--w) * 0.66 + 20px);
+  translate: -50% 0;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 7px 18px 9px;
+  border-radius: 14px;
+  border: 2px solid #3a1d06;
+  background: linear-gradient(#ffd76a, #eba527);
+  color: #3a1d06;
+  font-size: clamp(17px, 2.2vmin + 9px, 28px);
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.masUno {
+  position: absolute;
+  margin: -20px 0 0 -20px;
+  width: 40px;
+  text-align: center;
+  font-size: 25px;
+  font-weight: 800;
+  color: #ffe27a;
+  -webkit-text-stroke: 5px #3a1d06;
+  paint-order: stroke fill;
+  animation: masUno 1.15s ease-out both;
+}
+@keyframes masUno {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.15);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+/* el terreno que da se enciende */
+.brota {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  margin: -55px;
+  border-radius: 50%;
+  border: 6px solid #ffe27a;
+  box-shadow:
+    0 0 24px 6px rgba(255, 215, 106, 0.8),
+    inset 0 0 24px 6px rgba(255, 215, 106, 0.6);
+  animation: brota 1s ease-out both;
+}
+@keyframes brota {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@media (max-width: 699px) {
+  .brota {
+    width: 76px;
+    height: 76px;
+    margin: -38px;
+  }
+}
