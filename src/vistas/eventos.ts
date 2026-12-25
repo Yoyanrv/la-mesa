@@ -185,11 +185,20 @@ export function enlazaEventos() {
     }
   });
   on("#inv", "click", async (e: MouseEvent) => {
-    const b = e.currentTarget as HTMLElement;
+    const b = e.currentTarget as HTMLElement,
+      url = `${location.origin + location.pathname}#${E.codigo.toLowerCase()}`,
+      text = `¡Únete a la mesa! Código ${E.codigo}`;
+    // en el móvil, el menú de compartir: se manda el enlace sin salir de la página
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try {
+        await navigator.share({ text, url });
+        return;
+      } catch (err) {
+        if ((err as Error).name === "AbortError") return;
+      }
+    }
     try {
-      await navigator.clipboard.writeText(
-        `¡Únete a la mesa! ${location.origin + location.pathname}#${E.codigo.toLowerCase()}  (código ${E.codigo})`,
-      );
+      await navigator.clipboard.writeText(`${text} ${url}`);
       b.textContent = "Copiado";
     } catch {
       b.textContent = "Código: " + E.codigo;

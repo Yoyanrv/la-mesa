@@ -27,7 +27,7 @@ export function vistaSala() {
   const me = jugador(E.myPeer),
     spect = !me && !!E.myPeer;
   const head = `<div class="rhead"><div class="plate"><p class="code-big">${esc(E.codigo)}</p><p class="kick">${E.sala.juego !== "guaguas" ? `${fichaDe(E.sala.juego).n}<br>${fichaDe(E.sala.juego).d}` : `${esc(E.ruta.stops[0])} a ${esc(DEST())}<br>${E.ruta.isla}`}</p></div><div class="row">${E.sala.ph === "lobby" && jugador(E.myPeer) ? `<button id="dressb">${E.dress ? "Cerrar vestidor" : "Vestidor"}</button>` : ""}<button id="inv">Invitar</button><button id="out">Salir</button></div></div>
-  ${E.mig ? `<p class="warn mig">El anfitrión se ha ido. ${E.mig.me === 0 ? "Te toca llevar la sala…" : E.mig.cands[0] ? "Pasando la sala a " + esc(pname(E.mig.cands[0])) + "…" : "Buscando quién lleva la sala…"}</p>` : ""}${E.sala.hm && hostNow() < E.sala.hm.t ? `<p class="note hm">Ahora lleva la sala <b>${esc(E.sala.hm.n)}</b>.</p>` : ""}${teamsOn() && E.sala.ph !== "lobby" ? teamBar() : ""}${E.hostGone ? `<p class="err">Se ha perdido la conexión con el anfitrión. <button id="rc">Volver a conectar</button></p>` : ""}${spect && !(E.isHost && E.sala.tv) ? `<p class="note spec">${E.sala.ph === "lobby" ? "La sala está llena" : "La partida ya ha empezado"}: la ves como espectador.</p>` : ""}${E.isHost && E.sala.tv && E.sala.ph !== "lobby" ? `<div class="tvcorner"><div class="qr">${qrSvg(roomUrl())}</div><b>${esc(E.codigo)}</b></div>` : ""}`;
+  ${E.mig ? `<p class="warn mig">${textoMig()}</p>` : ""}${E.sala.hm && hostNow() < E.sala.hm.t ? `<p class="note hm">Ahora lleva la sala <b>${esc(E.sala.hm.n)}</b>.</p>` : ""}${teamsOn() && E.sala.ph !== "lobby" ? teamBar() : ""}${E.hostGone ? `<p class="err">${E.otraPestana ? "Has seguido la partida en otra pestaña." : "No se ha podido volver a la sala."} <button id="rc">${E.otraPestana ? "Seguir en esta" : "Volver a conectar"}</button></p>` : ""}${spect && !(E.isHost && E.sala.tv) ? `<p class="note spec">${E.sala.ph === "lobby" ? "La sala está llena" : "La partida ya ha empezado"}: la ves como espectador.</p>` : ""}${E.isHost && E.sala.tv && E.sala.ph !== "lobby" ? `<div class="tvcorner"><div class="qr">${qrSvg(roomUrl())}</div><b>${esc(E.codigo)}</b></div>` : ""}`;
   return (
     head +
     (E.dress && E.sala.ph === "lobby" ? vistaVestidor() : "") +
@@ -52,6 +52,13 @@ export const MI = {
   crono: `<svg class="mi" viewBox="0 0 56 48" aria-hidden="true"><path d="M23 1h10v6H23zM44 9l5 5-4 4-5-5z" fill="#17253f"/><circle cx="28" cy="27" r="19" fill="#17253f"/><circle cx="28" cy="27" r="14.500" fill="#fff"/><path d="M28 27V12.500A14.500 14.500 0 0 1 40.500 34.300Z" fill="#ffc629"/><path d="M28 27l8.500 5" stroke="#d63d2f" stroke-width="3.200" stroke-linecap="round"/><circle cx="28" cy="27" r="2.800" fill="#17253f"/></svg>`,
   patata: `<svg class="mi" viewBox="0 -8 64 56" aria-hidden="true"><path d="M22 7C18 1 26 -1 22 -7M32 6C28 0 36 -2 32 -8M42 7C38 1 46 -1 42 -7" stroke="#e8702a" stroke-width="3" fill="none" stroke-linecap="round"/>${POT}</svg>`,
 };
+/* lo que se cuenta mientras se busca a quien lleva la sala */
+function textoMig() {
+  const { tarda, cands, me } = E.mig;
+  if (!tarda) return "Volviendo a la sala…";
+  const quien = me === 0 ? "la llevarás tú" : cands[0] ? `la llevará ${esc(pname(cands[0]))}` : "";
+  return `Quien lleva la sala ha salido un momento. Esperando a que vuelva…${quien ? ` Si tarda, ${quien}.` : ""}`;
+}
 export function vistaLobby() {
   const ids = E.sala.ord,
     slots = [],
@@ -60,7 +67,7 @@ export function vistaLobby() {
     const id = ids[i];
     slots.push(
       id
-        ? `<div class="slot">${E.sala.juego === "guaguas" ? guaguaDe(id) : personaDe(id)}<b>${id === E.myPeer ? "Tú" : esc(E.sala.pl[id].n)}</b><small>${id === vipId() ? (E.sala.tv ? "Lleva la sala" : "Anfitrión") : ""}</small></div>`
+        ? `<div class="slot ${E.sala.pl[id].off ? "fuera" : ""}">${E.sala.juego === "guaguas" ? guaguaDe(id) : personaDe(id)}<b>${id === E.myPeer ? "Tú" : esc(E.sala.pl[id].n)}</b><small>${E.sala.pl[id].off ? "Ahora vuelve" : id === vipId() ? (E.sala.tv ? "Lleva la sala" : "Anfitrión") : ""}</small></div>`
         : "",
     );
   }

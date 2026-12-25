@@ -2,7 +2,7 @@ import type { Asiento, Id, Juego, Jugador, Mapa, Sala } from "../tipos";
 import { BANK, CATEGORIAS } from "../datos/banco";
 import { COLORES, TI } from "../dibujos/guaguas";
 import { ls, shuffle } from "../util";
-import { E, alive, anfi, aspectos, cleanSk } from "../estado";
+import { E, alive, anfi, aspectos, cleanSk, salidos } from "../estado";
 import { startQ } from "./carrera";
 import { startPQ } from "./papa";
 import { startCR } from "./contrarreloj";
@@ -79,10 +79,12 @@ export function teamSums() {
   return t;
 }
 export function syncLobby() {
-  const L = [...(E.sala.tv ? [] : [E.myPeer]), ...[...E.conns.keys()].filter((k) => E.names[k])].slice(
-    0,
-    sitios(),
-  );
+  // quien ha salido un momento conserva el sitio, y nadie cambia de orden
+  const esta = (k: Id) => k !== E.myPeer && E.names[k] && (E.conns.has(k) || salidos.has(k)),
+    L = [
+      ...(E.sala.tv ? [] : [E.myPeer]),
+      ...new Set([...E.sala.ord, ...E.conns.keys(), ...salidos.keys()].filter(esta)),
+    ].slice(0, sitios());
   E.sala.pl = {};
   E.sala.ord = L;
   const usedC = new Set();
@@ -107,6 +109,7 @@ export function syncLobby() {
       c: i,
       sk: aspectos[id] || { c: i, a: "" },
       tm: equipoDe[id],
+      off: id !== E.myPeer && !E.conns.has(id),
     };
     E.sala.pl[id] = asiento as Jugador;
   });
@@ -120,6 +123,8 @@ export function pool() {
   return [...new Set(own.concat(...E.sala.set.cats.map((k) => BANK[k])))];
 }
 export function launch() {
+  // quien lleva más de un minuto fuera se queda sin jugar esta
+  salidos.forEach((t, id) => Date.now() - t > 60_000 && salidos.delete(id));
   syncLobby();
   E.sala.aviso = "";
   if (E.sala.ord.length < fichaDe(E.sala.juego).min) return;

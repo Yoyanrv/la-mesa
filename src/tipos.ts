@@ -1,5 +1,4 @@
 /* Tipos que comparten todos los módulos */
-import type { DataConnection } from "peerjs";
 
 export type Id = string;
 export type Juego =
@@ -66,6 +65,8 @@ export interface Asiento {
   c: number;
   sk: Aspecto;
   tm: number;
+  /* ha salido de la página */
+  off?: boolean;
 }
 export interface Jugador extends Asiento {
   /* ruedas, metros de la pregunta, metros totales y metros hacia la rueda extra */
@@ -77,7 +78,6 @@ export interface Jugador extends Asiento {
   out: boolean;
   place: number;
   st: Marcas;
-  off?: boolean;
 }
 
 export interface Ajustes {
@@ -499,8 +499,9 @@ export interface Mensaje {
   to?: Id;
   sk?: Aspecto;
   p?: Id;
-  /* al entrar: clave de este navegador y, si había partida, el papel que tenía */
+  /* al entrar: clave de este navegador, su sitio y, si había partida, el papel que tenía */
   ll?: string;
+  yo?: Id;
   rol?: Rol;
   /* juegos de mesa: número y dato con su propia forma, que cada juego revisa */
   n?: number;
@@ -515,8 +516,18 @@ export interface Relevo {
   next: number;
   tm: Reloj;
   cl?: boolean;
+  tarda?: boolean;
+  /* quien llevaba la sala se ha despedido */
+  ya?: boolean;
 }
-export type Conexion = DataConnection;
+/* lo que se usa de una conexión, sea directa o por el puente */
+export interface Conexion {
+  open: boolean;
+  send(x: unknown): unknown;
+  close(): void;
+  on(que: "open" | "close" | "error", f: () => void): unknown;
+  on(que: "data", f: (x: unknown) => void): unknown;
+}
 export interface Encontrada {
   t: Nivel;
   k: string;
@@ -531,7 +542,7 @@ export type Condicion = (respuesta: string) => boolean;
 
 /* mensajes del anfitrión a los demás: estado completo, latido, reacción o lo que se teclea */
 export interface MensajeAnfitrion {
-  t: "st" | "hb" | "rx" | "ty";
+  t: "st" | "hb" | "rx" | "ty" | "adios" | "otra" | "eco";
   s?: Sala;
   h?: Partial<DatosAnfitrion>;
   pr?: PrivadoRomeria | null;

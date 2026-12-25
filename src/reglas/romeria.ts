@@ -280,7 +280,10 @@ export function sigueSinAusentes() {
 }
 export function abandona(aviso = "") {
   motor()?.olvida();
+  const { ord } = E.sala;
   E.sala = lobbyState(E.sala);
+  // se conserva el orden de la mesa
+  E.sala.ord = ord;
   E.sala.aviso = aviso;
   olvidaSecretos();
   syncLobby();

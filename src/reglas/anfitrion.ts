@@ -14,6 +14,7 @@ import { RX, showRx } from "../vistas/reacciones";
 import { tickSound } from "../vistas/efectos";
 import { render } from "../vistas/dibujar";
 import { hostCfg } from "../vistas/portada";
+import { despierta } from "../red/conexion";
 import { recibeTecleo, relojPapa } from "../vistas/papa";
 
 /* acciones y reloj */
@@ -142,6 +143,8 @@ export function hostAct(id: Id, d: Mensaje) {
   if (d.t === "veto") patataVeto(id);
 }
 setInterval(() => {
+  // antes de mirar los tiempos: si la página ha estado dormida, no se le echa encima lo que se perdió
+  despierta();
   if (E.isHost && E.sala) {
     const t = now();
     if (E.sala.ph === "rm") relojRomeria(t);

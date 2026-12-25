@@ -15,14 +15,15 @@ import { MI } from "./sala";
 import { vistaVestidor } from "./vestidor";
 
 export const canEdit = () => !!E.sala && (E.isHost || (E.sala.tv && E.myPeer === E.sala.ord[0]));
-export const vipId = () => (E.sala.tv ? E.sala.ord[0] : E.sala.host);
+export const vipId = () =>
+  E.sala.tv ? E.sala.ord.find((id) => !E.sala.pl[id].off) || E.sala.ord[0] : E.sala.host;
 export function cfg(d: CambioAjuste) {
   if (E.isHost) hostCfg(E.myPeer, d);
   else act({ t: "cfg", ...d } as Mensaje);
 }
 export function hostCfg(id: Id, d: CambioAjuste) {
   if (!E.sala) return;
-  if (!(id === E.myPeer || (E.sala.tv && id === E.sala.ord[0]))) return;
+  if (!(id === E.myPeer || (E.sala.tv && id === vipId()))) return;
   if (d.k === "again" && (E.sala.ph === "over" || E.sala.rm?.f === "fin" || motor()?.acabada()))
     return abandona();
   if (E.sala.ph === "jm") {
@@ -83,7 +84,19 @@ export function vistaPortada() {
   </form></section>`;
 }
 export function vistaEntrando() {
-  return `<section class="home msg"><div class="card"><h2 class="h2">Entrando en la sala…</h2><p class="note">Conectando con la sala ${esc(E.codigo)}.</p></div></section>`;
+  const c = esc(E.codigo),
+    [titulo, texto] = {
+      "": ["Entrando en la sala…", `Conectando con la sala ${c}.`],
+      nadie: [
+        `Buscando la sala ${c}…`,
+        `Ahora mismo no hay nadie con ese código. Mira que esté bien escrito.<br>Si lo está, quien creó la sala habrá salido un momento de la página: <b>quédate aquí y entrarás solo en cuanto vuelva</b>.`,
+      ],
+      lento: [
+        `Llamando a la sala ${c}…`,
+        `La sala existe, pero no contesta. Quien la lleva habrá salido un momento de la página: <b>quédate aquí y entrarás solo en cuanto vuelva</b>.`,
+      ],
+    }[E.busca];
+  return `<section class="home msg"><div class="card"><h2 class="h2">${titulo}</h2><p class="wk">${texto}</p><button id="back">Volver</button></div></section>`;
 }
 export function vistaSinAnfitrion() {
   return `<section class="home msg"><div class="card"><h2 class="h2">Sala ${esc(E.codigo)} vacía</h2><p>No hay ningún anfitrión en esta sala ahora mismo. Comprueba el código o créala tú.</p>

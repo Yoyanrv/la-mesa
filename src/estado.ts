@@ -16,8 +16,7 @@ import { ACC, COLORES, DESIGN, MODEL, dibujaGuagua } from "./dibujos/guaguas";
 import { N_CARAS, persona } from "./dibujos/personajes";
 import { azar, ls } from "./util";
 import { ROUTES } from "./rutas/niveles";
-import type { Peer } from "peerjs";
-import { startMig } from "./red/conexion";
+import type { Peer, PeerOptions } from "peerjs";
 
 /* Lo que cambia durante la partida y comparten varios módulos */
 export const E = {
@@ -36,6 +35,10 @@ export const E = {
   /* lo mismo en los demás juegos: cada uno sabe qué forma tiene lo suyo */
   privJ: null as unknown,
   hostGone: false,
+  /* se ha seguido en otra pestaña con el mismo sitio */
+  otraPestana: false,
+  /* al entrar: no hay nadie con ese código, o lo hay pero no contesta */
+  busca: "" as "" | "nadie" | "lento",
   joinErr: "",
   R: null as boolean | null,
   miNombre: ls.get("carrera.name", ""),
@@ -86,27 +89,18 @@ export const anfi: DatosAnfitrion = {
   custom: "",
   open: false,
 };
-setInterval(() => {
-  if (E.isHost && E.sala) {
-    const m = { t: "hb" };
-    E.conns.forEach((c) => {
-      try {
-        c.open && c.send(m);
-      } catch {}
-    });
-  } else if (E.R && E.sala && E.view === "room" && !E.mig && E.lastMsg && Date.now() - E.lastMsg > 9000) {
-    const c = E.conn;
-    E.conn = null;
-    try {
-      c?.close();
-    } catch {}
-    startMig();
-  }
-}, 2000);
+/* quién ha salido un momento, y desde cuándo: se le guarda el sitio */
+export const salidos = new Map<Id, number>();
 export const now = () => Date.now() - E.hostOff;
 export const hostNow = () => Date.now() - E.offset;
 export const jugador = (id: Id): Jugador | undefined => E.sala?.pl?.[id];
 export const alive = () => E.sala.ord.filter((id) => !E.sala.pl[id].out);
 export const pname = (id: Id): string => jugador(id)?.n || E.names[id] || "Jugador";
 export const PID = (c: string) => "carrera-luna-" + c.toLowerCase();
-export const OPTS = window.PEER_OPTS || {};
+/* los repetidores que trae PeerJS ya no existen; de eso se encarga el puente (red/puente.ts) */
+export const OPTS: PeerOptions = {
+  config: {
+    iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }],
+  },
+  ...window.PEER_OPTS,
+};

@@ -6,6 +6,8 @@ declare global {
   interface Window {
     /* servidor de conexión propio, si se quiere usar otro que el público */
     PEER_OPTS?: PeerOptions;
+    /* repetidores propios para el puente */
+    PUENTES?: string[];
     webkitAudioContext?: typeof AudioContext;
   }
   /* anotaciones propias, para no volver a pintar lo que no ha cambiado */

@@ -9062,3 +9062,6 @@ body.conEscena .rhead .kick {
     gap: 1px;
   }
 }
+.slot.fuera {
+  opacity: 0.55;
+}

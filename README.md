@@ -142,7 +142,7 @@ Juegan los seis primeros de la sala y los demás miran.
 ## 🔒 Cómo se guardan los secretos
 
 - **Cada móvil recibe solo lo suyo:** su papel, su palabra, sus cartas, la página que le toca o la clave si silba. Los votos sin contar y los sabotajes tampoco se envían. Hay pruebas automáticas que revisan cada mensaje para comprobarlo.
-- Al entrar, cada navegador da una **clave aleatoria**, para que nadie pueda volver a entrar haciéndose pasar por otro y ver su papel.
+- Cada navegador tiene una **clave aleatoria**, y su sitio en la sala se calcula a partir de ella. Así nadie puede entrar haciéndose pasar por otro y ver su papel.
 - **Si quien lleva la sala se va**, otro la coge: cada móvil le cuenta lo que sabe y con eso se recompone la partida.
 - **Límite conocido:** no hay servidor, así que el navegador que lleva la sala sí tiene todos los secretos en memoria. No los enseña, pero alguien con conocimientos podría mirarlos. Con la sala en la tele, ningún jugador los tiene.
 
@@ -343,14 +343,16 @@ El juego trae **401 preguntas** de serie, con un toque español y canario, y una
 - Está escrito en **TypeScript** y repartido en módulos (`src/`). [Vite](https://vite.dev/) lo compila a la carpeta `docs/`, que es la que publica GitHub Pages.
 - **La sala, los jugadores, los ajustes y los mensajes tienen su tipo** en [`src/tipos.ts`](src/tipos.ts). Si un módulo envía o lee algo que no existe, la compilación falla antes de que llegue a una partida.
 - Los jugadores se conectan **directamente entre navegadores** (WebRTC) con [PeerJS](https://peerjs.com/). Su servidor público gratuito solo sirve para que los navegadores se encuentren.
+- **Si la conexión directa no se puede** (pasa a menudo con datos móviles, porque las operadoras la bloquean), los mensajes van por un **puente**: un repetidor MQTT público y gratuito, el de [EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) o el de [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/). Como esos repetidores los puede usar cualquiera, todo viaja **cifrado** (ECDH y AES-GCM) con una clave distinta para cada móvil. Está en `src/red/puente.ts`.
+- **Salir un momento no te saca de la partida.** El iPhone corta las conexiones de una página a los pocos segundos de cambiar de aplicación. Al volver, el juego se conecta solo y te devuelve a tu sitio, con tus cartas y tu papel. En la sala de espera, el sitio se guarda 3 minutos.
 - La página no carga scripts ni letras de otras webs: PeerJS, el código QR y las fuentes ([Bricolage Grotesque](https://github.com/ateliertriay/bricolage) y [Handjet](https://github.com/rosettatype/handjet), licencia OFL) van en `docs/`.
 - **Consumo**: el paisaje va partido en capas y, durante la partida, el fondo avanza a 10 o 20 pasos por segundo en vez de a 60 o más. En el móvil se queda quieto mientras se juega. Las listas de respuestas se preparan solo cuando sale su pregunta.
 - El **anfitrión es la autoridad**: su navegador lleva la partida (tiempos, puntos y eliminaciones) y envía el estado a los demás. Todos guardan una copia, así que si el anfitrión se va, el siguiente jugador de la lista coge el código de la sala y sigue la partida desde donde estaba.
 - Las respuestas se comparan **normalizadas**: sin mayúsculas, tildes, artículos ni plurales. El corrector compara las letras y también una versión «como suena» (distancia de Damerau-Levenshtein).
 
 ### Limitaciones
-- Si el anfitrión se va, el cambio tarda unos segundos (hasta unos 15 si se le corta la conexión de golpe). Si se le cae internet sin cerrar la página, el servidor de PeerJS puede tardar algo más en soltar el código de la sala.
-- En redes muy restrictivas (de empresa o de universidad) la conexión directa puede fallar. Con el wifi de casa o con datos móviles no suele haber problema.
+- Si quien lleva la sala sale de la página, la partida se para hasta que vuelve. Si tarda más de un minuto, más o menos, la coge otro, y al volver entra como uno más. Si cierra la página, el cambio es de un par de segundos.
+- El servidor de PeerJS y los repetidores del puente son gratuitos y de otros: si algún día se caen a la vez, no se podrá entrar.
 - Quien entra con la partida empezada la ve como espectador.
 
 ---
