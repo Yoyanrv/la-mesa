@@ -6121,6 +6121,15 @@ body:has(.cajon .nuevos:not([hidden])) .menub::after {
 }
 /* en el móvil, solo lo que hace falta; quien tiene la carretera o los caballeros lo lleva colgado */
 @media (max-width: 699px) {
+  /* con 5 o 6 jugadores, en dos filas */
+  .rivales:is(.n5, .n6) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 7px;
+  }
+  .mesaB:has(.n5, .n6) .menub {
+    top: 114px;
+  }
   .rivales .dat i:not(.man, .oro) {
     display: none;
   }
@@ -6178,6 +6187,50 @@ svg.isla {
   width: 100%;
   height: 100%;
   touch-action: manipulation;
+}
+.visor {
+  position: absolute;
+  inset: 0;
+}
+.lupa {
+  display: none;
+}
+@media (max-width: 699px), (max-height: 560px) {
+  .lupa {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    z-index: 4;
+    right: 0;
+    bottom: 0;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 12px;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 20, 50, 0.35);
+  }
+  .lupa svg {
+    width: 26px;
+    height: 26px;
+  }
+  .visor.cerca {
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 14px;
+    scrollbar-width: none;
+  }
+  .visor.cerca svg.isla {
+    width: 190%;
+    height: 190%;
+    touch-action: pan-x pan-y;
+  }
+}
+@media (max-width: 699px) {
+  .fundando :is(.mimano, .obras) {
+    display: none;
+  }
 }
 .isla text {
   font-family: inherit;
@@ -6623,12 +6676,13 @@ button.casilla:hover:not(:disabled) {
 }
 .responden {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   margin-top: 10px;
 }
 .responden button {
-  flex: 1;
+  flex: 1 1 86px;
   max-width: 150px;
   display: grid;
   justify-items: center;
@@ -6921,6 +6975,9 @@ button.casilla:hover:not(:disabled) {
   }
 }
 @media (min-width: 700px) and (max-height: 560px) {
+  .lupa {
+    right: 100px;
+  }
   .mesaB {
     padding: 6px 10px;
     grid-template-columns: 150px minmax(0, 1fr) 190px;
@@ -6999,5 +7056,465 @@ button.casilla:hover:not(:disabled) {
   .teToca,
   .cuento {
     animation-timing-function: steps(1);
+  }
+}
+
+/* San Borondón: el aspecto de mesa de juego, madera y cintas de colores */
+.mesaB {
+  --madera: #6b3f1f;
+  --oscura: rgba(43, 24, 13, 0.93);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 214, 150, 0.28), rgba(30, 12, 3, 0.55) 95%),
+    repeating-linear-gradient(
+      91deg,
+      rgba(60, 28, 8, 0.12) 0 2px,
+      transparent 2px 9px,
+      rgba(255, 210, 150, 0.05) 9px 11px,
+      transparent 11px 23px
+    ),
+    repeating-linear-gradient(0deg, #3d1f0d 0 2px, transparent 2px 118px), #9a5a2e;
+}
+.mesaB > :not(.mapa, .menub) {
+  z-index: 3;
+}
+svg.isla {
+  overflow: visible;
+}
+.visor:not(.cerca) svg.isla {
+  filter: drop-shadow(0 6px 10px rgba(20, 6, 0, 0.35));
+}
+.visor.cerca {
+  background: #2c83b8;
+}
+.rivales li {
+  background: var(--oscura);
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  color: #f6e6cb;
+  box-shadow: 0 3px 8px rgba(20, 6, 0, 0.45);
+}
+.rivales .pj-r {
+  box-shadow: 0 0 0 3px var(--c);
+}
+.rivales .nom {
+  align-self: stretch;
+  background: var(--c);
+  color: var(--t);
+  padding: 2px 14px 2px 8px;
+  margin: -1px 0 0;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+}
+.rivales .dat i {
+  color: #f6e6cb;
+}
+.rivales .pts {
+  background: linear-gradient(#ffd76a, #e39a1f);
+  color: #3a1d06;
+  border: 2px solid #3a1d06;
+}
+.rivales .toca {
+  background: #4a2a12;
+  border-color: var(--sun);
+  box-shadow:
+    0 0 0 2px var(--sun),
+    0 0 22px 5px rgba(255, 198, 41, 0.75);
+}
+.rivales .toca::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  margin-left: -9px;
+  border: 9px solid transparent;
+  border-top-color: var(--sun);
+  border-bottom: 0;
+}
+.letrero {
+  background: var(--oscura);
+  color: #f6e6cb;
+  border: 2px solid rgba(0, 0, 0, 0.4);
+}
+.letrero.mi {
+  background: linear-gradient(#ffd76a, #eba527);
+  color: #3a1d06;
+  border-color: #3a1d06;
+}
+.mimano {
+  background: var(--oscura);
+  border: 2px solid rgba(0, 0, 0, 0.45);
+  border-top: 5px solid var(--c);
+  border-radius: 14px;
+  padding: 2px 8px 5px;
+  box-shadow: 0 4px 12px rgba(20, 6, 0, 0.5);
+}
+.casilla small {
+  color: #f0dcba;
+  text-shadow: none;
+}
+.casilla .naipe > b {
+  background: #fff3d6;
+  color: #3a1d06;
+  border-color: #3a1d06;
+}
+.casilla.cero .naipe > b {
+  background: #8d7a63;
+}
+/* si hay varias iguales, se ve el montón */
+.casilla.varias .naipe {
+  box-shadow:
+    0 0 0 1px rgba(23, 37, 63, 0.45),
+    -4px -3px 0 -1px #fffaf0,
+    -5px -4px 0 -1px rgba(23, 37, 63, 0.55),
+    0 3px 6px rgba(0, 15, 40, 0.4);
+}
+.obra,
+.obra:disabled {
+  background: linear-gradient(#7d4b27, #57300f);
+  border: 2px solid #33190a;
+  color: #ffe9c6;
+}
+.obra:disabled {
+  background: linear-gradient(rgba(94, 58, 33, 0.94), rgba(66, 38, 18, 0.94));
+}
+.obra .precio {
+  background: #fff3d6;
+  border-radius: 7px;
+  padding: 1px 4px;
+}
+.obra em {
+  color: #ffd76a;
+}
+.obra.lista {
+  background: linear-gradient(#ffd76a, #dd931f);
+  border-color: #fff3d6;
+  color: #3a1d06;
+  box-shadow: 0 0 14px 2px rgba(255, 198, 41, 0.6);
+}
+.obra.lista em {
+  color: #3a1d06;
+}
+.obra.lista:hover {
+  background: linear-gradient(#ffe48f, #eba527);
+}
+.obra.sel {
+  background: #fff3d6;
+  color: #3a1d06;
+  border-color: var(--sun);
+}
+.accion .big {
+  border: 3px solid #3a1d06;
+}
+.accion .pri {
+  background: linear-gradient(#ffd76a, #e39a1f);
+  color: #3a1d06;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 4px 10px rgba(20, 6, 0, 0.5);
+}
+.accion .big:disabled {
+  background: linear-gradient(#7d4b27, #57300f);
+  color: #ffe9c6;
+  opacity: 1;
+}
+.mesaB .menub,
+.lupa {
+  background: linear-gradient(#ffd76a, #e39a1f);
+  color: #3a1d06;
+  border: 2px solid #3a1d06;
+}
+.hoja {
+  background: linear-gradient(#fff6e2, #f6e3bd);
+  border: 5px solid var(--madera);
+  box-shadow:
+    0 0 0 2px #33190a,
+    0 12px 40px rgba(20, 6, 0, 0.6);
+}
+.podio li {
+  background: rgba(107, 63, 31, 0.13);
+}
+/* la oferta, pequeña y arriba: deja ver el mapa y seguir jugando */
+.hoja.aviso {
+  bottom: auto;
+  top: 0;
+  width: min(370px, 100%);
+  padding: 6px 10px 9px;
+}
+.hoja.aviso .lbl {
+  margin: 2px 0 4px;
+  padding: 0;
+}
+.hoja.aviso .naipe {
+  width: 36px;
+  height: 46px;
+}
+.hoja.aviso .cambio > div {
+  gap: 9px;
+}
+.hoja.aviso .responden {
+  margin-top: 7px;
+  gap: 6px;
+}
+.hoja.aviso .responden button {
+  flex: 1 1 60px;
+  min-height: 0;
+  padding: 4px 2px;
+}
+.hoja.aviso .responden .pj-r {
+  width: 34px;
+  height: 34px;
+}
+.hoja.aviso .responden small {
+  font-size: 12.5px;
+}
+.hoja.aviso .par {
+  margin-top: 8px;
+}
+.hoja.aviso .par button {
+  min-height: 44px;
+}
+.polvo {
+  position: absolute;
+}
+.polvo i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px;
+  border-radius: 50%;
+  background: #f1dca4;
+  animation: polvo 0.55s 0.3s ease-out both;
+}
+.polvo i:nth-child(1) {
+  --x: -30px;
+  --y: 4px;
+}
+.polvo i:nth-child(2) {
+  --x: 30px;
+  --y: 4px;
+}
+.polvo i:nth-child(3) {
+  --x: -20px;
+  --y: 15px;
+}
+.polvo i:nth-child(4) {
+  --x: 20px;
+  --y: 15px;
+}
+.polvo i:nth-child(5) {
+  --x: -18px;
+  --y: -9px;
+}
+.polvo i:nth-child(6) {
+  --x: 18px;
+  --y: -9px;
+}
+@keyframes polvo {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) scale(1.2);
+  }
+}
+/* en pantallas anchas, los jugadores arriba y el mapa por debajo de todo */
+@media (min-width: 700px) {
+  .mesaB,
+  .mesaB.mira {
+    grid-template:
+      "riv riv riv" auto ". let obras" auto ". . obras" minmax(0, 1fr) ". mano acc" auto / 200px
+      minmax(0, 1fr) 200px;
+    padding: 10px 12px;
+    gap: 6px 10px;
+  }
+  .rivales {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 250px);
+    justify-content: center;
+    gap: 14px;
+    padding: 0 60px;
+  }
+  .rivales li {
+    padding: 5px 8px 5px 7px;
+    border-radius: 12px;
+    column-gap: 9px;
+    row-gap: 2px;
+  }
+  .rivales .pj-r {
+    width: 48px;
+    height: 48px;
+  }
+  .rivales .nom {
+    font-size: 16px;
+    padding: 2px 20px 3px 10px;
+  }
+  .rivales .pts {
+    top: -7px;
+    right: auto;
+    left: -9px;
+    min-width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 17px;
+  }
+  .mapa {
+    grid-area: 2 / 1 / 5 / 4;
+    margin: 32px 0 98px;
+  }
+  .obras {
+    margin: 0;
+    align-content: center;
+  }
+  .mimano {
+    justify-self: center;
+  }
+  .salio {
+    left: 6px;
+    top: -20px;
+  }
+  .hoja {
+    bottom: 40px;
+  }
+  .hoja.aviso {
+    top: 12px;
+    left: 0;
+    translate: none;
+    bottom: auto;
+  }
+  .menub {
+    top: 12px;
+    right: 12px;
+  }
+  .cuentos {
+    top: 138px;
+  }
+}
+@media (min-width: 1500px) and (min-height: 850px) {
+  .mesaB,
+  .mesaB.mira {
+    grid-template-columns: 300px minmax(0, 1fr) 300px;
+  }
+  .mapa {
+    margin: 50px 0 150px;
+  }
+  .mira .mapa {
+    margin-bottom: 20px;
+  }
+}
+@media (min-width: 700px) and (max-height: 560px) {
+  .mesaB,
+  .mesaB.mira {
+    grid-template-columns: 150px minmax(0, 1fr) 150px;
+    padding: 5px 8px;
+    gap: 3px 6px;
+  }
+  .rivales {
+    gap: 9px;
+    padding: 0 50px 0 0;
+  }
+  .rivales li {
+    padding: 2px 5px;
+    column-gap: 6px;
+    row-gap: 0;
+  }
+  .rivales .pj-r {
+    width: 32px;
+    height: 32px;
+  }
+  .rivales .nom {
+    font-size: 13px;
+    padding: 0 12px 1px 7px;
+  }
+  .rivales .dat {
+    font-size: 12.5px;
+    gap: 5px;
+    min-height: 16px;
+  }
+  .rivales .pts {
+    left: -7px;
+    right: auto;
+    top: -5px;
+    min-width: 23px;
+    height: 23px;
+    font-size: 13.5px;
+  }
+  .letrero {
+    padding: 1px 14px 3px;
+  }
+  .letrero > b {
+    font-size: 14.5px;
+  }
+  .mapa {
+    margin: 24px 0 58px;
+  }
+  .obra .precio {
+    padding: 0 2px;
+    gap: 0;
+  }
+  .mimano {
+    grid-template-columns: repeat(6, 42px);
+    align-self: end;
+    padding: 0 6px 4px;
+    border-top-width: 4px;
+  }
+  .casilla .naipe {
+    width: 32px;
+    height: 38px;
+  }
+  .obras {
+    margin: 0;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lupa {
+    right: auto;
+    left: 0;
+  }
+  .hoja {
+    bottom: -40px;
+    max-height: calc(100% + 60px);
+  }
+  .hoja.aviso {
+    max-width: 290px;
+  }
+  .salio .dado {
+    width: 30px;
+    height: 30px;
+  }
+  .menub {
+    top: 5px;
+    right: 6px;
+  }
+  .cuentos {
+    top: 84px;
+  }
+}
+@media (max-width: 699px) {
+  .rivales .pj-r {
+    width: 27px;
+    height: 27px;
+  }
+  .rivales li {
+    column-gap: 5px;
+    padding-left: 5px;
+  }
+  .rivales .nom {
+    font-size: 12.5px;
+    padding: 1px 6px 1px 3px;
+    margin-right: -3px;
+  }
+  .rivales .pts {
+    height: 21px;
+    font-size: 13.5px;
+  }
+  .mimano {
+    padding: 0 4px 4px;
+  }
+  .rivales .toca::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .polvo {
+    display: none;
   }
 }

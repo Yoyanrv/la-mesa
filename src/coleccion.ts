@@ -76,7 +76,7 @@ export const JUEGOS: FichaJuego[] = [
     n: "San Borondón",
     d: "Poblar la isla",
     min: 2,
-    max: 4,
+    max: 6,
     lema: "Ha aparecido la octava isla: construye, comercia y puéblala antes que nadie.",
     empezar: "Desembarcar",
   },

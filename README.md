@@ -15,7 +15,7 @@ No hace falta cuenta ni instalar nada. Funciona en el navegador del ordenador y 
 | ⛰️ **El Silbo** | Dos bandos: con una sola palabra tienes que hacer que acierten varias | 4 a 10 |
 | 🧺 **La Romería** | Papeles secretos: entre vosotros hay liantes que quieren aguar la fiesta | 5 a 10 |
 | 🐺 **Tibicenas** | Hombres lobo: de noche se llevan a alguien, de día el pueblo busca quiénes son | 5 a 10 |
-| 🏝️ **San Borondón** | Un tablero para construir, comerciar y poblar la isla antes que nadie | 2 a 4 |
+| 🏝️ **San Borondón** | Un tablero para construir, comerciar y poblar la isla antes que nadie | 2 a 6 |
 
 Las reglas de cada juego salen explicadas en la propia sala, por si hace tiempo que no jugáis.
 
@@ -116,10 +116,10 @@ También se elige si la primera noche es tranquila y si se enseña el papel de q
 
 ## 🏝️ San Borondón
 
-La octava isla, la que aparece y desaparece. El tablero cambia en cada partida.
+La octava isla, la que aparece y desaparece. El tablero cambia en cada partida y **crece con la gente**: 19 terrenos de 2 a 4 personas, y 30 con 5 o 6, con más cartas y más puertos. También se puede elegir el grande siendo menos.
 
 1. **Tiras los dados.** Cada terreno con ese número da un material a quien tenga un poblado en sus esquinas, y dos si es una ciudad.
-2. **Comercias** con los demás o con el banco (4 por 1, o 3 y 2 por 1 con puerto).
+2. **Comercias** con los demás o con el banco (4 por 1, o 3 y 2 por 1 con puerto). Mientras contestan a tu oferta puedes seguir construyendo.
 3. **Construyes.** Entre dos poblados tiene que haber al menos dos tramos.
 
 | Se construye | Cuesta | Da |
@@ -131,9 +131,9 @@ La octava isla, la que aparece y desaparece. El tablero cambia en cada partida.
 
 La carretera más larga (desde 5 tramos) y quien más Caballeros haya jugado (desde 3) suman 2 puntos cada uno. **Si sale un 7**, quien tenga más de 7 cartas suelta la mitad, y quien ha tirado mueve al ladrón y elige a quién robar. Gana el primero que llega a 10 puntos, o a 7 u 8 si queréis una partida más corta.
 
-Todo cabe en la pantalla sin bajar. Cuando te toca, suena, vibra (en los móviles que lo permiten) y, si tienes otra pestaña delante, parpadea el título.
+El tablero se ve inclinado sobre una mesa de madera, con los jugadores arriba y tus cartas abajo. Todo cabe en la pantalla sin bajar, y en el móvil hay una lupa para acercar el mapa. Cuando te toca, suena, vibra (en los móviles que lo permiten) y, si tienes otra pestaña delante, parpadea el título.
 
-Juegan los cuatro primeros de la sala y los demás miran.
+Juegan los seis primeros de la sala y los demás miran.
 
 ---
 

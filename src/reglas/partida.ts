@@ -52,6 +52,7 @@ export function lobbyState(prev?: Sala): Sala {
       tgua: "no",
       tcom: "no",
       smeta: 10,
+      smapa: "auto",
       ruta: ls.get("tunte.ruta", "tunte"),
       cats: CATEGORIAS.slice(),
       ...prev?.set,

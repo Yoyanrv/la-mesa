@@ -3,15 +3,14 @@ import { E, colorOf, personaDe, pname } from "../../estado";
 import { act } from "../../red/conexion";
 import { puntos, turnoDe } from "../../juegos/borondon";
 import {
-  CAMINOS,
   COSTE,
-  CRUCES,
-  HEX,
+  TAMANOS,
   TOPE,
   cambios,
   caminos,
   cruces,
   cuantas,
+  isla,
   llega,
   valeCasa,
   valePista,
@@ -47,6 +46,7 @@ const J = () => E.sala.jg as Borondon;
 const P = () => E.privJ as PrivadoBorondon | null;
 const juega = () => J().orden.includes(E.myPeer);
 const mio = () => turnoDe(J()) === E.myPeer;
+const G = () => isla(J());
 const cero = () => [0, 0, 0, 0, 0];
 const total = (m: number[]) => m.reduce((a, b) => a + b, 0);
 
@@ -74,59 +74,110 @@ function sitios(): number[] {
     yo = E.myPeer,
     f = j.f === "fundar";
   if (!mio()) return [];
-  if (mano.modo === "casa") return cruces((v) => valeCasa(j, yo, v, f));
-  if (mano.modo === "pista") return caminos((e) => valePista(j, yo, e, f ? j.ultima : undefined));
-  if (mano.modo === "pueblo") return cruces((v) => valePueblo(j, yo, v));
-  if (mano.modo === "calima") return HEX.map((_, h) => h).filter((h) => h !== j.calima);
+  if (mano.modo === "casa") return cruces(j, (v) => valeCasa(j, yo, v, f));
+  if (mano.modo === "pista") return caminos(j, (e) => valePista(j, yo, e, f ? j.ultima : undefined));
+  if (mano.modo === "pueblo") return cruces(j, (v) => valePueblo(j, yo, v));
+  if (mano.modo === "calima")
+    return G()
+      .HEX.map((_, h) => h)
+      .filter((h) => h !== j.calima);
   return [];
 }
 
-/* ---- el tablero ---- */
+/* la lupa del móvil: el mapa se acerca y se arrastra con el dedo */
+const lupa = { si: false, x: 0, y: 0 };
+
+/* ---- el tablero, visto desde la silla ----
+   La isla es plana, pero se mira inclinada: lo de atrás sale más pequeño y las piezas quedan de pie.
+   Todo pasa por «mira», que lleva un punto de la isla a la pantalla */
 const f2 = (n: number) => n.toFixed(2);
-const en = (x: number, y: number) => `translate(${f2(x)} ${f2(y)})`;
+/* de pie, el móvil es estrecho: ahí se inclina menos para no perder sitio */
+const aplasta = () => (innerHeight > innerWidth ? 0.93 : 0.78);
+const mira = (x: number, y: number) => {
+  const s = 1 + (y / G().HEX.at(-1).y) * 0.085;
+  return { x: x * s, y: y * (1 + (s - 1) / 2) * aplasta(), s };
+};
+const en = (x: number, y: number, dy = 0) => {
+  const p = mira(x, y);
+  return `translate(${f2(p.x)} ${f2(p.y + dy)}) scale(${p.s.toFixed(3)})`;
+};
 const medio = (e: number) => {
-  const { a, b } = CAMINOS[e];
-  return [(CRUCES[a].x + CRUCES[b].x) / 2, (CRUCES[a].y + CRUCES[b].y) / 2];
+  const { a, b } = G().CAMINOS[e];
+  return [(G().CRUCES[a].x + G().CRUCES[b].x) / 2, (G().CRUCES[a].y + G().CRUCES[b].y) / 2];
 };
 const tramo = (e: number, dy = 0, corta = 0.17) => {
-  const { a, b } = CAMINOS[e],
-    A = CRUCES[a],
-    B = CRUCES[b],
+  const { a, b } = G().CAMINOS[e],
+    A = mira(G().CRUCES[a].x, G().CRUCES[a].y),
+    B = mira(G().CRUCES[b].x, G().CRUCES[b].y),
     m = (p: number, q: number, t: number) => p + (q - p) * t;
   return `M${f2(m(A.x, B.x, corta))} ${f2(m(A.y, B.y, corta) + dy)}L${f2(m(A.x, B.x, 1 - corta))} ${f2(m(A.y, B.y, 1 - corta) + dy)}`;
 };
+/* un listón de madera pintado: el canto por debajo y la luz por arriba */
 const pista = (e: number, c: string, cls = "") =>
-  `<g class="${cls}" stroke-linecap="round" fill="none"><path d="${tramo(e, 0.05)}" stroke="#000" stroke-opacity=".3" stroke-width=".24"/><path d="${tramo(e)}" stroke="#17253f" stroke-width=".23"/><path d="${tramo(e)}" stroke="${c}" stroke-width=".155"/><path d="${tramo(e, -0.035, 0.22)}" stroke="#fff" stroke-opacity=".45" stroke-width=".04"/></g>`;
+  `<g class="${cls}" data-pieza="p${e}" stroke-linecap="round" fill="none"><path d="${tramo(e, 0.09)}" stroke="#000" stroke-opacity=".28" stroke-width=".27"/><path d="${tramo(e, 0.03)}" stroke="#17253f" stroke-width=".25"/><path d="${tramo(e, 0.03)}" stroke="${c}" stroke-width=".18"/><path d="${tramo(e, 0.03)}" stroke="#000" stroke-opacity=".32" stroke-width=".18"/><path d="${tramo(e, -0.045)}" stroke="${c}" stroke-width=".15"/><path d="${tramo(e, -0.075, 0.21)}" stroke="#fff" stroke-opacity=".5" stroke-width=".035"/></g>`;
 const casa = (v: number, n: number, c: string, cls = "") =>
-  `<g transform="${en(CRUCES[v].x, CRUCES[v].y - 0.04)}"><g class="${cls}">${n === 2 ? ciudad(c) : poblado(c)}</g></g>`;
-const vert = (r: number) =>
-  [0, 1, 2, 3, 4, 5]
+  `<g transform="${en(G().CRUCES[v].x, G().CRUCES[v].y, -0.07)}"><g class="${cls}" data-pieza="c${v}"><g transform="scale(1.12)">${n === 2 ? ciudad(c) : poblado(c)}</g></g></g>`;
+/* un hexágono puesto en la isla, con su perspectiva */
+const losa = (cx: number, cy: number, r: number, dy: number, resto: string) =>
+  `<polygon points="${[0, 1, 2, 3, 4, 5]
     .map((i) => {
-      const t = ((60 * i + 30) * Math.PI) / 180;
-      return `${f2(Math.cos(t) * r)},${f2(Math.sin(t) * r)}`;
+      const t = ((60 * i + 30) * Math.PI) / 180,
+        p = mira(cx + Math.cos(t) * r, cy + Math.sin(t) * r);
+      return `${f2(p.x)},${f2(p.y + dy)}`;
     })
-    .join(" ");
-const HEXA = vert(0.965),
-  HEXA1 = vert(1);
-const enCada = (f: (h: number) => string) => HEX.map((_, h) => f(h)).join("");
+    .join(" ")}" ${resto}/>`;
+const enCada = (f: (h: number) => string) =>
+  G()
+    .HEX.map((_, h) => f(h))
+    .join("");
+/* las losetas de mar que rodean la isla */
+function mar() {
+  const { HEX } = G(),
+    clave = (x: number, y: number) => Math.round(x * 10) + "," + Math.round(y * 10),
+    tierra = new Set(HEX.map((h) => clave(h.x, h.y))),
+    agua = new Map<string, [number, number]>();
+  HEX.forEach((h) => {
+    for (let i = 0; i < 6; i++) {
+      const x = h.x + Math.sqrt(3) * Math.cos((i * Math.PI) / 3),
+        y = h.y + Math.sqrt(3) * Math.sin((i * Math.PI) / 3);
+      if (!tierra.has(clave(x, y))) agua.set(clave(x, y), [x, y]);
+    }
+  });
+  return [...agua.values()];
+}
 /* lo que no cambia en toda la partida se dibuja una vez */
 let fijo = { k: "", html: "" };
 function suelo() {
   const j = J(),
-    k = j.hex.map((h) => `${h.t}.${h.n}`).join() + j.puertos.map((p) => `${p.e}.${p.t}`).join();
+    { HEX, CRUCES, CAMINOS } = G(),
+    k = aplasta() + j.hex.map((h) => `${h.t}.${h.n}`).join() + j.puertos.map((p) => `${p.e}.${p.t}`).join();
   if (fijo.k === k) return fijo.html;
+  const agua = mar(),
+    todo = [...HEX.map((h): [number, number] => [h.x, h.y]), ...agua];
   const puerto = ({ e, t }: { e: number; t: number }) => {
     const [x, y] = medio(e),
       r = Math.hypot(x, y),
-      px = x + (x / r) * 0.52,
-      py = y + (y / r) * 0.52,
-      { a, b } = CAMINOS[e];
-    return `<path d="M${f2(CRUCES[a].x)} ${f2(CRUCES[a].y)}L${f2(px)} ${f2(py)}L${f2(CRUCES[b].x)} ${f2(CRUCES[b].y)}" stroke="#7b4a20" stroke-width=".1" fill="none"/><path d="M${f2(CRUCES[a].x)} ${f2(CRUCES[a].y)}L${f2(px)} ${f2(py)}L${f2(CRUCES[b].x)} ${f2(CRUCES[b].y)}" stroke="#e4bd84" stroke-width=".06" stroke-dasharray=".07 .035" fill="none"/><g transform="${en(px, py)}">${barco(t)}</g>`;
+      px = x + (x / r) * 0.56,
+      py = y + (y / r) * 0.56,
+      A = mira(CRUCES[CAMINOS[e].a].x, CRUCES[CAMINOS[e].a].y),
+      B = mira(CRUCES[CAMINOS[e].b].x, CRUCES[CAMINOS[e].b].y),
+      M = mira(px, py),
+      d = `M${f2(A.x)} ${f2(A.y)}L${f2(M.x)} ${f2(M.y)}L${f2(B.x)} ${f2(B.y)}`;
+    return `<path d="${d}" stroke="#6b3f1c" stroke-width=".12" fill="none"/><path d="${d}" stroke="#e4bd84" stroke-width=".075" stroke-dasharray=".07 .035" fill="none"/><g transform="${en(px, py)}">${barco(t)}</g>`;
   };
-  const costa = enCada((h) => `<polygon transform="${en(HEX[h].x, HEX[h].y)}" points="${HEXA1}"/>`);
+  const olas = agua
+    .map(
+      ([x, y]) =>
+        `<path transform="${en(x, y)}" d="M-.5-.25q.12-.12.25 0t.25 0M.05.3q.12-.12.25 0t.25 0" stroke="#fff" stroke-opacity=".4" stroke-width=".045" fill="none" stroke-linecap="round"/>`,
+    )
+    .join("");
+  // de atrás hacia delante, para que lo de cerca tape a lo de lejos
+  const sueltos = HEX.flatMap((h, i) =>
+    TERRENO[j.hex[i].t].map(([id, x, y, s]) => ({ id, x: h.x + x, y: h.y + y, s: s * 1.08 })),
+  ).sort((a, b) => a.y - b.y);
   fijo = {
     k,
-    html: `${DEFS}<g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".14" stroke-width=".95" stroke-linejoin="round">${costa}</g><g transform="translate(0 .17)" fill="#a9854a" stroke="#a9854a" stroke-width=".42" stroke-linejoin="round">${costa}</g><g fill="#f3dfaa" stroke="#f3dfaa" stroke-width=".42" stroke-linejoin="round">${costa}</g>${j.puertos.map(puerto).join("")}${enCada((h) => `<polygon transform="${en(HEX[h].x, HEX[h].y + 0.09)}" points="${HEXA}" fill="${CANTO[j.hex[h].t]}"/>`)}${enCada((h) => `<g transform="${en(HEX[h].x, HEX[h].y)}"><polygon points="${HEXA}" fill="url(#suelo${j.hex[h].t})" stroke="#fff" stroke-opacity=".22" stroke-width=".03"/>${TERRENO[j.hex[h].t]}</g>`)}`,
+    html: `${DEFS}<g fill="#000" fill-opacity=".3" stroke="#000" stroke-opacity=".3" stroke-width=".5" stroke-linejoin="round">${todo.map(([x, y]) => losa(x, y, 1, 0.42, "")).join("")}</g><g fill="#5a3218" stroke="#5a3218" stroke-width=".42" stroke-linejoin="round">${todo.map(([x, y]) => losa(x, y, 1, 0.2, "")).join("")}</g><g fill="#a8693a" stroke="#a8693a" stroke-width=".42" stroke-linejoin="round">${todo.map(([x, y]) => losa(x, y, 1, 0, "")).join("")}</g>${agua.map(([x, y]) => losa(x, y, 0.985, 0, 'fill="url(#mar)" stroke="#a9dcef" stroke-width=".04"')).join("")}${olas}<g fill="#a9803f" stroke="#a9803f" stroke-width=".2" stroke-linejoin="round">${enCada((h) => losa(HEX[h].x, HEX[h].y, 1, 0.15, ""))}</g><g fill="#f1dca4" stroke="#f1dca4" stroke-width=".2" stroke-linejoin="round">${enCada((h) => losa(HEX[h].x, HEX[h].y, 1, 0, ""))}</g>${enCada((h) => losa(HEX[h].x, HEX[h].y, 0.9, 0.05, `fill="${CANTO[j.hex[h].t]}"`))}${enCada((h) => losa(HEX[h].x, HEX[h].y, 0.9, 0, `fill="url(#suelo${j.hex[h].t})" stroke="#fff" stroke-opacity=".25" stroke-width=".025"`))}${sueltos.map((q) => `<use href="#i-${q.id}" transform="${en(q.x, q.y)} scale(${q.s.toFixed(2)})"/>`).join("")}${j.puertos.map(puerto).join("")}`,
   };
   return fijo.html;
 }
@@ -137,20 +188,22 @@ function ficha(h: number) {
   const sale = j.dados && j.f !== "tirar" && n === j.dados[0] + j.dados[1] && h !== j.calima,
     c = n === 6 || n === 8 ? "#c3281b" : "#17253f",
     pt = 6 - Math.abs(7 - n);
-  return `<g transform="${en(HEX[h].x, HEX[h].y + 0.08)}" class="ficha ${sale ? "sale" : ""}"><circle cy=".05" r=".31" fill="#5a4320" fill-opacity=".55"/><circle r=".31" fill="${sale ? "#ffe27a" : "#fff6df"}" stroke="#b79a62" stroke-width=".03"/><text y=".08" text-anchor="middle" font-size=".34" font-weight="800" fill="${c}">${n}</text>${Array.from({ length: pt }, (_, i) => `<circle cx="${f2((i - (pt - 1) / 2) * 0.08)}" cy=".185" r=".028" fill="${c}"/>`).join("")}</g>`;
+  return `<g transform="${en(G().HEX[h].x, G().HEX[h].y + 0.08)} scale(1.06 ${((1 + aplasta()) / 2).toFixed(2)})" class="ficha ${sale ? "sale" : ""}"><circle cy=".07" r=".32" fill="#5a4320"/><circle r=".32" fill="${sale ? "#ffe27a" : "#fff3d6"}" stroke="#b79a62" stroke-width=".03"/><text y=".09" text-anchor="middle" font-size=".37" font-weight="800" fill="${c}">${n}</text>${Array.from({ length: pt }, (_, i) => `<circle cx="${f2((i - (pt - 1) / 2) * 0.08)}" cy=".195" r=".029" fill="${c}"/>`).join("")}</g>`;
 }
 function tablero() {
   const j = J(),
     L = sitios(),
     c = colorOf(E.myPeer),
     m = mano.modo,
-    s = L.includes(mano.sitio) ? mano.sitio : -1;
+    s = L.includes(mano.sitio) ? mano.sitio : -1,
+    { HEX, CRUCES } = G(),
+    chafa = `scale(1 ${aplasta()})`;
   const donde = (i: number) =>
       m === "pista" ? medio(i) : m === "calima" ? [HEX[i].x, HEX[i].y] : [CRUCES[i].x, CRUCES[i].y],
     R = m === "calima" ? 0.82 : 0.42;
   const toque = L.map((i) => {
     const [x, y] = donde(i);
-    return `<g class="sitio ${i === s ? "sel" : ""} s-${m}" data-sitio="${i}" role="button" tabindex="0" aria-label="Sitio ${i + 1}" transform="${en(x, y)}"><circle r="${R}" fill="transparent"/><circle class="pt" r="${m === "calima" ? 0.74 : m === "pueblo" ? 0.42 : 0.17}"/></g>`;
+    return `<g class="sitio ${i === s ? "sel" : ""} s-${m}" data-sitio="${i}" role="button" tabindex="0" aria-label="Sitio ${i + 1}" transform="${en(x, y)}"><circle r="${R}" fill="transparent"/><g transform="${chafa}"><circle class="pt" r="${m === "calima" ? 0.74 : m === "pueblo" ? 0.42 : 0.18}"/></g></g>`;
   }).join("");
   const fantasma =
     s < 0 || m === "calima"
@@ -160,34 +213,55 @@ function tablero() {
         : casa(s, m === "casa" ? 1 : 2, c, "fant");
   const robar = j.f === "robo" && mio() ? j.robar : [],
     sitioLadron = m === "calima" && s >= 0 ? s : j.calima;
-  // las piezas de más abajo tapan a las de más arriba
-  const casas = Object.entries(j.casas)
-    .map(([v, x]) => ({ v: +v, id: x[0], n: x[1] }))
-    .sort((a, b) => CRUCES[a.v].y - CRUCES[b.v].y);
-  return `<svg class="isla" viewBox="-5.2 -4.75 10.4 9.65" role="group" aria-label="El tablero">${suelo()}${enCada(ficha)}${Object.entries(
+  // lo que está de pie se dibuja de atrás hacia delante
+  const depie = [
+    ...Object.entries(j.casas).map(([v, [id, n]]) => ({
+      y: CRUCES[+v].y,
+      html: `${
+        robar.includes(id) && CRUCES[+v].hex.includes(j.calima)
+          ? `<g class="victima" data-ja="roba" data-to="${esc(id)}" role="button" tabindex="0" aria-label="Robar a ${esc(pname(id))}" transform="${en(CRUCES[+v].x, CRUCES[+v].y)}"><circle r=".5"/></g>`
+          : ""
+      }${casa(+v, n, colorOf(id), "pasa")}`,
+    })),
+    {
+      y: HEX[sitioLadron].y,
+      html: `<g transform="${en(HEX[sitioLadron].x + 0.04, HEX[sitioLadron].y, -0.06)} scale(1.25)" data-pieza="l">${LADRON}</g>`,
+    },
+  ].sort((a, b) => a.y - b.y);
+  const grande = G() === TAMANOS.grande,
+    ancho = grande ? 12.2 : 10.5,
+    arriba = mira(0, grande ? -6.2 : -4.7).y - 0.3,
+    abajo = mira(0, grande ? 6.3 : 4.8).y + 0.1;
+  return `<svg class="isla" viewBox="${-ancho / 2} ${f2(arriba)} ${ancho} ${f2(abajo - arriba)}" role="group" aria-label="El tablero">${suelo()}${enCada(ficha)}${Object.entries(
     j.pistas,
   )
     .map(([e, id]) => pista(+e, colorOf(id)))
-    .join("")}${casas
-    .map(({ v, id, n }) => {
-      const roba = robar.includes(id) && CRUCES[v].hex.includes(j.calima);
-      return `${roba ? `<g class="victima" data-ja="roba" data-to="${esc(id)}" role="button" tabindex="0" aria-label="Robar a ${esc(pname(id))}" transform="${en(CRUCES[v].x, CRUCES[v].y)}"><circle r=".5"/></g>` : ""}${casa(v, n, colorOf(id), `${v === j.ultima ? "nuevaC" : ""} pasa`)}`;
-    })
-    .join(
-      "",
-    )}<g transform="${en(HEX[sitioLadron].x + 0.02, HEX[sitioLadron].y - 0.02)}">${LADRON}</g>${fantasma}${toque}</svg>`;
+    .join("")}${depie.map((x) => x.html).join("")}${fantasma}${toque}</svg>`;
 }
+/* al girar el móvil o cambiar la ventana, la inclinación es otra */
+let vertical = innerHeight > innerWidth;
+addEventListener("resize", () => {
+  const v = innerHeight > innerWidth;
+  if (v === vertical) return;
+  vertical = v;
+  if (E.sala?.juego === "borondon" && E.sala.ph === "jm") render();
+});
 
 /* ---- quién va cómo: solo cuántas cartas tiene cada uno, nunca cuáles ---- */
 function rivales() {
   const j = J(),
     fin = j.f === "fin",
     ts = P()?.cartas.filter((c) => c.t === "tesoro").length || 0;
+  // letra oscura sobre los colores claros
+  const tinta = (c: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    return r * 0.3 + g * 0.59 + b * 0.11 > 150 ? "#17253f" : "#fff";
+  };
   return `<ol class="rivales n${j.orden.length}">${j.orden
     .map((id) => {
       const yo = id === E.myPeer,
         n = puntos(j, id) + (fin ? j.tesoros[id] : yo ? ts : 0);
-      return `<li class="${turnoDe(j) === id && !fin ? "toca" : ""} ${yo ? "yo" : ""} ${E.sala.pl[id].off ? "ido" : ""}" data-quien="${esc(id)}" style="--c:${colorOf(id)}">${personaDe(id)}<b class="nom">${quien(id)}</b><span class="pts" title="Puntos">${n}</span><span class="dat"><i class="man" title="Cartas en la mano">${linea("mano")}${j.nman[id]}</i>${j.ncar[id] ? `<i title="Cartas de desarrollo">${linea("compra")}${j.ncar[id]}</i>` : ""}<i class="${j.larga === id ? "oro" : ""}" title="Carretera más larga">${linea("pista")}${j.largo[id]}</i><i class="${j.vientos === id ? "oro" : ""}" title="Caballeros">${linea("alisio")}${j.nali[id]}</i></span></li>`;
+      return `<li class="${turnoDe(j) === id && !fin ? "toca" : ""} ${yo ? "yo" : ""} ${E.sala.pl[id].off ? "ido" : ""}" data-quien="${esc(id)}" style="--c:${colorOf(id)};--t:${tinta(colorOf(id))}">${personaDe(id)}<b class="nom">${quien(id)}</b><span class="pts" title="Puntos">${n}</span><span class="dat"><i class="man" title="Cartas en la mano">${linea("mano")}${j.nman[id]}</i>${j.ncar[id] ? `<i title="Cartas de desarrollo">${linea("compra")}${j.ncar[id]}</i>` : ""}<i class="${j.larga === id ? "oro" : ""}" title="Carretera más larga">${linea("pista")}${j.largo[id]}</i><i class="${j.vientos === id ? "oro" : ""}" title="Caballeros">${linea("alisio")}${j.nali[id]}</i></span></li>`;
     })
     .join("")}</ol>`;
 }
@@ -196,7 +270,9 @@ function rivales() {
 function miMano() {
   const m = P()?.mano || cero(),
     d = P()?.cartas.length || 0;
-  return `<div class="mimano">${m.map((n, i) => `<div class="casilla ${n ? "" : "cero"}" data-mano="${i}">${naipe(i, `<b>${n}</b>`)}<small>${COSAS[i]}</small></div>`).join("")}<button type="button" class="casilla ${d ? "" : "cero"} ${mano.modo === "cartas" ? "sel" : ""}" data-modo="cartas" ${d ? "" : "disabled"}><span class="naipe sorpresa">${linea("compra")}<b>${d}</b></span><small>cartas</small></button></div>`;
+  // con la hoja de comerciar abierta, tocar tus cartas las pone en «Das»
+  const cambia = mano.modo === "trato";
+  return `<div class="mimano" style="--c:${colorOf(E.myPeer)}">${m.map((n, i) => (cambia ? `<button type="button" class="casilla ${n ? "" : "cero"}" data-mano="${i}" data-mas="da" data-i="${i}" ${mano.da[i] >= n || mano.pide[i] ? "disabled" : ""}>${naipe(i, `<b>${n - mano.da[i]}</b>`)}<small>${COSAS[i]}</small></button>` : `<div class="casilla ${n ? "" : "cero"} ${n > 1 ? "varias" : ""}" data-mano="${i}">${naipe(i, `<b>${n}</b>`)}<small>${COSAS[i]}</small></div>`)).join("")}<button type="button" class="casilla ${d ? "" : "cero"} ${mano.modo === "cartas" ? "sel" : ""}" data-modo="cartas" ${d ? "" : "disabled"}><span class="naipe sorpresa">${linea("compra")}<b>${d}</b></span><small>cartas</small></button></div>`;
 }
 const CARTAS: Record<CartaIsla, [string, string]> = {
   alisio: ["Caballero", "Mueves al ladrón y robas una carta"],
@@ -218,7 +294,7 @@ function obras() {
       return `<button type="button" class="obra ${mano.modo === k ? "sel" : ""} ${ok ? "lista" : ""}" data-modo="${k}" ${ok ? "" : "disabled"}>${linea(k)}<b>${NOMBRE[k]}</b>${cuesta(COSTE[k])}<em>${TOPE[k] - c[k]}</em></button>`;
     },
     carta = puede && j.quedan > 0 && llega(m, COSTE.carta);
-  return `<div class="obras">${fila("pista", caminos((e) => valePista(j, yo, e)).length > 0)}${fila("casa", cruces((v) => valeCasa(j, yo, v, false)).length > 0)}${fila("pueblo", c.casa > 0)}<button type="button" class="obra ${carta ? "lista" : ""}" data-ja="compra" ${carta ? "" : "disabled"}>${linea("compra")}<b>Desarrollo</b>${cuesta(COSTE.carta)}<em>${j.quedan}</em></button><button type="button" class="obra trueque ${mano.modo === "trato" ? "sel" : ""} ${puede && total(m) ? "lista" : ""}" data-modo="trato" ${puede && total(m) && !j.oferta ? "" : "disabled"}>${linea("trato")}<b>Comerciar</b></button></div>`;
+  return `<div class="obras">${fila("pista", caminos(j, (e) => valePista(j, yo, e)).length > 0)}${fila("casa", cruces(j, (v) => valeCasa(j, yo, v, false)).length > 0)}${fila("pueblo", c.casa > 0)}<button type="button" class="obra ${carta ? "lista" : ""}" data-ja="compra" ${carta ? "" : "disabled"}>${linea("compra")}<b>Desarrollo</b>${cuesta(COSTE.carta)}<em>${j.quedan}</em></button><button type="button" class="obra trueque ${mano.modo === "trato" ? "sel" : ""} ${puede && total(m) ? "lista" : ""}" data-modo="trato" ${puede && total(m) && !j.oferta ? "" : "disabled"}>${linea("trato")}<b>Comerciar</b></button></div>`;
 }
 
 /* ---- las hojas que salen sobre el mapa ---- */
@@ -254,7 +330,7 @@ function hojaTrato() {
     "Das <span>y debajo, a cuánto te lo cambia el banco</span>",
     (i) => (pide[i] ? 0 : m[i]),
     (i) => `${r[i]}:1`,
-  )}${pasos("pide", "Pides", (i) => (da[i] ? 0 : 19))}<div class="par"><button type="button" class="${banco ? "" : "pri"}" data-envia="ofrece" ${vale ? "" : "disabled"}>A los jugadores</button><button type="button" class="${banco ? "pri" : ""}" data-envia="banca" ${banco ? "" : "disabled"}>Al banco</button></div>`;
+  )}${pasos("pide", "Pides", (i) => (da[i] ? 0 : G().hay))}<div class="par"><button type="button" class="${banco ? "" : "pri"}" data-envia="ofrece" ${vale ? "" : "disabled"}>A los jugadores</button><button type="button" class="${banco ? "pri" : ""}" data-envia="banca" ${banco ? "" : "disabled"}>Al banco</button></div>`;
 }
 const monton = (c: number[]) =>
   `<span class="monton">${c.map((n, i) => (n ? naipe(i, `<b>${n}</b>`) : "")).join("")}</span>`;
@@ -266,9 +342,9 @@ function hojaOferta() {
     puedo = llega(P()?.mano || cero(), o.pide),
     // siempre desde el punto de vista de quien mira
     [doy, saco] = de === yo ? [o.da, o.pide] : [o.pide, o.da],
-    trueque = `<div class="cambio"><div><small>${de === yo || juega() ? "Das" : "Pide"}</small>${monton(doy)}</div>${linea("trato")}<div><small>${de === yo || juega() ? "Recibes" : "Da"}</small>${monton(saco)}</div></div>`;
+    trueque = `<div class="cambio trueq"><div><small>${de === yo || juega() ? "Das" : "Pide"}</small>${monton(doy)}</div>${linea("trato")}<div><small>${de === yo || juega() ? "Recibes" : "Da"}</small>${monton(saco)}</div></div>`;
   if (de === yo)
-    return `<p class="lbl">Tu oferta</p>${trueque}<div class="responden">${j.orden
+    return `<p class="lbl">Tu oferta <span>puedes seguir jugando mientras contestan</span></p>${trueque}<div class="responden">${j.orden
       .filter((id) => id !== yo)
       .map((id) => {
         const si = o.si.includes(id),
@@ -332,7 +408,9 @@ function hoja(): string {
       )
       .join("")}</div>`;
   if (mano.modo === "cartas" && P()?.cartas.length) return hojaCartas();
-  if (j.oferta && !(mano.visto && !mio())) return hojaOferta();
+  // mientras coloca una pieza o elige material, su propia oferta se aparta y luego vuelve
+  if (j.oferta && !(mio() && ["cosecha", "acaparar", "pista", "casa", "pueblo"].includes(mano.modo)))
+    return hojaOferta();
   if (j.f === "juega" && mio()) {
     if (mano.modo === "trato") return hojaTrato();
     if (mano.modo === "cosecha") return hojaElige(2, "cosecha");
@@ -411,13 +489,13 @@ function vista(): Marco {
     meta: "",
     titulo: "",
     entera: true,
-    cuerpo: `<div class="mesaB ${miro ? "mira" : ""}">${rivales()}${letrero()}<div class="mapa">${tablero()}${
+    cuerpo: `<div class="mesaB ${miro ? "mira" : ""} ${j.f === "fundar" ? "fundando" : ""}">${rivales()}${letrero()}<div class="mapa"><div class="visor ${lupa.si ? "cerca" : ""}">${tablero()}</div><button type="button" class="lupa" data-lupa aria-pressed="${lupa.si}" aria-label="${lupa.si ? "Ver el mapa entero" : "Acercar el mapa"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM15 15l6 6M7.500 10h5${lupa.si ? "" : "M10 7.500v5"}" stroke="currentColor" stroke-width="2.400" fill="none" stroke-linecap="round"/></svg></button>${
       tira
         ? `<button type="button" class="tirada" ${mio() ? 'data-ja="tira"' : "disabled"} aria-label="Tirar los dados"><span class="cubos">${cubo((j.dados || [5, 6])[0])}${cubo((j.dados || [5, 6])[1])}</span>${mio() ? "<b>¡Tira!</b>" : ""}</button>`
         : j.dados && j.f !== "fin"
           ? `<div class="salio" title="Última tirada">${j.dados.map(dado).join("")}</div>`
           : ""
-    }${h ? `<div class="hoja ${j.f === "fin" ? "deFin" : ""}">${h}</div>` : ""}</div>${miro ? "" : `${miMano()}${obras()}<div class="accion">${accion()}</div>`}${botonMenu()}<!--falta--></div>`,
+    }${h ? `<div class="hoja ${j.f === "fin" ? "deFin" : ""} ${h.includes("trueq") ? "aviso" : ""}">${h}</div>` : ""}</div>${miro ? "" : `${miMano()}${obras()}<div class="accion">${accion()}</div>`}${botonMenu()}<!--falta--></div>`,
     panel: `${miro && juego() === false ? '<p class="note">Estás mirando la partida.</p>' : ""}<p class="lbl">Se juega a ${j.meta} puntos</p>${
       j.diario.length
         ? `<ul class="diario">${j.diario
@@ -431,12 +509,20 @@ function vista(): Marco {
 }
 
 /* ---- lo que se mueve: se compara con lo que se veía antes ---- */
-const antes = { k: "", tiradas: -1, nd: 0, turno: "", mano: null as number[] | null, dejaVer: 0 };
+const antes = {
+  k: "",
+  tiradas: -1,
+  nd: 0,
+  turno: "",
+  mano: null as number[] | null,
+  mesa: new Set<string>(),
+};
 const enMapa = (x: number, y: number) => {
   const s = document.querySelector<SVGSVGElement>("svg.isla"),
     m = s?.getScreenCTM();
   if (!m) return null;
-  return { x: m.a * x + m.e, y: m.d * y + m.f };
+  const p = mira(x, y);
+  return { x: m.a * p.x + m.e, y: m.d * p.y + m.f };
 };
 const chip = (id: Id) => centro(document.querySelector(`.rivales [data-quien="${CSS.escape(id)}"]`));
 function ruedan(d: [number, number]) {
@@ -481,16 +567,16 @@ function reparte() {
   let k = 0;
   j.hex.forEach((hx, h) => {
     if (hx.n !== n || h === j.calima) return;
-    HEX[h].v.forEach((v) => {
+    G().HEX[h].v.forEach((v) => {
       const c = j.casas[v];
       if (!c || !j.cobra[c[0]]?.[hx.t]) return;
       for (let i = 0; i < c[1]; i++)
         if (c[0] === E.myPeer) mias.push({ r: hx.t, h });
-        else vuela(DORSO, enMapa(HEX[h].x, HEX[h].y), chip(c[0]), { espera: 1250 + k++ * 90 });
+        else vuela(DORSO, enMapa(G().HEX[h].x, G().HEX[h].y), chip(c[0]), { espera: 1250 + k++ * 90 });
     });
   });
   llegan(
-    mias.map((x) => ({ r: x.r, de: enMapa(HEX[x.h].x, HEX[x.h].y) })),
+    mias.map((x) => ({ r: x.r, de: enMapa(G().HEX[x.h].x, G().HEX[x.h].y) })),
     1250,
   );
 }
@@ -510,6 +596,44 @@ function llegan(L: { r: number; de: { x: number; y: number } | null }[], espera:
     espera + 200,
   );
 }
+/* las piezas nuevas caen sobre la mesa y levantan polvo */
+const enMesa = () => {
+  const j = J();
+  return new Set([
+    ...Object.keys(j.pistas).map((e) => "p" + e),
+    ...Object.entries(j.casas).map(([v, x]) => `c${v}:${x[1]}`),
+    "l:" + j.calima,
+  ]);
+};
+function caen(antes: Set<string>) {
+  if (calm()) return;
+  for (const k of enMesa()) {
+    if (antes.has(k)) continue;
+    const g = document.querySelector<SVGGElement>(`[data-pieza="${k.split(":")[0]}"]`);
+    if (!g) continue;
+    // el ladrón ya lleva su sitio en transform: se mueve lo de dentro
+    const q = k[0] === "l" ? g.firstElementChild : g;
+    q.animate(
+      [
+        { transform: "translateY(-1.6px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1, offset: 0.6, easing: "ease-out" },
+        { transform: "translateY(-.14px)", offset: 0.78, easing: "ease-in" },
+        { transform: "translateY(0)" },
+      ],
+      { duration: 520, easing: "ease-in" },
+    );
+    const c = centro(g);
+    if (!c) continue;
+    const polvo = document.createElement("div");
+    polvo.className = "polvo";
+    polvo.style.left = c.x + "px";
+    polvo.style.top = c.y + "px";
+    polvo.innerHTML = "<i></i>".repeat(6);
+    capa().append(polvo);
+    setTimeout(() => polvo.remove(), 1000);
+    tone(180, 0.09, { to: 90, type: "triangle", g: 0.22, at: 0.3 });
+  }
+}
 function novedades() {
   const j = J(),
     yo = E.myPeer,
@@ -525,6 +649,7 @@ function novedades() {
       noise(0.05, { type: "bandpass", f: 1500 + i * 180, g: 0.3, at: 0.12 + i * 0.13 });
     reparte();
   }
+  if (!nuevo) caen(antes.mesa);
   const roba = L.find((x) => x.que === "roba");
   if (!tirada && m && antes.mano) {
     const mas = m.flatMap((x, r) => Array(Math.max(0, x - antes.mano[r])).fill(r) as number[]),
@@ -569,13 +694,26 @@ function novedades() {
     else avisa("¡Te toca!", j.f === "fundar" ? "Coloca tu poblado" : "Tira los dados", personaDe(yo));
   }
   if (!toca) dejaDeAvisar();
-  Object.assign(antes, { k, tiradas: j.tiradas, nd: j.nd, turno: toca, mano: m && m.slice() });
+  Object.assign(antes, {
+    k,
+    tiradas: j.tiradas,
+    nd: j.nd,
+    turno: toca,
+    mano: m && m.slice(),
+    mesa: enMesa(),
+  });
 }
 
 PANTALLAS.borondon = {
   charla: true,
   vista,
   enlaza() {
+    // al repintar, el mapa se queda donde estaba
+    const visor = document.querySelector<HTMLElement>(".visor");
+    if (visor && lupa.si) {
+      visor.scrollTo(lupa.x, lupa.y);
+      visor.onscroll = () => Object.assign(lupa, { x: visor.scrollLeft, y: visor.scrollTop });
+    }
     if (J().f !== "recu") novedades();
     const q = <T extends Element = HTMLElement>(s: string, f: (b: T) => void) =>
       document.querySelectorAll<T>(".j-borondon " + s).forEach(f);
@@ -584,7 +722,6 @@ PANTALLAS.borondon = {
       const { modo, sitio } = mano;
       limpiaMano();
       manda(modo, { v: String(sitio) });
-      tone(220, 0.12, { to: 110, type: "triangle", g: 0.2 });
       render();
     };
     const tecla = (g: SVGGElement, f: () => void) => {
@@ -608,6 +745,15 @@ PANTALLAS.borondon = {
       });
     });
     q<SVGGElement>(".victima", (g) => tecla(g, () => manda("roba", { to: g.dataset.to })));
+    q("[data-lupa]", (b) => {
+      b.onclick = () => {
+        lupa.si = !lupa.si;
+        // se empieza por el centro
+        lupa.x = visor.clientWidth * 0.45;
+        lupa.y = visor.clientHeight * 0.45;
+        render();
+      };
+    });
     q("[data-pon]", (b) => {
       b.onclick = pon;
     });
@@ -660,7 +806,7 @@ PANTALLAS.borondon = {
     } else if (f === "descarte" || f === "calima") sfx.evt();
     else if (["casa", "pista", "pueblo"].includes(j.diario.at(-1)?.que) && f === "juega") sfx.ok();
   },
-  pasos: `<p>San Borondón es la octava isla, la que aparece y desaparece. Hoy ha salido, y <b>la vais a poblar entre 2 y 4</b>. Si sois más, juegan los cuatro primeros y los demás miran.</p><ol class="pasos"><li><b>Tiras los dados.</b> Cada terreno con ese número da un material a quien tenga un poblado en sus esquinas, y dos si es una ciudad.</li><li><b>Comercias</b> con los demás o con el banco: cuatro iguales por uno, y menos si tienes puerto.</li><li><b>Construyes</b> carreteras, poblados y ciudades. Entre dos poblados tiene que haber al menos dos tramos.</li></ol><p><b>Puntos:</b> un poblado vale 1 y una ciudad 2. La carretera más larga, desde 5 tramos, da 2. Quien más Caballeros haya jugado, desde 3, otros 2.</p><p><b>Si sale un 7,</b> quien tenga más de 7 cartas suelta la mitad. Quien ha tirado mueve al ladrón, elige a quién robar, y ese terreno deja de dar.</p>`,
+  pasos: `<p>San Borondón es la octava isla, la que aparece y desaparece. Hoy ha salido, y <b>la vais a poblar entre 2 y 6</b>. Con 5 o 6, la isla es más grande. Si sois más, juegan los seis primeros y los demás miran.</p><ol class="pasos"><li><b>Tiras los dados.</b> Cada terreno con ese número da un material a quien tenga un poblado en sus esquinas, y dos si es una ciudad.</li><li><b>Comercias</b> con los demás o con el banco: cuatro iguales por uno, y menos si tienes puerto.</li><li><b>Construyes</b> carreteras, poblados y ciudades. Entre dos poblados tiene que haber al menos dos tramos.</li></ol><p><b>Puntos:</b> un poblado vale 1 y una ciudad 2. La carretera más larga, desde 5 tramos, da 2. Quien más Caballeros haya jugado, desde 3, otros 2.</p><p><b>Si sale un 7,</b> quien tenga más de 7 cartas suelta la mitad. Quien ha tirado mueve al ladrón, elige a quién robar, y ese terreno deja de dar.</p>`,
   ajustes: (segL) =>
     `<p class="lbl">Puntos para ganar <span class="cnt">con 8 es más corta</span></p>${segL(
       "smeta",
@@ -670,5 +816,12 @@ PANTALLAS.borondon = {
         ["10", "10"],
       ],
       "Puntos para ganar",
+    )}<p class="lbl">Mapa <span class="cnt">con 5 o 6 siempre es el grande</span></p>${segL(
+      "smapa",
+      [
+        ["auto", "Según seáis"],
+        ["grande", "Grande"],
+      ],
+      "Tamaño del mapa",
     )}`,
 };

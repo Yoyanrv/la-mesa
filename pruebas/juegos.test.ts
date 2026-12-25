@@ -7,13 +7,12 @@ import { cartel, esVerdad, valeBulo } from "../src/juegos/radio";
 import { ALTO, ANCHO, cadenaDe, limpiaDibujo, pasosDe } from "../src/juegos/recado";
 import "../src/juegos/silbo";
 import { type AjustesNoche, cuantosTibicenas, papelesNoche } from "../src/juegos/tibicenas";
-import { HAY, puntos, recuento, turnoDe } from "../src/juegos/borondon";
+import { puntos, recuento, turnoDe } from "../src/juegos/borondon";
 import {
-  CAMINOS,
   COSTE,
-  CRUCES,
-  HEX,
   DESIERTO,
+  TAMANOS,
+  isla,
   cambios,
   caminos,
   cruces,
@@ -665,8 +664,8 @@ describe("San Borondón", () => {
     while (j().f === "fundar") {
       const id = yo();
       if (j().ultima == null)
-        hace(id, "casa", { v: String(alAzar(cruces((v) => valeCasa(j(), id, v, true)))) });
-      else hace(id, "pista", { v: String(alAzar(caminos((e) => valePista(j(), id, e, j().ultima)))) });
+        hace(id, "casa", { v: String(alAzar(cruces(j(), (v) => valeCasa(j(), id, v, true)))) });
+      else hace(id, "pista", { v: String(alAzar(caminos(j(), (e) => valePista(j(), id, e, j().ultima)))) });
     }
   }
   /* un jugador de prueba: hace algo legal al azar y, cuando no puede, pasa */
@@ -688,12 +687,13 @@ describe("San Borondón", () => {
       }
       return;
     }
-    if (s.f === "calima") return hace(id, "calima", { v: String((s.calima + 1 + azar(18)) % 19) });
+    if (s.f === "calima")
+      return hace(id, "calima", { v: String((s.calima + 1 + azar(s.hex.length - 1)) % s.hex.length) });
     if (s.f === "robo") return hace(id, "roba", { to: alAzar(s.robar) });
     const hay = cuantas(s, id),
-      pu = hay.pueblo < 4 ? cruces((v) => valePueblo(s, id, v)) : [],
-      ca = hay.casa < 5 ? cruces((v) => valeCasa(s, id, v, false)) : [],
-      pi = hay.pista < 15 ? caminos((e) => valePista(s, id, e)) : [],
+      pu = hay.pueblo < 4 ? cruces(j(), (v) => valePueblo(s, id, v)) : [],
+      ca = hay.casa < 5 ? cruces(j(), (v) => valeCasa(s, id, v, false)) : [],
+      pi = hay.pista < 15 ? caminos(j(), (e) => valePista(s, id, e)) : [],
       carta = P(id).cartas.find((c) => !c.nueva && c.t !== "tesoro");
     if (carta && !s.jugada) {
       const d = carta.t === "cosecha" ? uno(azar(5), 2) : uno(azar(5));
@@ -713,22 +713,45 @@ describe("San Borondón", () => {
     hace(id, "pasa");
   }
 
-  it("la isla tiene la forma que debe", () => {
-    expect([HEX.length, CRUCES.length, CAMINOS.length]).toEqual([19, 54, 72]);
-    expect(CAMINOS.filter((c) => c.hex.length === 1)).toHaveLength(30);
-    CRUCES.forEach((c) => {
-      expect(c.vec.length).toBe(c.cam.length);
-      expect(c.vec.length).toBeGreaterThanOrEqual(2);
-    });
-    for (let i = 0; i < 40; i++) {
-      const s = reparteIsla();
-      expect(s.hex.filter((h) => h.t === DESIERTO && h.n === 0)).toHaveLength(1);
-      expect(new Set(s.puertos.flatMap((p) => [CAMINOS[p.e].a, CAMINOS[p.e].b])).size).toBe(18);
-      CAMINOS.forEach((c) => {
-        const alto = c.hex.filter((h) => [6, 8].includes(s.hex[h].n));
-        expect(alto.length).toBeLessThan(2);
+  it("las dos islas tienen la forma que deben", () => {
+    const mide = (t: "normal" | "grande") => {
+      const { HEX, CRUCES, CAMINOS } = TAMANOS[t];
+      return [HEX.length, CRUCES.length, CAMINOS.length, CAMINOS.filter((c) => c.hex.length === 1).length];
+    };
+    expect(mide("normal")).toEqual([19, 54, 72, 30]);
+    // en un mapa sin agujeros, cruces − caminos + terrenos = 1
+    const [h, v, e] = mide("grande");
+    expect(h).toBe(30);
+    expect(v - e + h).toBe(1);
+    for (const t of ["normal", "grande"] as const) {
+      const g = TAMANOS[t];
+      expect(g.terrenos.reduce((a, b) => a + b, 0)).toBe(g.HEX.length);
+      expect(g.numeros.length).toBe(g.HEX.length - g.terrenos[DESIERTO]);
+      g.CRUCES.forEach((c) => {
+        expect(c.vec.length).toBe(c.cam.length);
+        expect(c.vec.length).toBeGreaterThanOrEqual(2);
       });
+      for (let i = 0; i < 40; i++) {
+        const s = reparteIsla(t);
+        expect(isla(s)).toBe(g);
+        expect(s.hex.filter((x) => x.t === DESIERTO && x.n === 0)).toHaveLength(g.terrenos[DESIERTO]);
+        const muelles = s.puertos.flatMap((p) => [g.CAMINOS[p.e].a, g.CAMINOS[p.e].b]);
+        expect(new Set(muelles).size).toBe(g.puertos.length * 2);
+        g.CAMINOS.forEach((c) => {
+          expect(c.hex.filter((x) => [6, 8].includes(s.hex[x].n)).length).toBeLessThan(2);
+        });
+      }
     }
+  });
+  it("con 5 o 6 el mapa es el grande, y con menos se puede elegir", () => {
+    const mapa = (n: number, set: Partial<Ajustes> = {}) => {
+      sala("borondon", n, set);
+      return [j().hex.length, j().banco[0], j().quedan];
+    };
+    expect(mapa(4)).toEqual([19, 19, 25]);
+    expect(mapa(3, { smapa: "grande" })).toEqual([30, 24, 34]);
+    expect(mapa(5)).toEqual([30, 24, 34]);
+    expect(mapa(6)).toEqual([30, 24, 34]);
   });
   it("al fundar va y vuelve, y la segunda casa cobra", () => {
     const ids = sala("borondon", 3),
@@ -736,7 +759,7 @@ describe("San Borondón", () => {
     while (j().f === "fundar") {
       const id = yo();
       orden.push(id);
-      const v = alAzar(cruces((x) => valeCasa(j(), id, x, true)));
+      const v = alAzar(cruces(j(), (x) => valeCasa(j(), id, x, true)));
       hace(
         ids.find((x) => x !== id),
         "casa",
@@ -744,23 +767,23 @@ describe("San Borondón", () => {
       ); // no es su turno
       expect(j().casas[v]).toBeUndefined();
       hace(id, "casa", { v: String(v) });
-      hace(id, "casa", { v: String(alAzar(cruces((x) => valeCasa(j(), id, x, true)))) }); // toca pista
-      hace(id, "pista", { v: String(alAzar(caminos((e) => valePista(j(), id, e, v)))) });
+      hace(id, "casa", { v: String(alAzar(cruces(j(), (x) => valeCasa(j(), id, x, true)))) }); // toca pista
+      hace(id, "pista", { v: String(alAzar(caminos(j(), (e) => valePista(j(), id, e, v)))) });
     }
     const [a, b, c] = j().orden;
     expect(orden).toEqual([a, b, c, c, b, a]);
     expect(Object.keys(j().casas)).toHaveLength(6);
     expect(j().f).toBe("tirar");
-    expect(suma5(ids.map((id) => suma5(P(id).mano)))).toBe(suma5(j().banco.map((n) => HAY - n)));
+    expect(suma5(ids.map((id) => suma5(P(id).mano)))).toBe(suma5(j().banco.map((n) => isla(j()).hay - n)));
   });
   it("las partidas enteras acaban, no se crea ni se pierde nada y no se filtra ninguna mano", () => {
-    for (let k = 0; k < 6; k++) {
-      sala("borondon", 2 + (k % 3), { jt: "no" });
+    for (let k = 0; k < 10; k++) {
+      sala("borondon", 2 + (k % 5), { jt: "no" });
       funda();
       let n = 0;
-      while (j().f !== "fin" && n++ < 6000) {
+      while (j().f !== "fin" && n++ < 9000) {
         mueve();
-        expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
+        expect(recuento()).toEqual(Array(5).fill(isla(j()).hay));
         j().orden.forEach((id) => {
           expect(P(id).mano.every((x) => x >= 0)).toBe(true);
           expect(j().nman[id]).toBe(suma5(P(id).mano));
@@ -779,7 +802,7 @@ describe("San Borondón", () => {
     hace(id, "pueblo", { v: Object.keys(j().casas).find((v) => j().casas[+v][0] === id) });
     expect(Object.values(j().casas).every((c) => c[1] === 1)).toBe(true);
     const v = +Object.keys(j().casas)[0];
-    CRUCES[v].vec.forEach((x) => expect(valeCasa(j(), id, x, true)).toBe(false));
+    isla(j()).CRUCES[v].vec.forEach((x) => expect(valeCasa(j(), id, x, true)).toBe(false));
   });
   it("una oferta solo se cierra con quien la acepta y puede pagarla", () => {
     sala("borondon", 3, { jt: "no" });
@@ -816,12 +839,28 @@ describe("San Borondón", () => {
     expect(P(a).mano).toEqual(antes[0].map((x, i) => x - +(i === r) + +(i === s)));
     expect(P(b).mano).toEqual(antes[1].map((x, i) => x + +(i === r) - +(i === s)));
   });
+  it("se construye con la oferta en el aire, y se cae si ya no se puede pagar", () => {
+    sala("borondon", 3, { jt: "no" });
+    funda();
+    let n = 0;
+    const sitio = () => isla(j()).CAMINOS.findIndex((_, e) => valePista(j(), yo(), e));
+    const vale = () => j().f === "juega" && P(yo()).mano[0] && P(yo()).mano[1] && sitio() >= 0;
+    while (!vale() && n++ < 900) mueve();
+    const a = yo(),
+      m = P(a).mano,
+      e = sitio();
+    hace(a, "ofrece", { d: { da: uno(0, m[0]), pide: uno(4) } });
+    expect(j().oferta).toBeDefined();
+    hace(a, "pista", { v: e });
+    expect(j().pistas[e]).toBe(a);
+    expect(j().oferta).toBeUndefined();
+  });
   it("la pista larga no repite tramos y la corta la casa de otro", () => {
     sala("borondon", 2);
     const [a, b] = j().orden,
-      v = HEX[9].v;
+      v = isla(j()).HEX[9].v;
     const lado = (i: number) =>
-      CAMINOS.findIndex(
+      isla(j()).CAMINOS.findIndex(
         (c) => (c.a === v[i] && c.b === v[(i + 1) % 6]) || (c.b === v[i] && c.a === v[(i + 1) % 6]),
       );
     for (let i = 0; i < 6; i++) j().pistas[lado(i)] = a;
@@ -840,7 +879,7 @@ describe("San Borondón", () => {
     E.sala.pl[id].off = true;
     motor().sinEllos([id]);
     if (j().f !== "descarte") expect(yo()).not.toBe(id);
-    expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
+    expect(recuento()).toEqual(Array(5).fill(isla(j()).hay));
   });
   it("tras un relevo, la mano de quien se fue sale por descarte", () => {
     const ids = sala("borondon", 4, { jt: "no" });
@@ -854,6 +893,6 @@ describe("San Borondón", () => {
     hace("dani", "rec", { d: antes.dani });
     ids.forEach((id) => expect(P(id).mano).toEqual(antes[id].mano));
     ["leo", "eva", "dani"].forEach((id) => expect(P(id).cartas).toEqual(antes[id].cartas));
-    expect(recuento()).toEqual([HAY, HAY, HAY, HAY, HAY]);
+    expect(recuento()).toEqual(Array(5).fill(isla(j()).hay));
   });
 });

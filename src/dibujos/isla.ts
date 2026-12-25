@@ -40,11 +40,12 @@ const SUELO = [
   ["#f8e7b8", "#dcbc78"],
 ];
 export const CANTO = ["#124527", "#6f2b15", "#4d7d23", "#94660c", "#4c566a", "#a5854a"];
-export const DEFS = `<defs>${SUELO.map(([a, b], i) => grad("suelo" + i, a, b)).join("")}${PIEZAS}</defs>`;
-const pon = (id: string, L: number[][]) =>
-  L.map(([x, y, s = 1]) => `<use href="#i-${id}" transform="translate(${x} ${y}) scale(${s})"/>`).join("");
+export const DEFS = `<defs>${SUELO.map(([a, b], i) => grad("suelo" + i, a, b)).join("")}${grad("mar", "#6cc0e2", "#2c83b8")}${PIEZAS}</defs>`;
+/* cada dibujo suelto: cuál, dónde dentro del terreno y a qué tamaño */
+export type Suelto = [id: string, x: number, y: number, s: number];
+const pon = (id: string, L: number[][]): Suelto[] => L.map(([x, y, s = 1]) => [id, x, y, s]);
 /* lo que hay en cada terreno, alrededor del número */
-export const TERRENO = [
+export const TERRENO: Suelto[][] = [
   pon("pino", [
     [-0.18, -0.42, 0.9],
     [0.2, -0.45, 0.95],
@@ -88,16 +89,18 @@ export const TERRENO = [
     [-0.42, 0.52],
     [0.42, 0.54, 1.05],
   ]),
-  pon("duna", [
-    [0, -0.52, 1.2],
-    [-0.46, 0, 1],
-    [0.44, 0.06, 1.1],
-    [-0.2, 0.52, 1.2],
-  ]) +
-    pon("palma", [
+  [
+    ...pon("duna", [
+      [0, -0.52, 1.2],
+      [-0.46, 0, 1],
+      [0.44, 0.06, 1.1],
+      [-0.2, 0.52, 1.2],
+    ]),
+    ...pon("palma", [
       [0.46, 0.52, 1.4],
       [-0.3, -0.24, 1.1],
     ]),
+  ],
 ];
 /* el ladrón: sin cara, con capucha */
 export const LADRON =

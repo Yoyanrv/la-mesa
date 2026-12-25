@@ -119,6 +119,8 @@ export interface Ajustes {
   tcom: SiNo;
   /* San Borondón: puntos para ganar */
   smeta: number;
+  /* con «auto» depende de cuántos seáis */
+  smapa: "auto" | "grande";
   ruta: string;
   cats: string[];
 }

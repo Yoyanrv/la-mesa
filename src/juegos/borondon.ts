@@ -4,18 +4,18 @@ import { emitState } from "../red/conexion";
 import { alAzar, azar, shuffle } from "../util";
 import { MOTORES, base, reloj, sinReloj } from "./base";
 import {
-  CAMINOS,
   COSTE,
-  CRUCES,
-  HEX,
   TOPE,
   DESIERTO,
+  TAMANOS,
+  type Tamano,
   cambios,
   caminos,
   cruces,
   cuantas,
   llega,
   pistaLarga,
+  isla,
   reparteIsla,
   robables,
   valeCasa,
@@ -30,10 +30,10 @@ const secreto = {
   cartas: {} as Mapa<{ t: CartaIsla; nueva: boolean }[]>,
   mazo: [] as CartaIsla[],
 };
-const BARAJA: Record<CartaIsla, number> = { alisio: 14, tesoro: 5, caminos: 2, cosecha: 2, acaparar: 2 };
-const barajaEntera = () =>
-  (Object.keys(BARAJA) as CartaIsla[]).flatMap((t) => Array(BARAJA[t]).fill(t) as CartaIsla[]);
-export const HAY = 19;
+const barajaEntera = () => {
+  const b = isla(J()).baraja;
+  return (Object.keys(b) as CartaIsla[]).flatMap((t) => Array(b[t]).fill(t) as CartaIsla[]);
+};
 const cero = () => [0, 0, 0, 0, 0];
 const total = (m: number[]) => m.reduce((a, b) => a + b, 0);
 export const turnoDe = (j: Borondon) => j.orden[j.turno];
@@ -41,7 +41,9 @@ export const turnoDe = (j: Borondon) => j.orden[j.turno];
 /* cinco cantidades que llegan de fuera */
 export function cinco(x: unknown): number[] | null {
   if (!Array.isArray(x) || x.length !== 5) return null;
-  return x.every((n) => Number.isInteger(n) && n >= 0 && n <= HAY) ? (x as number[]).slice() : null;
+  return x.every((n) => Number.isInteger(n) && n >= 0 && n <= TAMANOS.grande.hay)
+    ? (x as number[]).slice()
+    : null;
 }
 /* lo público que depende de lo secreto: cuántas tiene cada uno, nunca cuáles */
 function publica() {
@@ -113,7 +115,7 @@ function ponCasa(id: Id, v: number) {
     j.ultima = v;
     // con la segunda casa ya se cobra lo que tiene alrededor
     if (j.fund >= j.orden.length)
-      CRUCES[v].hex.forEach((h) => {
+      isla(j).CRUCES[v].hex.forEach((h) => {
         if (j.hex[h].t === DESIERTO) return;
         const c = cero();
         c[j.hex[h].t] = 1;
@@ -146,7 +148,7 @@ function ponPista(id: Id, e: number) {
   else if (!paga(id, COSTE.pista)) return false;
   j.pistas[e] = id;
   // sin sitio o sin piezas, las gratis que queden se pierden
-  if (j.gratis && (cuantas(j, id).pista >= TOPE.pista || !caminos((x) => valePista(j, id, x)).length))
+  if (j.gratis && (cuantas(j, id).pista >= TOPE.pista || !caminos(j, (x) => valePista(j, id, x)).length))
     j.gratis = 0;
   apunta(id, "pista");
   miraLarga();
@@ -187,7 +189,7 @@ function produce(n: number) {
     toca: Mapa<number[]> = {};
   j.hex.forEach((h, i) => {
     if (h.n !== n || i === j.calima) return;
-    HEX[i].v.forEach((v) => {
+    isla(j).HEX[i].v.forEach((v) => {
       const c = j.casas[v];
       if (c) (toca[c[0]] ??= cero())[h.t] += c[1];
     });
@@ -221,7 +223,7 @@ function vuelveAlTurno() {
 }
 function mueveCalima(id: Id, h: number) {
   const j = J();
-  if (!HEX[h] || h === j.calima) return false;
+  if (!isla(j).HEX[h] || h === j.calima) return false;
   j.calima = h;
   const L = robables(j, id, h);
   apunta(id, "calima");
@@ -267,7 +269,7 @@ function juegaCarta(id: Id, t: CartaIsla, x: unknown) {
   if (t === "acaparar" && (!c || total(c) !== 1)) return false;
   if (t === "caminos") {
     const libres = Math.min(2, TOPE.pista - cuantas(j, id).pista);
-    if (!libres || !caminos((e) => valePista(j, id, e)).length) return false;
+    if (!libres || !caminos(j, (e) => valePista(j, id, e)).length) return false;
     j.gratis = libres;
   }
   secreto.cartas[id].splice(i, 1);
@@ -347,12 +349,20 @@ function porSuCuenta() {
     id = turnoDe(j);
   if (j.f === "fundar") {
     if (j.ultima == null)
-      ponCasa(id, alAzar(cruces((v) => valeCasa(j, id, v, true) && CRUCES[v].hex.length > 1)));
+      ponCasa(id, alAzar(cruces(j, (v) => valeCasa(j, id, v, true) && isla(j).CRUCES[v].hex.length > 1)));
     if (J().f === "fundar" && j.ultima != null)
-      ponPista(id, alAzar(caminos((e) => valePista(j, id, e, j.ultima))));
+      ponPista(id, alAzar(caminos(j, (e) => valePista(j, id, e, j.ultima))));
   } else if (j.f === "tirar") tira();
   else if (j.f === "descarte") Object.keys(j.tira).forEach((x) => descartaSolo(x));
-  else if (j.f === "calima") mueveCalima(id, alAzar(HEX.map((_, h) => h).filter((h) => h !== j.calima)));
+  else if (j.f === "calima")
+    mueveCalima(
+      id,
+      alAzar(
+        isla(j)
+          .HEX.map((_, h) => h)
+          .filter((h) => h !== j.calima),
+      ),
+    );
   else if (j.f === "robo") {
     roba(id, alAzar(j.robar));
     vuelveAlTurno();
@@ -371,17 +381,18 @@ function descartaSolo(id: Id) {
 
 MOTORES.borondon = {
   empieza() {
-    const isla = reparteIsla(),
+    const cual: Tamano = E.sala.ord.length > 4 || E.sala.set.smapa === "grande" ? "grande" : "normal",
+      reparto = reparteIsla(cual),
       orden = shuffle(E.sala.ord),
       ceros = () => Object.fromEntries(orden.map((id) => [id, 0]));
     E.sala.jg = {
       ...base("fundar"),
-      ...isla,
+      ...reparto,
       orden,
       turno: 0,
       fund: 0,
       meta: +E.sala.set.smeta || 10,
-      calima: isla.hex.findIndex((h) => h.t === DESIERTO),
+      calima: reparto.hex.findIndex((h) => h.t === DESIERTO),
       casas: {},
       pistas: {},
       dados: null,
@@ -393,7 +404,7 @@ MOTORES.borondon = {
       largo: ceros(),
       larga: null,
       vientos: null,
-      banco: Array(5).fill(HAY),
+      banco: Array(5).fill(TAMANOS[cual].hay),
       quedan: 0,
       usadas: [],
       jugada: false,
@@ -468,11 +479,11 @@ MOTORES.borondon = {
           pasaTurno();
           ok = true;
         }
-        // una oferta que ya no se puede pagar se cae sola
-        if (j.oferta && !llega(secreto.manos[id], j.oferta.da)) j.oferta = undefined;
       }
     }
     if (!ok) return;
+    // se puede construir con la oferta en el aire; si ya no se puede pagar, se cae sola
+    if (j.oferta && !llega(secreto.manos[turnoDe(j)], j.oferta.da)) j.oferta = undefined;
     miraFin();
     publica();
     emitState();
@@ -511,7 +522,7 @@ MOTORES.borondon = {
   },
   recupera(rec) {
     const j = J(),
-      queda = j.banco.map((n) => HAY - n),
+      queda = j.banco.map((n) => isla(j).hay - n),
       mazo = barajaEntera();
     const quita = (t: CartaIsla) => {
       const i = mazo.indexOf(t);
@@ -553,4 +564,3 @@ MOTORES.borondon = {
 /* para las pruebas: comprueba que no se crea ni se pierde nada */
 export const recuento = () =>
   J().banco.map((n, i) => n + J().orden.reduce((s, id) => s + secreto.manos[id][i], 0));
-export { CAMINOS, CRUCES, HEX };
